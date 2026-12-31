@@ -794,6 +794,36 @@
       accent-color: var(--emerald-bright);
       cursor: pointer;
     }
+    /* ===== WAVE 4: viewport-safe stage scaling, wrapped bar, static CSS micro-grain ===== */
+    #stage-scaler {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      flex-shrink: 0;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    body.is-render #stage-scaler {
+      left: 0;
+      top: 0;
+      transform: none !important;
+    }
+    #hf-preview-bar {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 6px;
+      max-width: calc(100vw - 16px);
+      bottom: 8px;
+      border-radius: 22px;
+    }
+    .grain-overlay {
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.85) 0.6px, transparent 0.8px),
+        radial-gradient(rgba(0, 0, 0, 0.9) 0.7px, transparent 0.9px);
+      background-size: 3px 3px, 5px 5px;
+      background-position: 0 0, 1px 2px;
+      mix-blend-mode: normal;
+      opacity: 0.07;
+    }
   </style>
 </head>
 <body>
@@ -840,13 +870,7 @@
               <span id="short-scene-label">01 // ARCHIVE 01×17</span>
               <span id="short-clock">00.00s / 15.00s</span>
             </div>
-            <svg class="grain-overlay" id="short-grain" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
-              <filter id="short-grain-filter">
-                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="17" stitchTiles="stitch" />
-                <feColorMatrix type="saturate" values="0" />
-              </filter>
-              <rect width="300" height="300" filter="url(#short-grain-filter)" />
-            </svg>
+            <div class="grain-overlay" id="short-grain" aria-hidden="true"></div>
           </div>
         </div>
 
@@ -1373,27 +1397,35 @@
             { t: 0.06, type: 'impact' },
             { t: 3.02, type: 'sweep' },
             { t: 3.48, type: 'impact' },
-            { t: 3.95, type: 'plasma' },
+            { t: 3.95, type: 'tokamak_charge' },
             { t: 5.75, type: 'clockwork' },
             { t: 8.02, type: 'sweep' },
             { t: 8.48, type: 'impact' },
             { t: 9.2, type: 'clockwork' },
             { t: 12.02, type: 'sweep' },
             { t: 12.48, type: 'impact' },
-            { t: 12.75, type: 'crystal' }
+            { t: 12.75, type: 'crystal' },
+            { t: 13.1, type: 'coin_flip' }
           ]
         }) : null;
 
         function fitStage() {
           if (!scaler) return;
-          const scaleX = (window.innerWidth - 24) / 1080;
-          const scaleY = (window.innerHeight - 92) / 1920;
-          const scale = Math.min(1, scaleX, scaleY);
-          scaler.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          const bar = document.getElementById('hf-preview-bar');
+          const barH = bar ? bar.offsetHeight + 16 : 56;
+          const availW = window.innerWidth;
+          const availH = Math.max(120, window.innerHeight - barH);
+          const scale = Math.min(availW / 1080, availH / 1920);
+          scaler.style.top = (availH / 2) + 'px';
+          scaler.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
         }
 
         fitStage();
         window.addEventListener('resize', fitStage);
+        window.addEventListener('load', fitStage);
+        if (window.ResizeObserver && document.getElementById('hf-preview-bar')) {
+          new ResizeObserver(fitStage).observe(document.getElementById('hf-preview-bar'));
+        }
 
         let isPlaying = false;
         let rafId = null;

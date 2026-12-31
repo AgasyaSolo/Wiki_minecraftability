@@ -26,6 +26,21 @@
   - `6.2s – 8.5s`: 35мм кадр Kodak (`_scene.jpg`) + Power Fantasy Peak + 5-осевые полосы статов.
   - `8.5s – 10.0s`: Герб фракции + локап героя + `ИНТЕЛКОРИЯ // MC 26.3`.
 
+## 4. Вертикальный Short `9:16` «Domain Clash → BSOD» — [`short-domain-clash.html`](short-domain-clash.html)
+
+- **Параметры:** `1080×1920`, `30fps`, `15.0s`, `data-composition-id="intelcoria-short-dc"` (`window.__timelines["intelcoria-short-dc"]`), `?autoplay=1`.
+- **«Годжо vs Юдзи: Domain Clash → Глитч сносит всё BSOD-ом!»**
+  - `0.0s – 3.5s`: Годжо — «Необъятная Бездна» (`domain_void`).
+  - `3.5s – 7.2s`: Юдзи — «Храм Злобы», арки-разрезы (`domain_shrine`).
+  - `7.2s – 12.0s`: Глитч перехватывает домены — полнокадровый `ERR_DOMAIN_OVERFLOW // 0x00` (`bsod_crash`) + реплика «Классные у вас Домены…».
+  - `12.0s – 15.0s`: Локап «3-WAY DOMAIN CLASH • ИНТЕЛКОРИЯ» + 4 герба фракций.
+
+## Масштабирование и стартовые сигнатурные звуки
+
+- Все плееры считают `scale = min(ширина / W, (высота − панель) / H)` при загрузке, `resize` и изменении высоты панели: кадр не обрезается в любом `iframe`, панель управления не перекрывает контент.
+- Зерно пленки — статичная CSS-текстура (без SVG `feTurbulence`), движение только через GPU `transform`.
+- `reel-audio.js` теперь содержит сигнатурные кью: `domain_void`, `domain_shrine`, `bsod_crash`, `sakura_blade`, `tokamak_charge`, `gravity_drop`, `coin_flip` (+ алиасы `tokamak`, `katana`, `void`, `coin`, `bsod`, `blood`, `spark`, `frost`); в `hero.html` у каждого чемпиона свой звук.
+
 ## Синхронизированный звук (`reel-audio.js`) и предпросмотр
 
 Все 3 плеера подключены к процедурному движку [`reel-audio.js`](reel-audio.js) (без внешних `.mp3`): тёмный синт-бас дрон, ритмический пульс, нарастания (sweep) и саб-бас импакты на склейках сцен, а также уникальные тембры героев (часовые тики Рубена, цифровой глитч, плазменный гул Сидероса, хрустальный перезвон).
@@ -48,6 +63,9 @@ npx hyperframes render hyperframes-reel/index.html --out hyperframes-reel/intelc
 
 # 9:16 Вертикальный Short (1080x1920, 15s)
 npx hyperframes render hyperframes-reel/short-sideros-ruben.html --out hyperframes-reel/short-sideros-ruben.mp4
+
+# 9:16 Domain Clash → BSOD (1080x1920, 15s)
+npx hyperframes render hyperframes-reel/short-domain-clash.html --out hyperframes-reel/short-domain-clash.mp4
 
 # Персональный 10s Reel любого героя (1920x1080, 10s)
 npx hyperframes render "hyperframes-reel/hero.html?tag=ruben" --out hyperframes-reel/hero-ruben.mp4

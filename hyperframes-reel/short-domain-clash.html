@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INTELCORIA // 3-WAY DOMAIN CLASH — Vertical 9:16 Short (1080×1920 • 30fps)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05060a;
+      --ivory: #ece6da;
+      --ivory-dim: rgba(236, 230, 218, 0.68);
+      --gojo: #60a5fa;
+      --yuji: #f43f5e;
+      --glitch: #22d3ee;
+      --gold: #d4a853;
+      --font-display: 'Unbounded', 'Inter', system-ui, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-sans: 'Inter', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #030407;
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #preview-viewport {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, #0e1220 0%, #030407 72%);
+      overflow: hidden;
+    }
+
+    body.is-render #preview-viewport { background: var(--bg); }
+
+    #stage-scaler {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) scale(1);
+      box-shadow: 0 36px 110px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(96, 165, 250, 0.18);
+    }
+
+    body.is-render #stage-scaler {
+      left: 0;
+      top: 0;
+      transform: none !important;
+      box-shadow: none;
+    }
+
+    #composition {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg);
+      user-select: none;
+    }
+
+    .clip { position: absolute; inset: 0; pointer-events: none; }
+    .clip-inner {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform, opacity, clip-path;
+    }
+
+    .base-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 90% 50% at 50% 30%, rgba(96, 165, 250, 0.10) 0%, transparent 65%),
+        radial-gradient(ellipse 90% 50% at 50% 80%, rgba(244, 63, 94, 0.10) 0%, transparent 65%),
+        linear-gradient(180deg, #06080f 0%, #05060a 100%);
+    }
+
+    .base-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(236, 230, 218, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(236, 230, 218, 0.05) 1px, transparent 1px);
+      background-size: 90px 90px;
+    }
+
+    /* Static CSS micro-grain (no SVG filters, GPU translate only) */
+    .grain-overlay {
+      position: absolute;
+      inset: -60px;
+      width: calc(100% + 120px);
+      height: calc(100% + 120px);
+      z-index: 88;
+      opacity: 0.07;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.85) 0.6px, transparent 0.8px),
+        radial-gradient(rgba(0, 0, 0, 0.9) 0.7px, transparent 0.9px);
+      background-size: 3px 3px, 5px 5px;
+      background-position: 0 0, 1px 2px;
+      will-change: transform;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.72) 100%);
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    /* Persistent chrome */
+    .chrome-layer { z-index: 80; }
+    .chrome-border { position: absolute; inset: 36px; border: 1px solid rgba(236, 230, 218, 0.14); }
+    .chrome-top {
+      position: absolute;
+      top: 62px; left: 64px; right: 64px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.22em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+    }
+    .chrome-progress-track {
+      position: absolute;
+      left: 64px; right: 64px; bottom: 100px;
+      height: 3px;
+      background: rgba(236, 230, 218, 0.14);
+      overflow: hidden;
+    }
+    .chrome-progress-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--gojo) 0%, var(--yuji) 50%, var(--glitch) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    .chrome-bottom {
+      position: absolute;
+      bottom: 62px; left: 64px; right: 64px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      color: var(--ivory-dim);
+    }
+
+    /* Shared duel-scene layout */
+    .dc-scene { --c: var(--gojo); }
+    .dc-scene.yuji { --c: var(--yuji); }
+
+    .dc-pill {
+      position: absolute;
+      top: 150px;
+      left: 0;
+      right: 0;
+      width: max-content;
+      margin: 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 26px;
+      background: var(--c);
+      color: #05060a;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 10px 40px color-mix(in srgb, var(--c) 45%, transparent);
+    }
+
+    .dc-hollow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      top: 585px;
+      line-height: 1;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 230px;
+      color: transparent;
+      -webkit-text-stroke: 2px color-mix(in srgb, var(--c) 30%, transparent);
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      will-change: transform, opacity;
+    }
+
+    .dc-ring {
+      position: absolute;
+      left: 50%;
+      top: 720px;
+      border-radius: 50%;
+      will-change: transform, opacity;
+    }
+    .dc-ring-a { width: 920px; height: 920px; margin: -460px 0 0 -460px; border: 2px dashed color-mix(in srgb, var(--c) 55%, transparent); }
+    .dc-ring-b { width: 760px; height: 760px; margin: -380px 0 0 -380px; border: 1px solid rgba(236, 230, 218, 0.28); }
+    .dc-ring-c { width: 600px; height: 600px; margin: -300px 0 0 -300px; border: 4px dotted color-mix(in srgb, var(--c) 70%, transparent); }
+
+    .dc-portrait {
+      position: absolute;
+      left: 310px;
+      top: 490px;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--c);
+      box-shadow: 0 0 90px color-mix(in srgb, var(--c) 40%, transparent), 0 24px 60px rgba(0, 0, 0, 0.8);
+      background: #0a0d16;
+      will-change: transform, opacity;
+    }
+    .dc-portrait img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+
+    .dc-title-block {
+      position: absolute;
+      left: 72px; right: 72px;
+      top: 1130px;
+      text-align: center;
+    }
+    .dc-label {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      letter-spacing: 0.3em;
+      color: var(--c);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .dc-title-mask { overflow: hidden; padding: 4px 0; }
+    .dc-title {
+      font-family: var(--font-display);
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--ivory);
+      text-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+    }
+    .dc-quote {
+      position: absolute;
+      left: 96px; right: 96px;
+      top: 1346px;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 52px;
+      line-height: 1.16;
+      color: var(--ivory);
+    }
+    .dc-scene-panel {
+      position: absolute;
+      left: 72px; right: 72px;
+      top: 1520px;
+      height: 262px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+      background: #090b12;
+      will-change: transform, opacity, clip-path;
+    }
+    .dc-scene-panel img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+
+    /* Yuji slash arcs */
+    .slash {
+      position: absolute;
+      left: -200px;
+      width: 1500px;
+      height: 8px;
+      background: linear-gradient(90deg, transparent 0%, var(--yuji) 35%, #ffffff 50%, var(--yuji) 65%, transparent 100%);
+      transform-origin: left center;
+      will-change: transform, opacity;
+      box-shadow: 0 0 30px rgba(244, 63, 94, 0.8);
+    }
+
+    .ghost-ring {
+      position: absolute;
+      left: -260px;
+      top: 280px;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      border: 3px dashed rgba(96, 165, 250, 0.45);
+      will-change: transform, opacity;
+    }
+
+    /* Scene 3: Glitch hijack + BSOD */
+    #dc-s3 { z-index: 40; }
+    .s3-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #04060b;
+    }
+    .s3-bg img {
+      position: absolute;
+      inset: -40px;
+      width: calc(100% + 80px);
+      height: calc(100% + 80px);
+      object-fit: cover;
+      opacity: 0.42;
+      filter: saturate(0.8) contrast(1.15);
+      will-change: transform;
+    }
+    .s3-label {
+      position: absolute;
+      top: 150px; left: 0; right: 0;
+      width: max-content;
+      margin: 0 auto;
+      padding: 12px 26px;
+      background: var(--glitch);
+      color: #04121a;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      white-space: nowrap;
+    }
+    .s3-portrait {
+      position: absolute;
+      left: 260px; top: 270px;
+      width: 560px; height: 560px;
+      overflow: hidden;
+      border: 3px solid var(--glitch);
+      box-shadow: 0 0 90px rgba(34, 211, 238, 0.45), 0 28px 70px rgba(0, 0, 0, 0.85);
+      background: #060d12;
+      will-change: transform, opacity;
+    }
+    .s3-portrait img { width: 100%; height: 100%; object-fit: cover; }
+    .s3-caption {
+      position: absolute;
+      left: 72px; right: 72px; top: 880px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1.08;
+      text-transform: uppercase;
+      color: var(--ivory);
+      letter-spacing: 0.03em;
+    }
+    .s3-caption span { color: var(--glitch); }
+    .s3-panel {
+      position: absolute;
+      left: 72px; right: 72px; top: 1040px;
+      height: 260px;
+      overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      will-change: transform, opacity;
+    }
+    .s3-panel img { width: 100%; height: 100%; object-fit: cover; }
+
+    .chat-row {
+      position: absolute;
+      left: 72px; right: 72px; top: 1360px;
+      display: flex; align-items: flex-end; gap: 24px;
+      will-change: transform, opacity;
+    }
+    .chat-avatar {
+      width: 132px; height: 132px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 3px solid var(--glitch);
+      background: #0a1015;
+    }
+    .chat-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .chat-bubble {
+      flex: 1;
+      padding: 30px 36px;
+      border-radius: 34px;
+      border-bottom-left-radius: 8px;
+      background: linear-gradient(135deg, rgba(6, 36, 46, 0.96) 0%, rgba(8, 16, 24, 0.97) 100%);
+      border: 1px solid rgba(34, 211, 238, 0.6);
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.62);
+    }
+    .chat-sender {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 16px; font-weight: 700;
+      letter-spacing: 0.24em;
+      color: #67e8f9;
+      margin-bottom: 12px;
+    }
+    .chat-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    #dc-flash {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #67e8f9 100%);
+      opacity: 0;
+      z-index: 30;
+      will-change: opacity;
+    }
+
+    #dc-bsod {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: linear-gradient(180deg, #0a3a82 0%, #06265a 100%);
+      color: #cffafe;
+      font-family: var(--font-mono);
+      padding: 190px 84px 160px;
+      will-change: clip-path;
+      overflow: hidden;
+    }
+    .bsod-scan {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 5px);
+      pointer-events: none;
+    }
+    .bsod-face { font-size: 280px; font-weight: 700; line-height: 0.9; color: #fff; margin-bottom: 40px; }
+    .bsod-code { font-size: 54px; font-weight: 700; line-height: 1.2; letter-spacing: 0.04em; color: #a5f3fc; margin-bottom: 38px; }
+    .bsod-line { font-size: 26px; line-height: 1.55; letter-spacing: 0.08em; color: #e0f2fe; opacity: 0; }
+    .bsod-pct { margin-top: 34px; font-size: 34px; font-weight: 700; color: #fff; }
+    .bsod-bar-track { margin-top: 14px; height: 14px; background: rgba(255, 255, 255, 0.2); }
+    .bsod-bar-fill { height: 100%; background: #22d3ee; transform-origin: left center; transform: scaleX(0); }
+    .bsod-qr {
+      position: absolute;
+      right: 84px; bottom: 170px;
+      width: 150px; height: 150px;
+      background:
+        conic-gradient(#fff 0 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 30px 30px,
+        #06265a;
+      border: 8px solid #fff;
+      opacity: 0.9;
+    }
+
+    /* Scene 4 */
+    #dc-s4 { z-index: 50; }
+    .s4-wrap { position: absolute; inset: 150px 64px 160px; }
+    .s4-tag {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      letter-spacing: 0.34em;
+      color: var(--gold);
+    }
+    .s4-title-mask { overflow: hidden; padding: 6px 0; text-align: center; }
+    .s4-title {
+      font-family: var(--font-display);
+      font-size: 108px;
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--ivory);
+    }
+    .s4-title.t2 { font-size: 78px; color: #fda4af; }
+    .s4-sub {
+      margin-top: 18px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: var(--ivory-dim);
+    }
+    .s4-rule {
+      width: 760px; height: 2px; margin: 34px auto 0;
+      background: linear-gradient(90deg, transparent, var(--gojo), var(--yuji), var(--glitch), transparent);
+      transform-origin: center center;
+    }
+    .s4-trio {
+      position: absolute;
+      left: 0; right: 0; top: 560px;
+      display: flex; justify-content: space-between;
+    }
+    .trio-chip { width: 300px; text-align: center; will-change: transform, opacity; }
+    .trio-img {
+      width: 260px; height: 260px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--k);
+      box-shadow: 0 0 50px color-mix(in srgb, var(--k) 40%, transparent);
+    }
+    .trio-img img { width: 100%; height: 100%; object-fit: cover; }
+    .trio-name { font-family: var(--font-display); font-size: 34px; font-weight: 800; letter-spacing: 0.08em; color: var(--k); }
+    .trio-role { margin-top: 6px; font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.2em; color: var(--ivory-dim); }
+    .s4-crests {
+      position: absolute;
+      left: 0; right: 0; top: 1020px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+    }
+    .crest-card {
+      position: relative;
+      height: 430px;
+      overflow: hidden;
+      border: 1px solid rgba(236, 230, 218, 0.28);
+      background: #0b0d12;
+      will-change: transform, opacity, clip-path;
+    }
+    .crest-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .crest-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 10, 12, 0.1) 0%, rgba(6, 10, 12, 0.92) 100%); }
+    .crest-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+    .crest-name {
+      position: absolute; left: 14px; right: 14px; bottom: 18px;
+      font-family: var(--font-display);
+      font-size: 22px; font-weight: 800; letter-spacing: 0.06em; color: var(--ivory);
+    }
+
+    /* Preview bar (hidden in headless render) */
+    #hf-preview-bar {
+      position: fixed;
+      bottom: 8px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      gap: 6px 12px;
+      max-width: calc(100vw - 16px);
+      padding: 9px 16px;
+      background: rgba(8, 12, 18, 0.93);
+      border: 1px solid rgba(96, 165, 250, 0.38);
+      border-radius: 22px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ivory);
+    }
+    body.is-render #hf-preview-bar { display: none !important; }
+    #hf-play-btn {
+      appearance: none;
+      border: 1px solid rgba(244, 63, 94, 0.7);
+      background: rgba(244, 63, 94, 0.24);
+      color: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+      padding: 6px 14px; border-radius: 999px; cursor: pointer; min-width: 80px;
+    }
+    #hf-scrubber { width: 240px; accent-color: var(--gojo); cursor: pointer; }
+    #hf-time-readout { min-width: 112px; text-align: right; color: var(--ivory-dim); }
+    .hf-scene-btn {
+      appearance: none;
+      border: 1px solid rgba(236, 230, 218, 0.2);
+      background: rgba(236, 230, 218, 0.06);
+      color: var(--ivory-dim);
+      font-family: var(--font-mono); font-size: 11px;
+      padding: 5px 9px; border-radius: 6px; cursor: pointer;
+    }
+    #hf-mute-btn {
+      appearance: none;
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      background: rgba(96, 165, 250, 0.14);
+      color: var(--ivory);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      padding: 6px 11px; border-radius: 999px; cursor: pointer;
+    }
+    #hf-volume { width: 64px; accent-color: var(--gojo); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="preview-viewport">
+    <div id="stage-scaler">
+      <div
+        id="composition"
+        data-composition-id="intelcoria-short-dc"
+        data-start="0"
+        data-duration="15"
+        data-width="1080"
+        data-height="1920"
+        data-fps="30"
+      >
+        <div class="base-bg"></div>
+        <div class="base-grid"></div>
+
+        <!-- PERSISTENT CHROME (0s -> 15s) -->
+        <div class="clip chrome-layer" id="dc-chrome" data-start="0" data-duration="15">
+          <div class="clip-inner" id="dc-chrome-inner">
+            <div class="chrome-border"></div>
+            <div class="chrome-top">
+              <span>INTELCORIA // 3-WAY DOMAIN CLASH</span>
+              <span>1080×1920 • 30FPS</span>
+            </div>
+            <div class="chrome-progress-track"><div class="chrome-progress-fill" id="dc-progress-fill"></div></div>
+            <div class="chrome-bottom">
+              <span id="dc-scene-label">01 // НЕОБЪЯТНАЯ БЕЗДНА</span>
+              <span id="dc-clock">00.00s / 15.00s</span>
+            </div>
+            <div class="grain-overlay" id="dc-grain" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- SCENE 1 (0.0s -> 3.5s): GOJO — НЕОБЪЯТНАЯ БЕЗДНА -->
+        <section class="clip dc-scene" id="dc-s1" data-start="0" data-duration="3.5">
+          <div class="clip-inner" id="d1-inner">
+            <div class="dc-pill" id="d1-pill">DOMAIN EXPANSION // ГОДЖО</div>
+            <div class="dc-hollow" id="d1-hollow">INFINITY</div>
+            <div class="dc-ring dc-ring-a" id="d1-ring-a"></div>
+            <div class="dc-ring dc-ring-b" id="d1-ring-b"></div>
+            <div class="dc-ring dc-ring-c" id="d1-ring-c"></div>
+            <div class="dc-portrait" id="d1-portrait"><img id="d1-portrait-img" src="../assets/editorial/gojo_ink.jpg" alt="Годжо" /></div>
+            <div class="dc-title-block" id="d1-title-block">
+              <div class="dc-label">ГОДЖО // ПРОБИВШИЕ ПОТОЛОК</div>
+              <div class="dc-title-mask"><div class="dc-title" id="d1-title">Необъятная Бездна</div></div>
+            </div>
+            <div class="dc-quote" id="d1-quote">«Между тобой и мной — бесконечность.»</div>
+            <div class="dc-scene-panel" id="d1-panel"><img id="d1-panel-img" src="../assets/editorial/gojo_scene.jpg" alt="Необъятная Бездна" /></div>
+          </div>
+        </section>
+
+        <!-- SCENE 2 (3.5s -> 7.2s): YUJI — ХРАМ ЗЛОБЫ -->
+        <section class="clip dc-scene yuji" id="dc-s2" data-start="3.5" data-duration="3.7">
+          <div class="clip-inner" id="d2-inner">
+            <div class="ghost-ring" id="d2-ghost"></div>
+            <div class="dc-pill" id="d2-pill">COLLISION // ЮДЗИ × ГОДЖО</div>
+            <div class="dc-hollow" id="d2-hollow">MALEVOLENT</div>
+            <div class="dc-ring dc-ring-a" id="d2-ring-a"></div>
+            <div class="dc-ring dc-ring-b" id="d2-ring-b"></div>
+            <div class="dc-ring dc-ring-c" id="d2-ring-c"></div>
+            <div class="dc-portrait" id="d2-portrait"><img id="d2-portrait-img" src="../assets/editorial/yuji_ink.jpg" alt="Юдзи" /></div>
+            <div class="slash" id="d2-slash-1" style="top: 560px; transform: rotate(-24deg);"></div>
+            <div class="slash" id="d2-slash-2" style="top: 760px; transform: rotate(18deg);"></div>
+            <div class="slash" id="d2-slash-3" style="top: 960px; transform: rotate(-12deg);"></div>
+            <div class="dc-title-block" id="d2-title-block">
+              <div class="dc-label">ЮДЗИ // ПРОБИВШИЕ ПОТОЛОК</div>
+              <div class="dc-title-mask"><div class="dc-title" id="d2-title">Храм Злобы</div></div>
+            </div>
+            <div class="dc-quote" id="d2-quote">«Никаких трюков — решим на кулаках!»</div>
+            <div class="dc-scene-panel" id="d2-panel"><img id="d2-panel-img" src="../assets/editorial/yuji_scene.jpg" alt="Храм Злобы" /></div>
+          </div>
+        </section>
+
+        <!-- SCENE 3 (7.2s -> 12.0s): GLITCH HIJACK + BSOD -->
+        <section class="clip" id="dc-s3" data-start="7.2" data-duration="4.8">
+          <div class="clip-inner" id="d3-inner">
+            <div class="s3-bg"><img id="d3-bg-img" src="../assets/lore/chap_7_domain_clash.jpg" alt="" /></div>
+            <div class="s3-label" id="d3-label">GLITCH // ПЕРЕХВАТ ДОМЕНОВ</div>
+            <div class="s3-portrait" id="d3-portrait"><img src="../assets/editorial/glitch_ink.jpg" alt="Глитч" /></div>
+            <div class="s3-caption" id="d3-caption">Реальность <span>трещит</span></div>
+            <div class="s3-panel" id="d3-panel"><img id="d3-panel-img" src="../assets/editorial/glitch_scene.jpg" alt="Синий экран" /></div>
+
+            <div class="chat-row" id="d3-chat">
+              <div class="chat-avatar"><img src="../assets/editorial/glitch_ink.jpg" alt="Глитч" /></div>
+              <div class="chat-bubble">
+                <div class="chat-sender"><span>ГЛИТЧ // OUTLAWS</span><span>0x00</span></div>
+                <div class="chat-text">«Классные у вас Домены. Жаль, что они зависли на синем экране.»</div>
+              </div>
+            </div>
+
+            <div id="dc-bsod">
+              <div class="bsod-face" id="bs-face">:(</div>
+              <div class="bsod-code" id="bs-code">ERR_DOMAIN_OVERFLOW<br />// 0x00</div>
+              <div class="bsod-line" id="bs-l1">Ваш Домен столкнулся с проблемой и был выгружен.</div>
+              <div class="bsod-line" id="bs-l2">&gt; INFINITE_VOID.EXE ........ STACK OVERFLOW</div>
+              <div class="bsod-line" id="bs-l3">&gt; MALEVOLENT_SHRINE.EXE ..... ACCESS VIOLATION</div>
+              <div class="bsod-line" id="bs-l4">&gt; CODEX_ABILIER.SYS ......... PAGE_FAULT</div>
+              <div class="bsod-line" id="bs-l5">STOP CODE: DOMAIN_CLASH_HIJACKED_BY_GLITCH</div>
+              <div class="bsod-pct"><span id="bs-pct">0</span>% завершено</div>
+              <div class="bsod-bar-track"><div class="bsod-bar-fill" id="bs-bar"></div></div>
+              <div class="bsod-qr"></div>
+              <div class="bsod-scan"></div>
+            </div>
+            <div id="dc-flash"></div>
+          </div>
+        </section>
+
+        <!-- SCENE 4 (12.0s -> 15.0s): LOCKUP + CRESTS -->
+        <section class="clip" id="dc-s4" data-start="12" data-duration="3">
+          <div class="clip-inner" id="d4-inner">
+            <div class="s4-wrap">
+              <div id="d4-head">
+                <div class="s4-tag">WIKI CODEX // MC 26.3</div>
+                <div class="s4-title-mask"><div class="s4-title" id="d4-t1">3-WAY</div></div>
+                <div class="s4-title-mask"><div class="s4-title t2" id="d4-t2">Domain Clash</div></div>
+                <div class="s4-sub">• ИНТЕЛКОРИЯ •</div>
+                <div class="s4-rule" id="d4-rule"></div>
+              </div>
+
+              <div class="s4-trio">
+                <div class="trio-chip" id="d4-chip-1" style="--k: #60a5fa;">
+                  <div class="trio-img"><img src="../assets/editorial/gojo_ink.jpg" alt="Годжо" /></div>
+                  <div class="trio-name">ГОДЖО</div>
+                  <div class="trio-role">НЕОБЪЯТНАЯ БЕЗДНА</div>
+                </div>
+                <div class="trio-chip" id="d4-chip-2" style="--k: #f43f5e;">
+                  <div class="trio-img"><img src="../assets/editorial/yuji_ink.jpg" alt="Юдзи" /></div>
+                  <div class="trio-name">ЮДЗИ</div>
+                  <div class="trio-role">ХРАМ ЗЛОБЫ</div>
+                </div>
+                <div class="trio-chip" id="d4-chip-3" style="--k: #22d3ee;">
+                  <div class="trio-img"><img src="../assets/editorial/glitch_ink.jpg" alt="Глитч" /></div>
+                  <div class="trio-name">ГЛИТЧ</div>
+                  <div class="trio-role">BSOD // 0x00</div>
+                </div>
+              </div>
+
+              <div class="s4-crests">
+                <article class="crest-card" id="d4-crest-1">
+                  <img src="../assets/lore/faction_tetra.jpg" alt="Тетархия" />
+                  <div class="crest-scrim"></div><div class="crest-bar" style="background: #d4a853;"></div>
+                  <div class="crest-name">ТЕТАРХИЯ</div>
+                </article>
+                <article class="crest-card" id="d4-crest-2">
+                  <img src="../assets/lore/faction_outlaws.jpg" alt="Вне Правил" />
+                  <div class="crest-scrim"></div><div class="crest-bar" style="background: #22d3ee;"></div>
+                  <div class="crest-name">ВНЕ ПРАВИЛ</div>
+                </article>
+                <article class="crest-card" id="d4-crest-3">
+                  <img src="../assets/lore/faction_apex.jpg" alt="Хищники" />
+                  <div class="crest-scrim"></div><div class="crest-bar" style="background: #a78bfa;"></div>
+                  <div class="crest-name">ХИЩНИКИ</div>
+                </article>
+                <article class="crest-card" id="d4-crest-4">
+                  <img src="../assets/lore/faction_limitbreak.jpg" alt="Пробившие Потолок" />
+                  <div class="crest-scrim"></div><div class="crest-bar" style="background: #60a5fa;"></div>
+                  <div class="crest-name">ПОТОЛОК</div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="vignette"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PREVIEW BAR (HIDDEN IN HEADLESS RENDER) -->
+  <div id="hf-preview-bar" role="region" aria-label="HyperFrames Short Preview Controls">
+    <button id="hf-play-btn" type="button">PLAY</button>
+    <input id="hf-scrubber" type="range" min="0" max="15" step="0.0333" value="0" aria-label="Timeline Scrubber" />
+    <span id="hf-time-readout">00.00s / 15.00s</span>
+    <button class="hf-scene-btn" type="button" data-jump="0">S1</button>
+    <button class="hf-scene-btn" type="button" data-jump="3.5">S2</button>
+    <button class="hf-scene-btn" type="button" data-jump="7.2">S3</button>
+    <button class="hf-scene-btn" type="button" data-jump="12">S4</button>
+    <button id="hf-mute-btn" type="button">🔊 Звук ВКЛ</button>
+    <input id="hf-volume" type="range" min="0" max="1" step="0.05" value="0.72" aria-label="Volume" />
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="reel-audio.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const DURATION = 15;
+      const STAGE_W = 1080;
+      const STAGE_H = 1920;
+      const params = new URLSearchParams(window.location.search);
+
+      const isRenderMode = Boolean(
+        window.__HYPERFRAMES__ ||
+        params.get('render') === '1' ||
+        navigator.webdriver
+      );
+      if (isRenderMode) document.body.classList.add('is-render');
+
+      const state = { clock: 0 };
+      const bsod = { pct: 0 };
+      const elClock = document.getElementById('dc-clock');
+      const elLabel = document.getElementById('dc-scene-label');
+      const elPct = document.getElementById('bs-pct');
+
+      function updateReadouts() {
+        const t = state.clock;
+        if (elClock) elClock.textContent = t.toFixed(2).padStart(5, '0') + 's / 15.00s';
+        if (elLabel) {
+          if (t < 3.5) elLabel.textContent = '01 // НЕОБЪЯТНАЯ БЕЗДНА';
+          else if (t < 7.2) elLabel.textContent = '02 // ХРАМ ЗЛОБЫ';
+          else if (t < 12) elLabel.textContent = '03 // BSOD // 0x00';
+          else elLabel.textContent = '04 // 3-WAY DOMAIN CLASH';
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+
+      gsap.set('#d1-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#d2-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#d3-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#d4-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#dc-bsod', { clipPath: 'inset(0% 0% 100% 0%)' });
+
+      // Global clock / progress / grain drift
+      tl.to(state, { clock: DURATION, duration: DURATION, ease: 'none', onUpdate: updateReadouts }, 0);
+      tl.fromTo('#dc-progress-fill', { scaleX: 0 }, { scaleX: 1, duration: DURATION, ease: 'none' }, 0);
+      tl.fromTo('#dc-grain', { x: -24, y: -16 }, { x: 24, y: 16, duration: DURATION, ease: 'steps(30)' }, 0);
+
+      // ---------------- SCENE 1: GOJO (0 -> 3.5) ----------------
+      tl.fromTo('#d1-pill', { y: -30, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.6)' }, 0.1);
+      tl.fromTo('#d1-hollow', { x: -80, opacity: 0 }, { x: 60, opacity: 1, duration: 3.3, ease: 'power1.out' }, 0);
+      tl.fromTo('#d1-ring-a', { scale: 0.4, opacity: 0, rotation: -40 }, { scale: 1, opacity: 1, rotation: 60, duration: 3.4, ease: 'none' }, 0);
+      tl.fromTo('#d1-ring-b', { scale: 0.35, opacity: 0, rotation: 30 }, { scale: 1, opacity: 1, rotation: -50, duration: 3.4, ease: 'none' }, 0.06);
+      tl.fromTo('#d1-ring-c', { scale: 0.3, opacity: 0, rotation: -20 }, { scale: 1, opacity: 1, rotation: 90, duration: 3.4, ease: 'none' }, 0.12);
+      tl.fromTo('#d1-portrait', { scale: 0.7, opacity: 0, y: 60 }, { scale: 1, opacity: 1, y: 0, duration: 0.8, ease: 'power4.out' }, 0.2);
+      tl.fromTo('#d1-portrait-img', { scale: 1.2 }, { scale: 1.02, duration: 3.2, ease: 'power1.out' }, 0.2);
+      tl.fromTo('#d1-title', { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, ease: 'power4.out' }, 0.55);
+      tl.fromTo('#d1-quote', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, 1.1);
+      tl.fromTo('#d1-panel', { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 0.7, ease: 'power3.inOut' }, 1.35);
+      tl.fromTo('#d1-panel-img', { scale: 1.2 }, { scale: 1.04, duration: 2.1, ease: 'none' }, 1.35);
+      tl.to('#d1-inner', { clipPath: 'inset(0% 0% 0% 100%)', opacity: 0, duration: 0.38, ease: 'expo.inOut' }, 3.12);
+
+      // ---------------- SCENE 2: YUJI (3.5 -> 7.2) ----------------
+      tl.set('#d2-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 3.48);
+      tl.fromTo('#d2-ghost', { x: 0, opacity: 0.9, scale: 1 }, { x: -160, opacity: 0, scale: 1.4, duration: 1.1, ease: 'power2.out' }, 3.5);
+      tl.fromTo('#d2-pill', { y: -30, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' }, 3.56);
+      tl.fromTo('#d2-hollow', { x: 80, opacity: 0 }, { x: -60, opacity: 1, duration: 3.6, ease: 'power1.out' }, 3.5);
+      tl.fromTo('#d2-ring-a', { scale: 0.45, opacity: 0, rotation: 40 }, { scale: 1, opacity: 1, rotation: -70, duration: 3.6, ease: 'none' }, 3.5);
+      tl.fromTo('#d2-ring-b', { scale: 0.4, opacity: 0, rotation: -30 }, { scale: 1, opacity: 1, rotation: 55, duration: 3.6, ease: 'none' }, 3.55);
+      tl.fromTo('#d2-ring-c', { scale: 0.3, opacity: 0, rotation: 20 }, { scale: 1, opacity: 1, rotation: -100, duration: 3.6, ease: 'none' }, 3.6);
+      tl.fromTo('#d2-portrait', { x: 220, scale: 0.8, opacity: 0 }, { x: 0, scale: 1, opacity: 1, duration: 0.7, ease: 'power4.out' }, 3.62);
+      tl.fromTo('#d2-portrait-img', { scale: 1.2 }, { scale: 1.02, duration: 3.4, ease: 'power1.out' }, 3.62);
+      [['#d2-slash-1', 3.62], ['#d2-slash-2', 3.74], ['#d2-slash-3', 3.86]].forEach(function (s) {
+        tl.fromTo(s[0], { scaleX: 0, opacity: 1 }, { scaleX: 1, opacity: 1, duration: 0.18, ease: 'power4.in' }, s[1]);
+        tl.to(s[0], { opacity: 0, duration: 0.4, ease: 'power2.out' }, s[1] + 0.2);
+      });
+      tl.fromTo('#d2-title', { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power4.out' }, 4.0);
+      tl.fromTo('#d2-quote', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 4.5);
+      tl.fromTo('#d2-panel', { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 0.7, ease: 'power3.inOut' }, 4.8);
+      tl.fromTo('#d2-panel-img', { scale: 1.2 }, { scale: 1.04, duration: 2.3, ease: 'none' }, 4.8);
+      tl.to('#d2-inner', { clipPath: 'inset(100% 0% 0% 0%)', opacity: 0, duration: 0.38, ease: 'expo.inOut' }, 6.82);
+
+      // ---------------- SCENE 3: GLITCH HIJACK + BSOD (7.2 -> 12.0) ----------------
+      tl.set('#d3-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 7.18);
+      tl.fromTo('#dc-flash', { opacity: 1 }, { opacity: 0, duration: 0.3, ease: 'power2.out' }, 7.2);
+      tl.fromTo('#d3-bg-img', { scale: 1.25 }, { scale: 1.04, duration: 4.7, ease: 'none' }, 7.2);
+      tl.fromTo('#d3-label', { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, 7.24);
+      // Deterministic RGB-style jitter on portrait entrance
+      tl.fromTo('#d3-portrait', { scale: 1.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'power4.out' }, 7.24);
+      [[7.4, 14], [7.46, -18], [7.52, 10], [7.58, -8], [7.64, 0]].forEach(function (j) {
+        tl.set('#d3-portrait', { x: j[1] }, j[0]);
+      });
+      tl.fromTo('#d3-caption', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, 7.3);
+      tl.fromTo('#d3-panel', { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.4 }, 7.36);
+
+      // BSOD takes over (7.7 -> 9.4)
+      tl.to('#dc-bsod', { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.12, ease: 'power4.in' }, 7.7);
+      tl.fromTo('#bs-face', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.2 }, 7.82);
+      tl.fromTo('#bs-code', { opacity: 0 }, { opacity: 1, duration: 0.1 }, 7.9);
+      ['#bs-l1', '#bs-l2', '#bs-l3', '#bs-l4', '#bs-l5'].forEach(function (sel, i) {
+        tl.set(sel, { opacity: 1 }, 8.05 + i * 0.22);
+      });
+      tl.fromTo(bsod, { pct: 0 }, {
+        pct: 100,
+        duration: 1.3,
+        ease: 'none',
+        onUpdate: function () { if (elPct) elPct.textContent = String(Math.round(bsod.pct)); }
+      }, 8.0);
+      tl.fromTo('#bs-bar', { scaleX: 0 }, { scaleX: 1, duration: 1.3, ease: 'none' }, 8.0);
+      // Reveal: BSOD wipes away (9.4 -> 9.75)
+      tl.to('#dc-bsod', { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.35, ease: 'expo.inOut' }, 9.4);
+      tl.fromTo('#d3-chat', { y: 60, x: -30, opacity: 0, scale: 0.92 }, { y: 0, x: 0, opacity: 1, scale: 1, duration: 0.72, ease: 'back.out(1.3)' }, 9.7);
+      tl.fromTo('#d3-panel-img', { scale: 1.2 }, { scale: 1.04, duration: 2.4, ease: 'none' }, 9.5);
+      tl.to('#d3-inner', { scale: 0.94, opacity: 0, duration: 0.38, ease: 'expo.inOut' }, 11.62);
+
+      // ---------------- SCENE 4: LOCKUP (12.0 -> 15.0) ----------------
+      tl.set('#d4-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 11.98);
+      tl.fromTo('#d4-head', { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, 12.02);
+      tl.fromTo('#d4-t1', { y: 130, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power4.out' }, 12.1);
+      tl.fromTo('#d4-t2', { y: 110, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power4.out' }, 12.22);
+      tl.fromTo('#d4-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.65, ease: 'power3.inOut' }, 12.4);
+      ['#d4-chip-1', '#d4-chip-2', '#d4-chip-3'].forEach(function (sel, i) {
+        tl.fromTo(sel, { y: 70, opacity: 0, scale: 0.88 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.4)' }, 12.5 + i * 0.14);
+      });
+      ['#d4-crest-1', '#d4-crest-2', '#d4-crest-3', '#d4-crest-4'].forEach(function (sel, i) {
+        tl.fromTo(sel, { y: 60, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' }, { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power4.out' }, 12.9 + i * 0.1);
+      });
+      tl.to('#d4-head', { scale: 1.02, duration: 1.4, ease: 'power1.out' }, 13.6);
+
+      // Register timeline AFTER all tweens
+      window.__timelines = window.__timelines || {};
+      window.__timelines["intelcoria-short-dc"] = tl;
+
+      tl.time(0);
+      updateReadouts();
+
+      // ---------------- Interactive preview controller ----------------
+      if (!isRenderMode) {
+        const scaler = document.getElementById('stage-scaler');
+        const playBtn = document.getElementById('hf-play-btn');
+        const scrubber = document.getElementById('hf-scrubber');
+        const timeReadout = document.getElementById('hf-time-readout');
+        const jumpBtns = document.querySelectorAll('.hf-scene-btn');
+        const muteBtn = document.getElementById('hf-mute-btn');
+        const volSlider = document.getElementById('hf-volume');
+
+        const audio = window.ReelAudio ? window.ReelAudio.create({
+          isRenderMode: false,
+          baseFreq: 55,
+          cues: [
+            { t: 0.06, type: 'impact' },
+            { t: 0.2, type: 'domain_void' },
+            { t: 3.0, type: 'sweep' },
+            { t: 3.48, type: 'impact' },
+            { t: 3.62, type: 'domain_shrine' },
+            { t: 3.98, type: 'domain_shrine' },
+            { t: 6.8, type: 'sweep' },
+            { t: 7.2, type: 'impact' },
+            { t: 7.7, type: 'bsod_crash' },
+            { t: 9.45, type: 'glitch' },
+            { t: 11.6, type: 'sweep' },
+            { t: 12.0, type: 'impact' },
+            { t: 12.3, type: 'crystal' },
+            { t: 12.9, type: 'coin_flip' }
+          ]
+        }) : null;
+
+        function fitStage() {
+          if (!scaler) return;
+          const bar = document.getElementById('hf-preview-bar');
+          const barH = bar ? bar.offsetHeight + 16 : 56;
+          const availW = window.innerWidth;
+          const availH = Math.max(120, window.innerHeight - barH);
+          const scale = Math.min(availW / STAGE_W, availH / STAGE_H);
+          scaler.style.top = (availH / 2) + 'px';
+          scaler.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
+        }
+        fitStage();
+        window.addEventListener('resize', fitStage);
+        window.addEventListener('load', fitStage);
+        if (window.ResizeObserver && document.getElementById('hf-preview-bar')) {
+          new ResizeObserver(fitStage).observe(document.getElementById('hf-preview-bar'));
+        }
+
+        let isPlaying = false;
+        let rafId = null;
+        let lastTs = 0;
+
+        function syncUI(t) {
+          if (scrubber) scrubber.value = t.toFixed(3);
+          if (timeReadout) timeReadout.textContent = t.toFixed(2).padStart(5, '0') + 's / 15.00s';
+        }
+        function setTime(t) {
+          const clamped = Math.max(0, Math.min(DURATION, t));
+          tl.time(clamped);
+          syncUI(clamped);
+          if (audio) audio.onTime(clamped);
+        }
+        function tick(ts) {
+          if (!isPlaying) return;
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.1, (ts - lastTs) / 1000);
+          lastTs = ts;
+          const nextT = tl.time() + dt;
+          if (nextT >= DURATION) {
+            setTime(DURATION);
+            stopPlayback();
+            return;
+          }
+          setTime(nextT);
+          rafId = window.requestAnimationFrame(tick);
+        }
+        function startPlayback() {
+          if (tl.time() >= DURATION - 0.01) {
+            if (audio) audio.resetClock(0);
+            setTime(0);
+          }
+          isPlaying = true;
+          lastTs = 0;
+          if (playBtn) playBtn.textContent = 'PAUSE';
+          if (audio) audio.setPlaying(true);
+          rafId = window.requestAnimationFrame(tick);
+        }
+        function stopPlayback() {
+          isPlaying = false;
+          if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (playBtn) playBtn.textContent = 'PLAY';
+          if (audio) audio.setPlaying(false);
+        }
+
+        playBtn.addEventListener('click', function () {
+          if (isPlaying) stopPlayback();
+          else startPlayback();
+        });
+        scrubber.addEventListener('input', function () {
+          stopPlayback();
+          const v = parseFloat(scrubber.value) || 0;
+          if (audio) audio.resetClock(v);
+          setTime(v);
+        });
+        jumpBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            stopPlayback();
+            const v = parseFloat(btn.getAttribute('data-jump')) || 0;
+            if (audio) audio.resetClock(v);
+            setTime(v);
+          });
+        });
+        if (muteBtn && audio) {
+          muteBtn.addEventListener('click', function () {
+            const nextMuted = !audio.isMuted();
+            audio.setMuted(nextMuted);
+            muteBtn.textContent = nextMuted ? '🔇 Звук ВЫКЛ' : '🔊 Звук ВКЛ';
+            if (!nextMuted) audio.playCue('bsod_crash');
+          });
+        }
+        if (volSlider && audio) {
+          volSlider.addEventListener('input', function () {
+            audio.setVolume(parseFloat(volSlider.value));
+          });
+        }
+        window.addEventListener('keydown', function (e) {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (isPlaying) stopPlayback();
+            else startPlayback();
+          } else if (e.code === 'ArrowRight') {
+            stopPlayback();
+            setTime(tl.time() + 1 / 30);
+          } else if (e.code === 'ArrowLeft') {
+            stopPlayback();
+            setTime(tl.time() - 1 / 30);
+          }
+        });
+
+        if (params.get('autoplay') === '1') startPlayback();
+      }
+    })();
+  </script>
+</body>
+</html>

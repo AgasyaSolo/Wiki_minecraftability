@@ -59,8 +59,54 @@
       });
     }
 
+    // --- Wave 4 synthesis helpers (shared by champion-signature cues) ---
+    function tone(c, out, type, f0, f1, st, dur, vol, lpFreq) {
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f0, st);
+      if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, st + dur);
+      gain.gain.setValueAtTime(0.001, st);
+      gain.gain.linearRampToValueAtTime(vol, st + Math.min(0.012, dur / 4));
+      gain.gain.exponentialRampToValueAtTime(0.001, st + dur);
+      if (lpFreq) {
+        const lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(lpFreq, st);
+        osc.connect(lp);
+        lp.connect(gain);
+      } else {
+        osc.connect(gain);
+      }
+      gain.connect(out);
+      osc.start(st);
+      osc.stop(st + dur + 0.03);
+    }
+
+    function noise(c, out, st, dur, freq, q, vol, ftype) {
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const f = c.createBiquadFilter();
+      f.type = ftype || 'bandpass';
+      f.frequency.setValueAtTime(freq, st);
+      f.Q.setValueAtTime(q || 1, st);
+      const g = c.createGain();
+      g.gain.setValueAtTime(vol, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + dur);
+      src.connect(f);
+      f.connect(g);
+      g.connect(out);
+      src.start(st);
+      src.stop(st + dur + 0.02);
+    }
+
     function play(kind) {
       if (!enabled) return;
+      if (kind === 'clockwork') kind = 'ruben';
       const nowMs = Date.now();
       if (lastPlayed[kind] && nowMs - lastPlayed[kind] < 95) return;
       lastPlayed[kind] = nowMs;
@@ -236,6 +282,59 @@
           gain.connect(out);
           src.start(t);
           src.stop(t + 0.15);
+        } else if (kind === 'tokamak') {
+          // Magnetic plasma swell (Sideros)
+          tone(c, out, 'sawtooth', 70, 380, t, 0.6, 0.16, 1400);
+          tone(c, out, 'sine', 140, 760, t, 0.6, 0.24);
+          tone(c, out, 'triangle', 280, 1520, t + 0.05, 0.5, 0.1);
+          noise(c, out, t + 0.4, 0.18, 1800, 1.2, 0.14, 'bandpass');
+        } else if (kind === 'katana') {
+          // Sharp metallic blade ring (Bleach, Avoidance)
+          noise(c, out, t, 0.07, 6200, 1.0, 0.26, 'highpass');
+          tone(c, out, 'sine', 2637, 2560, t, 0.55, 0.2);
+          tone(c, out, 'sine', 3951, 3900, t + 0.01, 0.42, 0.12);
+        } else if (kind === 'frost') {
+          // Crystalline high chime (Freezer)
+          [2093, 2637, 3136, 4186].forEach((f, i) => tone(c, out, 'sine', f, f, t + i * 0.045, 0.55, 0.14));
+        } else if (kind === 'void') {
+          // Deep gravity pitch-drop (Baryon, Gojo)
+          tone(c, out, 'sine', 240, 26, t, 0.75, 0.32);
+          tone(c, out, 'triangle', 480, 52, t, 0.62, 0.12, 900);
+        } else if (kind === 'coin') {
+          // Bright metallic coin flip ping (Gambler)
+          tone(c, out, 'square', 1568, 1568, t, 0.05, 0.1);
+          tone(c, out, 'sine', 2349, 2349, t + 0.06, 0.5, 0.2);
+          tone(c, out, 'sine', 3136, 3136, t + 0.06, 0.4, 0.12);
+        } else if (kind === 'spark') {
+          // Snappy electric zap (Zipper)
+          noise(c, out, t, 0.1, 3500, 1.6, 0.26, 'bandpass');
+          tone(c, out, 'sawtooth', 1900, 180, t, 0.13, 0.16, 5000);
+        } else if (kind === 'spore') {
+          // Low organic bioluminescent pulse (Prion)
+          tone(c, out, 'sine', 96, 58, t, 0.55, 0.3);
+          tone(c, out, 'sine', 192, 120, t + 0.08, 0.4, 0.1);
+          tone(c, out, 'sine', 288, 190, t + 0.16, 0.35, 0.06);
+        } else if (kind === 'chains') {
+          // Heavy metallic clank (Darker, Abilier)
+          noise(c, out, t, 0.13, 1400, 4, 0.26, 'bandpass');
+          tone(c, out, 'square', 320, 170, t, 0.12, 0.1);
+          noise(c, out, t + 0.1, 0.11, 1100, 4, 0.2, 'bandpass');
+          tone(c, out, 'square', 260, 140, t + 0.1, 0.1, 0.08);
+        } else if (kind === 'bsod') {
+          // Retro error chord + static shatter (Glitch)
+          [440, 466.16, 622.25].forEach((f) => tone(c, out, 'square', f, f, t, 0.28, 0.09));
+          noise(c, out, t + 0.22, 0.2, 2400, 1.8, 0.26, 'bandpass');
+          tone(c, out, 'square', 880, 110, t + 0.22, 0.18, 0.1);
+        } else if (kind === 'blood') {
+          // Dark velvet cello/bass thrum (Baron, Yuji)
+          tone(c, out, 'sawtooth', 98, 92, t, 0.75, 0.16, 520);
+          tone(c, out, 'sawtooth', 147, 140, t + 0.02, 0.7, 0.1, 480);
+          tone(c, out, 'sine', 49, 46, t, 0.8, 0.22);
+        } else if (kind === 'balance') {
+          // Harmonic twin-tone bell (Agasya, Caster)
+          tone(c, out, 'sine', 523.25, 523.25, t, 0.8, 0.2);
+          tone(c, out, 'sine', 783.99, 783.99, t + 0.03, 0.75, 0.16);
+          tone(c, out, 'sine', 1046.5, 1046.5, t + 0.09, 0.6, 0.1);
         }
       } catch (_) {
         // never throw on audio restrictions
@@ -268,10 +367,28 @@
 
   window.IntelcoriaSFX = IntelcoriaSFX;
 
+  const HERO_SIGNATURE_SFX = {
+    sideros: 'tokamak',
+    ruben: 'ruben',
+    bleach: 'katana',
+    avoidance: 'katana',
+    freezer: 'frost',
+    baryon: 'void',
+    gojo: 'void',
+    gambler: 'coin',
+    zipper: 'spark',
+    prion: 'spore',
+    darker: 'chains',
+    abilier: 'chains',
+    glitch: 'bsod',
+    baron: 'blood',
+    yuji: 'blood',
+    agasya: 'balance',
+    caster: 'balance'
+  };
+
   function playHeroSound(tag) {
-    if (tag === 'ruben') IntelcoriaSFX.play('ruben');
-    else if (tag === 'glitch') IntelcoriaSFX.play('glitch');
-    else IntelcoriaSFX.play('click');
+    IntelcoriaSFX.play(HERO_SIGNATURE_SFX[tag] || 'click');
   }
 
   // Active GSAP timelines (killed cleanly on re-render)
@@ -1085,7 +1202,7 @@
       </article>
 
       <div class="ed-post-spread" style="--kc:${escHtml(k.color)}">
-        <div class="ed-hero-reel-card" data-ed-hrc-tag="${escHtml(k.tag)}" style="--kc:${escHtml(k.color)}">
+        <div class="ed-hero-reel-card ed-inline-reel" data-ed-hrc-tag="${escHtml(k.tag)}" style="--kc:${escHtml(k.color)}">
           <div class="ed-hrc-head">
             <div class="ed-hrc-title">
               <span>&#127916;</span>
@@ -1191,7 +1308,52 @@
       bindDossierToolbarEvents(container);
       bindPosterTilt(container.querySelector('.ed-poster'));
       animatePosterZine(container);
+      optimizeImages(container);
     };
+  }
+
+  // =========================================================================
+  // P. PERFORMANCE HELPERS (lazy images, hidden-tab pause, Domain Clash CTA)
+  // =========================================================================
+  function optimizeImages(root) {
+    const scope = root || document;
+    const imgs = scope.querySelectorAll ? scope.querySelectorAll('img') : [];
+    imgs.forEach((img) => {
+      if (!img.hasAttribute('decoding')) img.setAttribute('decoding', 'async');
+      if (img.hasAttribute('loading')) return;
+      if (img.closest('#edHeroStage') || img.closest('.hero') || img.closest('.sb-brand') || img.closest('.ed-theater-shell')) return;
+      img.setAttribute('loading', 'lazy');
+    });
+  }
+
+  function installVisibilityPause() {
+    const sync = () => document.body.classList.toggle('tab-hidden', document.hidden);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  }
+
+  function mountDomainClashShortButton() {
+    const panel = document.getElementById('lore-domain-clash');
+    if (!panel || panel.querySelector('[data-ed-dc-short]')) return Boolean(panel && panel.querySelector('[data-ed-dc-short]'));
+    const wrap = document.createElement('div');
+    wrap.className = 'ed-dc-short-wrap';
+    wrap.innerHTML = '<button type="button" class="ed-dc-short-btn" data-ed-dc-short="1">&#128165; Смотреть 9:16 BSOD Short</button>';
+    wrap.querySelector('button').addEventListener('click', () => {
+      IntelcoriaSFX.play('bsod');
+      openHyperFramesTheater('dc');
+    });
+    panel.insertAdjacentElement('afterbegin', wrap);
+    return true;
+  }
+
+  function watchDomainClashPanel() {
+    if (mountDomainClashShortButton()) return;
+    const host = document.getElementById('view-lore') || document.body;
+    if (typeof MutationObserver === 'undefined') return;
+    const obs = new MutationObserver(() => {
+      if (mountDomainClashShortButton()) obs.disconnect();
+    });
+    obs.observe(host, { childList: true, subtree: true });
   }
 
   // =========================================================================
@@ -1207,6 +1369,20 @@
     let mx = 50;
     let my = 50;
 
+    let cachedRect = null;
+    const cacheRect = () => {
+      cachedRect = poster.getBoundingClientRect();
+    };
+    const onResize = () => {
+      if (!poster.isConnected) {
+        window.removeEventListener('resize', onResize);
+        return;
+      }
+      cachedRect = null;
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    poster.addEventListener('pointerenter', cacheRect, { passive: true });
+
     function applyTilt() {
       rafId = null;
       poster.style.transform = `perspective(1100px) rotateX(${targetRx.toFixed(2)}deg) rotateY(${targetRy.toFixed(2)}deg)`;
@@ -1215,8 +1391,9 @@
     }
 
     poster.addEventListener('pointermove', (e) => {
-      const rect = poster.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      if (!cachedRect) cacheRect();
+      const rect = cachedRect;
+      if (!rect || !rect.width || !rect.height) return;
       const px = (e.clientX - rect.left) / rect.width;
       const py = (e.clientY - rect.top) / rect.height;
       mx = Math.max(0, Math.min(100, px * 100));
@@ -1665,12 +1842,14 @@
   function getTheaterSrc(tab, tag) {
     if (tab === 'short') return 'hyperframes-reel/short-sideros-ruben.html?autoplay=1';
     if (tab === 'hero') return `hyperframes-reel/hero.html?tag=${encodeURIComponent(tag || 'sideros')}&autoplay=1`;
+    if (tab === 'dc') return 'hyperframes-reel/short-domain-clash.html?autoplay=1';
     return 'hyperframes-reel/index.html?autoplay=1';
   }
 
   function getTheaterDirectUrl(tab, tag) {
     if (tab === 'short') return 'hyperframes-reel/short-sideros-ruben.html';
     if (tab === 'hero') return `hyperframes-reel/hero.html?tag=${encodeURIComponent(tag || 'sideros')}`;
+    if (tab === 'dc') return 'hyperframes-reel/short-domain-clash.html';
     return 'hyperframes-reel/index.html';
   }
 
@@ -1693,6 +1872,7 @@
           <div class="ed-theater-tabs" role="tablist" aria-label="Выбор ролика HyperFrames">
             <button type="button" class="ed-theater-tab" data-ed-th-tab="trailer">&#127916; 16:9 Трейлер</button>
             <button type="button" class="ed-theater-tab" data-ed-th-tab="short">&#128241; 9:16 Сидерос &amp; Рубен</button>
+            <button type="button" class="ed-theater-tab" data-ed-th-tab="dc">&#128165; 9:16 Domain Clash (BSOD)</button>
             <button type="button" class="ed-theater-tab" data-ed-th-tab="hero">&#9889; Рилы 17 героев</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -1732,7 +1912,7 @@
     modal.querySelectorAll('[data-ed-th-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextTab = btn.getAttribute('data-ed-th-tab');
-        IntelcoriaSFX.play(nextTab === 'short' ? 'ruben' : 'click');
+        IntelcoriaSFX.play(nextTab === 'short' ? 'ruben' : nextTab === 'dc' ? 'bsod' : 'click');
         setTheaterState(nextTab, theaterHeroTag);
       });
     });
@@ -1779,7 +1959,7 @@
 
     const wrap = modal.querySelector('#edTheaterFrameWrap');
     if (wrap) {
-      wrap.classList.toggle('is-vertical', theaterTab === 'short');
+      wrap.classList.toggle('is-vertical', theaterTab === 'short' || theaterTab === 'dc');
     }
 
     const directLink = modal.querySelector('#edTheaterDirectLink');
@@ -1836,6 +2016,9 @@
     installHeroShowcaseOverride();
     installCompareViewOverride();
     installSFXHooks();
+    installVisibilityPause();
+    watchDomainClashPanel();
+    optimizeImages(document);
 
     // Re-render current hero showcase immediately in poster-zine mode
     if (typeof window.renderHeroShowcase === 'function') {

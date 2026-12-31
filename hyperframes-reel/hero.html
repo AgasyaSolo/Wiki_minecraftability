@@ -735,6 +735,36 @@
       border-radius: 6px;
       cursor: pointer;
     }
+    /* ===== WAVE 4: viewport-safe stage scaling, wrapped bar, static CSS micro-grain ===== */
+    #stage-scaler {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      flex-shrink: 0;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    body.is-render #stage-scaler {
+      left: 0;
+      top: 0;
+      transform: none !important;
+    }
+    #hf-preview-bar {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 6px;
+      max-width: calc(100vw - 16px);
+      bottom: 8px;
+      border-radius: 22px;
+    }
+    .film-grain {
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.85) 0.6px, transparent 0.8px),
+        radial-gradient(rgba(0, 0, 0, 0.9) 0.7px, transparent 0.9px);
+      background-size: 3px 3px, 5px 5px;
+      background-position: 0 0, 1px 2px;
+      mix-blend-mode: normal;
+      opacity: 0.07;
+    }
   </style>
 </head>
 <body>
@@ -778,13 +808,7 @@
               <div id="hud-clock">00.00s / 10.00s</div>
             </div>
 
-            <svg class="film-grain" id="hero-grain" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
-              <filter id="hero-grain-filter">
-                <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="26" stitchTiles="stitch" />
-                <feColorMatrix type="saturate" values="0" />
-              </filter>
-              <rect width="400" height="400" filter="url(#hero-grain-filter)" />
-            </svg>
+            <div class="film-grain" id="hero-grain" aria-hidden="true"></div>
             <svg class="film-scratches" id="hero-scratches" viewBox="0 0 1920 1080" fill="none" aria-hidden="true">
               <line x1="240" y1="0" x2="180" y2="1080" stroke="rgba(236,229,216,0.18)" stroke-width="1" stroke-dasharray="16 54" />
               <line x1="1620" y1="0" x2="1680" y2="1080" stroke="rgba(225,29,72,0.26)" stroke-width="1" stroke-dasharray="10 72" />
@@ -971,7 +995,7 @@
         avoidance: {
           idx: '03', nameRu: 'АВОЙДАНС', nameEn: 'AVOIDANCE', role: 'assassin', color: '#0ea5e9',
           total: 252.2, raw: 212.2, util: 48, diff: '+9.1%', tier: 'A',
-          factionId: 'outlaws', factionName: 'Вне Правил', audioCue: 'crystal',
+          factionId: 'outlaws', factionName: 'Вне Правил', audioCue: 'sakura_blade',
           stamp: 'ВЫЧЕРКНУТ • РОЗЫСК КЛАССА S',
           hook: '«Меня не поймали не потому, что я быстрый. А потому, что в их книгах меня уже нет.»',
           peak: 'Два клинка ледяного пламени, копии, рвущие фокус, и Macropyre со станом на 3 секунды — он появляется из мёртвой зоны.'
@@ -979,7 +1003,7 @@
         baron: {
           idx: '04', nameRu: 'БАРОН', nameEn: 'BARON', role: 'sustain', color: '#e11d48',
           total: 223.9, raw: 173.9, util: 52, diff: '-3.2%', tier: 'A',
-          factionId: 'apex', factionName: 'Хищники • Своя Лига', audioCue: 'plasma',
+          factionId: 'apex', factionName: 'Хищники • Своя Лига', audioCue: 'domain_shrine',
           stamp: 'ПРОКЛЯТ • ВЫСШИЙ ДОЛЖНИК',
           hook: '«Голод — не проклятие, если научиться сдавать чужую кровь под проценты.»',
           peak: 'Влетает в центр замеса под аурой увядания и анти-хила: чем сильнее его заливают, тем наглее он выкачивает чужое здоровье.'
@@ -987,7 +1011,7 @@
         baryon: {
           idx: '05', nameRu: 'БАРИОН', nameEn: 'BARYON', role: 'control', color: '#c084fc',
           total: 233.5, raw: 187.5, util: 56, diff: '+1.0%', tier: 'A',
-          factionId: 'apex', factionName: 'Хищники • Своя Лига', audioCue: 'plasma',
+          factionId: 'apex', factionName: 'Хищники • Своя Лига', audioCue: 'gravity_drop',
           stamp: 'ОСОБО ОПАСЕН • КАТАСТРОФА ЯДРА',
           hook: '«Я не ошибка твоего цикла, Сидерос. Я — то, что наконец вырвалось из твоих рамок.»',
           peak: 'Инверсия горизонтов меняет правила боя на ходу: Квазар схлопывает экран в чёрную сферу, а Сверхновая вбивает всех в стену.'
@@ -995,7 +1019,7 @@
         bleach: {
           idx: '06', nameRu: 'БЛИЧ', nameEn: 'BLEACH', role: 'bruiser', color: '#fb7185',
           total: 237.0, raw: 205.0, util: 38, diff: '+2.5%', tier: 'A',
-          factionId: 'limitbreak', factionName: 'Пробившие Потолок', audioCue: 'chime',
+          factionId: 'limitbreak', factionName: 'Пробившие Потолок', audioCue: 'sakura_blade',
           stamp: 'ИЗГНАННИК • ДОПУЩЕН ОСЬЮ',
           hook: '«Я потерял небо, но не потерял стойку. Успеешь ли ты моргнуть, когда зацветёт сакура?»',
           peak: 'Шкала Банкая бьёт 100%, мир захлёбывается лепестками стали — молниеносная серия разрезов оставляет за собой тишину весны.'
@@ -1011,7 +1035,7 @@
         darker: {
           idx: '08', nameRu: 'ДАРКЕР', nameEn: 'DARKER', role: 'assassin', color: '#9333ea',
           total: 248.2, raw: 222.2, util: 26, diff: '+7.4%', tier: 'A',
-          factionId: 'apex', factionName: 'Хищники • Своя Лига', audioCue: 'glitch',
+          factionId: 'apex', factionName: 'Хищники • Своя Лига', audioCue: 'gravity_drop',
           stamp: 'НАДЗОРНЫЙ ОСКОЛОК • НЕУСТОЙЧИВ',
           hook: '«Он думает, что держит меня на цепи. А я просто ношу её как напоминание, кто тут следующий.»',
           peak: 'Исчезает в «Завесе Тьмы», рвёт дистанцию «Теневым Шагом» и выплёвывает «Даркер-Бластер» прямо в спину.'
@@ -1027,7 +1051,7 @@
         gambler: {
           idx: '10', nameRu: 'ГЭМБЛЕР', nameEn: 'GAMBLER', role: 'bruiser', color: '#fbbf24',
           total: 227.5, raw: 213.5, util: 14, diff: '-1.6%', tier: 'A',
-          factionId: 'outlaws', factionName: 'Вне Правил', audioCue: 'clockwork',
+          factionId: 'outlaws', factionName: 'Вне Правил', audioCue: 'coin_flip',
           stamp: 'КРОВНЫЙ ДОЛЖНИК • АФЕРИСТ',
           hook: '«Не называй это удачей. Я просто купил секунду, которую твой Кодекс забыл сохранить.»',
           peak: 'Пять карт ложатся на стол, скрытая серия тикает в тени — и в решающий момент падает Джекпот, переворачивая весь бой.'
@@ -1035,7 +1059,7 @@
         glitch: {
           idx: '11', nameRu: 'ГЛИТЧ', nameEn: 'GLITCH', role: 'assassin', color: '#22d3ee',
           total: 245.6, raw: 197.6, util: 54, diff: '+6.2%', tier: 'A',
-          factionId: 'outlaws', factionName: 'Вне Правил', audioCue: 'glitch',
+          factionId: 'outlaws', factionName: 'Вне Правил', audioCue: 'bsod_crash',
           stamp: 'ОШИБКА 0x00 • ВНЕ БЫТИЯ',
           hook: '«Классные у вас Домены. Жаль, что они зависли на синем экране.»',
           peak: 'Накапливает неотправленные пакеты, пропускает кадры врага и посреди Domain Clash сносит обоих одним синим экраном BSOD.'
@@ -1043,7 +1067,7 @@
         gojo: {
           idx: '12', nameRu: 'ГОДЖО', nameEn: 'GOJO', role: 'control', color: '#60a5fa',
           total: 248.3, raw: 204.3, util: 50, diff: '+7.4%', tier: 'A',
-          factionId: 'limitbreak', factionName: 'Пробившие Потолок', audioCue: 'crystal',
+          factionId: 'limitbreak', factionName: 'Пробившие Потолок', audioCue: 'domain_void',
           stamp: 'ИСКЛЮЧЕНИЕ • ВНЕ КАТЕГОРИИ',
           hook: '«Не волнуйся. Между тобой и мной — бесконечность. Зато отсюда отлично видно, как ты стараешься.»',
           peak: '«Бесконечность» гасит атаки в сантиметре от лица, а «Необъятная Бездна» сцепляется в Domain Clash, от которого трещит Кодекс.'
@@ -1067,7 +1091,7 @@
         sideros: {
           idx: '15', nameRu: 'СИДЕРОС', nameEn: 'SIDEROS', role: 'bruiser', color: '#ef4444',
           total: 241.6, raw: 183.6, util: 68, diff: '+4.5%', tier: 'A',
-          factionId: 'tetra', factionName: 'Тетрархия и Пакт', audioCue: 'plasma',
+          factionId: 'tetra', factionName: 'Тетрархия и Пакт', audioCue: 'tokamak_charge',
           stamp: 'ПРОТОКОЛ I • ОСНОВА ФИЗИКИ',
           hook: '«Эта броня — не защита от ваших клинков. Это единственное, что не даёт моему ядру сжать вас в точку.»',
           peak: 'На 100% Резонанса над плитами встаёт Бипризма Френеля, а пять лучей Токамака плавят саму броню врага.'
@@ -1075,7 +1099,7 @@
         yuji: {
           idx: '16', nameRu: 'ЮДЗИ', nameEn: 'YUJI', role: 'bruiser', color: '#f43f5e',
           total: 212.6, raw: 174.6, util: 44, diff: '-8.0%', tier: 'A',
-          factionId: 'limitbreak', factionName: 'Пробившие Потолок', audioCue: 'plasma',
+          factionId: 'limitbreak', factionName: 'Пробившие Потолок', audioCue: 'domain_shrine',
           stamp: 'СОСУД ВОЛИ • ПРИЗНАН ОСЬЮ',
           hook: '«Кровь, печати, проклятия — плевать. Если нужно встать и ударить ещё раз, я просто встану.»',
           peak: 'Входит в «Зону» с чистым ритмом кулаков и раскрывает «Храм Злобы» прямо в лоб Бездне Годжо — а на краю смерти пробуждает «МОДУЛО».'
@@ -1292,6 +1316,7 @@
             { t: 2.05, type: 'sweep' },
             { t: 2.48, type: 'impact' },
             { t: 2.7, type: hero.audioCue },
+            { t: 6.4, type: hero.audioCue },
             { t: 5.78, type: 'sweep' },
             { t: 6.18, type: 'impact' },
             { t: 8.08, type: 'sweep' },
@@ -1302,13 +1327,20 @@
 
         function fitStage() {
           if (!scaler) return;
-          const scaleX = (window.innerWidth - 24) / 1920;
-          const scaleY = (window.innerHeight - 88) / 1080;
-          const scale = Math.min(1, scaleX, scaleY);
-          scaler.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          const bar = document.getElementById('hf-preview-bar');
+          const barH = bar ? bar.offsetHeight + 16 : 56;
+          const availW = window.innerWidth;
+          const availH = Math.max(120, window.innerHeight - barH);
+          const scale = Math.min(availW / 1920, availH / 1080);
+          scaler.style.top = (availH / 2) + 'px';
+          scaler.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
         }
         fitStage();
         window.addEventListener('resize', fitStage);
+        window.addEventListener('load', fitStage);
+        if (window.ResizeObserver && document.getElementById('hf-preview-bar')) {
+          new ResizeObserver(fitStage).observe(document.getElementById('hf-preview-bar'));
+        }
 
         let isPlaying = false;
         let rafId = null;
