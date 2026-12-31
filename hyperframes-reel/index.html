@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INTELCORIA // ТЕТРАРХИЯ — HyperFrames Reel (1920×1080 • 30fps)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600;1,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #09090d;
+      --bg-panel: #111118;
+      --ivory: #ebe3d5;
+      --ivory-dim: rgba(235, 227, 213, 0.64);
+      --hairline: rgba(235, 227, 213, 0.16);
+      --hairline-strong: rgba(235, 227, 213, 0.36);
+      --crimson: #e11d48;
+      --crimson-deep: #881337;
+      --cyan: #06b6d4;
+      --gold: #d4a853;
+      --violet: #a78bfa;
+      --font-display: 'Unbounded', 'Inter', system-ui, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-sans: 'Inter', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #040406;
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Preview stage centering (disabled in headless render mode) */
+    #preview-viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #12121a 0%, #040406 75%);
+      overflow: hidden;
+    }
+
+    body.is-render #preview-viewport {
+      display: block;
+      background: var(--bg-obsidian);
+    }
+
+    #stage-scaler {
+      width: 1920px;
+      height: 1080px;
+      transform-origin: center center;
+      flex-shrink: 0;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(235, 227, 213, 0.08);
+    }
+
+    body.is-render #stage-scaler {
+      transform: none !important;
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       HYPERFRAMES ROOT COMPOSITION (1920x1080, 30fps, 18s)
+       ============================================================ */
+    #composition {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      user-select: none;
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .clip-inner {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform, opacity, clip-path;
+    }
+
+    /* Subtle film grain & vignette */
+    .bg-atmosphere {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 75% 65% at 50% 50%, rgba(28, 22, 34, 0.55) 0%, rgba(9, 9, 13, 0.96) 72%),
+        linear-gradient(180deg, #0b0b11 0%, #08080c 100%);
+    }
+
+    .vignette-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.72) 100%);
+      z-index: 90;
+    }
+
+    /* ============================================================
+       PERSISTENT EDITORIAL CHROME (0s -> 18s)
+       ============================================================ */
+    .chrome-layer {
+      z-index: 80;
+    }
+
+    .frame-border {
+      position: absolute;
+      inset: 38px;
+      border: 1px solid var(--hairline);
+    }
+
+    .reg-mark {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      line-height: 1;
+      color: rgba(235, 227, 213, 0.45);
+    }
+    .reg-tl { top: 28px; left: 28px; }
+    .reg-tr { top: 28px; right: 28px; }
+    .reg-bl { bottom: 28px; left: 28px; }
+    .reg-br { bottom: 28px; right: 28px; }
+
+    .top-meta {
+      position: absolute;
+      top: 54px;
+      left: 68px;
+      right: 68px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ivory-dim);
+    }
+
+    .top-meta-center {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--ivory);
+    }
+
+    .top-meta-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 12px var(--crimson);
+    }
+
+    .bottom-hud {
+      position: absolute;
+      bottom: 54px;
+      left: 68px;
+      right: 68px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--ivory-dim);
+    }
+
+    .hud-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hud-progress-track {
+      width: 240px;
+      height: 2px;
+      background: rgba(235, 227, 213, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud-progress-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--crimson) 0%, var(--gold) 50%, var(--cyan) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    /* ============================================================
+       SCENE 1 (0.0s -> 4.5s): MONUMENTAL TITLE CARD
+       ============================================================ */
+    #scene-1 { z-index: 20; }
+
+    .s1-grid-h {
+      position: absolute;
+      left: 38px;
+      right: 38px;
+      height: 1px;
+      background: var(--hairline);
+      transform-origin: left center;
+    }
+    .s1-grid-v {
+      position: absolute;
+      top: 38px;
+      bottom: 38px;
+      width: 1px;
+      background: var(--hairline);
+      transform-origin: top center;
+    }
+
+    .s1-crimson-orb {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 680px;
+      height: 680px;
+      margin-left: -340px;
+      margin-top: -340px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 42% 38%, rgba(225, 29, 72, 0.44) 0%, rgba(136, 19, 55, 0.22) 48%, rgba(9, 9, 13, 0) 74%);
+      filter: blur(2px);
+    }
+
+    .s1-rings-svg {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 980px;
+      height: 980px;
+      margin-left: -490px;
+      margin-top: -490px;
+      overflow: visible;
+    }
+
+    .s1-vertical-rail {
+      position: absolute;
+      right: 76px;
+      top: 132px;
+      bottom: 132px;
+      width: 48px;
+      border-left: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+    }
+
+    .s1-vertical-text {
+      writing-mode: vertical-rl;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.34em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+    }
+
+    .s1-counter-block {
+      position: absolute;
+      left: 88px;
+      top: 138px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .s1-counter-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .s1-counter-digits {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      font-family: var(--font-display);
+      line-height: 1;
+    }
+
+    .s1-counter-num {
+      font-size: 86px;
+      font-weight: 900;
+      color: var(--ivory);
+      letter-spacing: -0.03em;
+    }
+
+    .s1-counter-slash {
+      font-size: 30px;
+      font-weight: 400;
+      color: var(--crimson);
+    }
+
+    .s1-counter-total {
+      font-size: 34px;
+      font-weight: 600;
+      color: var(--ivory-dim);
+    }
+
+    .s1-counter-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: rgba(235, 227, 213, 0.45);
+      text-transform: uppercase;
+    }
+
+    .s1-center-lockup {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 120px;
+    }
+
+    .s1-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.46em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 26px;
+    }
+
+    .s1-title-mask {
+      overflow: hidden;
+      padding: 8px 0;
+    }
+
+    .s1-title-main {
+      font-family: var(--font-display);
+      font-size: 116px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      line-height: 1.04;
+      color: var(--ivory);
+      text-transform: uppercase;
+      text-shadow: 0 14px 48px rgba(0, 0, 0, 0.75);
+    }
+
+    .s1-sub-row {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .s1-slash-accent {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--crimson);
+      letter-spacing: 0.1em;
+    }
+
+    .s1-title-sub {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      color: var(--ivory);
+      text-transform: uppercase;
+    }
+
+    .s1-rule {
+      width: 520px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--ivory-dim) 50%, transparent 100%);
+      margin: 34px 0 24px;
+      transform-origin: center center;
+    }
+
+    .s1-tagline {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 32px;
+      letter-spacing: 0.04em;
+      color: var(--ivory-dim);
+    }
+
+    .s1-coords {
+      position: absolute;
+      left: 88px;
+      bottom: 122px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.7;
+      letter-spacing: 0.2em;
+      color: rgba(235, 227, 213, 0.5);
+    }
+
+    /* ============================================================
+       SCENE 2 (4.5s -> 9.5s): THE FOUR PILLARS
+       ============================================================ */
+    #scene-2 { z-index: 30; }
+
+    .s2-backdrop {
+      position: absolute;
+      inset: 0;
+      background: #09090d;
+      overflow: hidden;
+    }
+
+    .s2-backdrop-img {
+      position: absolute;
+      inset: -40px;
+      width: calc(100% + 80px);
+      height: calc(100% + 80px);
+      object-fit: cover;
+      opacity: 0.14;
+      filter: saturate(0.45) contrast(1.2) blur(4px);
+    }
+
+    .s2-header {
+      position: absolute;
+      top: 96px;
+      left: 68px;
+      right: 68px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .s2-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .s2-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.34em;
+      color: var(--crimson);
+      text-transform: uppercase;
+    }
+
+    .s2-title {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--ivory);
+      text-transform: uppercase;
+    }
+
+    .s2-header-right {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 26px;
+      color: var(--ivory-dim);
+      text-align: right;
+    }
+
+    .s2-pillars-grid {
+      position: absolute;
+      top: 236px;
+      left: 68px;
+      right: 68px;
+      bottom: 108px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+    }
+
+    .pillar-card {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background: #0f0f16;
+      border: 1px solid var(--hairline);
+      will-change: transform, opacity, clip-path;
+    }
+
+    .pillar-img-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .pillar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform;
+      filter: contrast(1.08) saturate(0.92);
+    }
+
+    .pillar-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(9, 9, 13, 0.55) 0%,
+        rgba(9, 9, 13, 0.12) 38%,
+        rgba(9, 9, 13, 0.78) 76%,
+        rgba(9, 9, 13, 0.96) 100%
+      );
+    }
+
+    .pillar-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      transform-origin: left center;
+    }
+
+    .pillar-index {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 900;
+      color: rgba(235, 227, 213, 0.88);
+      line-height: 1;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+    }
+
+    .pillar-tag {
+      position: absolute;
+      top: 30px;
+      right: 24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      padding: 6px 10px;
+      border: 1px solid rgba(235, 227, 213, 0.28);
+      background: rgba(9, 9, 13, 0.65);
+      color: var(--ivory);
+      text-transform: uppercase;
+    }
+
+    .pillar-content {
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      bottom: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pillar-name {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--ivory);
+      text-transform: uppercase;
+    }
+
+    .pillar-role {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 28px;
+      color: var(--ivory);
+      line-height: 1.15;
+    }
+
+    .pillar-desc {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+      padding-top: 10px;
+      border-top: 1px solid rgba(235, 227, 213, 0.2);
+    }
+
+    .pillar-highlight-ring {
+      position: absolute;
+      inset: 0;
+      border: 2px solid transparent;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       SCENE 3 (9.5s -> 14.0s): ЗОВ СКВОЗЬ РАЗЛОМ — СИДЕРОС & РУБЕН
+       ============================================================ */
+    #scene-3 { z-index: 40; }
+
+    .s3-split-bg {
+      position: absolute;
+      inset: 0;
+      background: #08080c;
+      overflow: hidden;
+    }
+
+    .s3-glow-crimson {
+      position: absolute;
+      left: -120px;
+      top: -80px;
+      width: 1160px;
+      height: 1240px;
+      background: radial-gradient(circle at 38% 50%, rgba(225, 29, 72, 0.36) 0%, rgba(136, 19, 55, 0.14) 45%, transparent 72%);
+    }
+
+    .s3-glow-cyan {
+      position: absolute;
+      right: -120px;
+      top: -80px;
+      width: 1160px;
+      height: 1240px;
+      background: radial-gradient(circle at 62% 50%, rgba(6, 182, 212, 0.34) 0%, rgba(8, 145, 178, 0.14) 45%, transparent 72%);
+    }
+
+    .s3-rift-art-wrap {
+      position: absolute;
+      top: 104px;
+      left: 68px;
+      width: 1060px;
+      height: 868px;
+      overflow: hidden;
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      background: #0e0a10;
+    }
+
+    .s3-rift-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform;
+      filter: contrast(1.1) saturate(1.08);
+    }
+
+    .s3-rift-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(9, 9, 13, 0.12) 0%,
+        rgba(9, 9, 13, 0.28) 65%,
+        rgba(9, 9, 13, 0.88) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(9, 9, 13, 0.55) 0%,
+        transparent 30%,
+        rgba(9, 9, 13, 0.88) 100%
+      );
+    }
+
+    .s3-clockwork-svg {
+      position: absolute;
+      left: 1090px;
+      top: 540px;
+      width: 780px;
+      height: 780px;
+      margin-left: -390px;
+      margin-top: -390px;
+      overflow: visible;
+      z-index: 6;
+    }
+
+    .s3-ruben-card {
+      position: absolute;
+      top: 146px;
+      right: 84px;
+      width: 580px;
+      height: 784px;
+      overflow: hidden;
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      background: #091015;
+      box-shadow: -24px 0 80px rgba(0, 0, 0, 0.82), 0 0 60px rgba(6, 182, 212, 0.16);
+      z-index: 10;
+    }
+
+    .s3-ruben-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      will-change: transform;
+    }
+
+    .s3-ruben-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(6, 182, 212, 0.08) 0%,
+        transparent 45%,
+        rgba(7, 10, 14, 0.94) 100%
+      );
+    }
+
+    .s3-ruben-badge {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      padding: 7px 12px;
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid rgba(6, 182, 212, 0.55);
+      color: #a5f3fc;
+      text-transform: uppercase;
+    }
+
+    .s3-ruben-footer {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .s3-ruben-name {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--ivory);
+    }
+
+    .s3-ruben-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: #67e8f9;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .s3-copy-panel {
+      position: absolute;
+      left: 110px;
+      top: 150px;
+      width: 900px;
+      z-index: 15;
+    }
+
+    .s3-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.34em;
+      color: var(--crimson);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .s3-kicker-line {
+      width: 48px;
+      height: 2px;
+      background: var(--crimson);
+    }
+
+    .s3-heading {
+      font-family: var(--font-display);
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.06em;
+      color: var(--ivory);
+      text-transform: uppercase;
+      text-shadow: 0 10px 36px rgba(0, 0, 0, 0.85);
+    }
+
+    .s3-duo {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .s3-duo-crimson { color: #fda4af; }
+    .s3-duo-amp { color: var(--gold); }
+    .s3-duo-cyan { color: #67e8f9; }
+
+    .s3-quote-box {
+      position: absolute;
+      left: 110px;
+      bottom: 146px;
+      width: 920px;
+      padding: 32px 38px;
+      background: rgba(9, 9, 14, 0.82);
+      border: 1px solid rgba(235, 227, 213, 0.2);
+      border-left: 4px solid var(--crimson);
+      backdrop-filter: blur(8px);
+      z-index: 16;
+    }
+
+    .s3-quote-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 1.2;
+      color: var(--ivory);
+      letter-spacing: 0.01em;
+    }
+
+    .s3-quote-attr {
+      margin-top: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.26em;
+      color: #67e8f9;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       SCENE 4 (14.0s -> 18.0s): FINALE LOCKUP & 4 FACTION CRESTS
+       ============================================================ */
+    #scene-4 { z-index: 50; }
+
+    .s4-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 22%, rgba(212, 168, 83, 0.16) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 55% at 20% 85%, rgba(225, 29, 72, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 55% at 80% 85%, rgba(6, 182, 212, 0.15) 0%, transparent 60%),
+        #08080c;
+    }
+
+    .s4-lockup-header {
+      position: absolute;
+      top: 96px;
+      left: 68px;
+      right: 68px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .s4-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.42em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .s4-stats-title {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--ivory);
+      text-transform: uppercase;
+      line-height: 1.18;
+    }
+
+    .s4-stats-title .dot-accent {
+      color: var(--crimson);
+      margin: 0 12px;
+    }
+
+    .s4-header-rule {
+      width: 100%;
+      max-width: 1180px;
+      height: 1px;
+      margin-top: 24px;
+      background: linear-gradient(90deg, transparent 0%, var(--gold) 25%, var(--ivory) 50%, var(--cyan) 75%, transparent 100%);
+      transform-origin: center center;
+    }
+
+    .s4-factions-grid {
+      position: absolute;
+      top: 288px;
+      left: 68px;
+      right: 68px;
+      bottom: 122px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .faction-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--hairline-strong);
+      background: #0d0d14;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      will-change: transform, opacity, clip-path;
+    }
+
+    .faction-img-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .faction-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform;
+      filter: contrast(1.08) saturate(1.04);
+    }
+
+    .faction-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(9, 9, 13, 0.25) 0%,
+        rgba(9, 9, 13, 0.1) 42%,
+        rgba(9, 9, 13, 0.86) 78%,
+        rgba(9, 9, 13, 0.98) 100%
+      );
+    }
+
+    .faction-top-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .faction-num {
+      position: absolute;
+      top: 20px;
+      left: 22px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: var(--ivory-dim);
+      padding: 5px 10px;
+      background: rgba(9, 9, 13, 0.68);
+      border: 1px solid rgba(235, 227, 213, 0.2);
+    }
+
+    .faction-body {
+      position: relative;
+      z-index: 4;
+      padding: 26px 26px 28px;
+    }
+
+    .faction-name {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--ivory);
+      text-transform: uppercase;
+    }
+
+    .faction-sub {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+    }
+
+    .faction-shimmer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(235, 227, 213, 0.16) 50%, transparent 70%);
+      transform: translateX(-120%);
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       INTERACTIVE BROWSER PREVIEW BAR (HIDDEN IN HEADLESS RENDER)
+       ============================================================ */
+    #hf-preview-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      background: rgba(12, 12, 18, 0.9);
+      border: 1px solid rgba(235, 227, 213, 0.22);
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ivory);
+    }
+
+    body.is-render #hf-preview-bar {
+      display: none !important;
+    }
+
+    #hf-play-btn {
+      appearance: none;
+      border: 1px solid rgba(225, 29, 72, 0.65);
+      background: rgba(225, 29, 72, 0.2);
+      color: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-width: 84px;
+      transition: background 0.15s ease;
+    }
+
+    #hf-play-btn:hover {
+      background: rgba(225, 29, 72, 0.4);
+    }
+
+    #hf-scrubber {
+      width: 340px;
+      accent-color: var(--crimson);
+      cursor: pointer;
+    }
+
+    #hf-time-readout {
+      min-width: 118px;
+      text-align: right;
+      color: var(--ivory-dim);
+      letter-spacing: 0.08em;
+    }
+
+    .hf-scene-btn {
+      appearance: none;
+      border: 1px solid rgba(235, 227, 213, 0.18);
+      background: rgba(235, 227, 213, 0.06);
+      color: var(--ivory-dim);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .hf-scene-btn:hover {
+      border-color: var(--ivory);
+      color: var(--ivory);
+    }
+  </style>
+</head>
+<body>
+  <div id="preview-viewport">
+    <div id="stage-scaler">
+      <!-- HYPERFRAMES COMPOSITION ROOT -->
+      <div
+        id="composition"
+        data-composition-id="intelcoria-reel"
+        data-start="0"
+        data-duration="18"
+        data-width="1920"
+        data-height="1080"
+        data-fps="30"
+      >
+        <div class="bg-atmosphere"></div>
+
+        <!-- ========================================================
+             PERSISTENT EDITORIAL CHROME (0.0s -> 18.0s)
+             ======================================================== -->
+        <div class="clip chrome-layer" id="global-chrome" data-start="0" data-duration="18">
+          <div class="clip-inner" id="chrome-inner">
+            <div class="frame-border"></div>
+            <div class="reg-mark reg-tl">+</div>
+            <div class="reg-mark reg-tr">+</div>
+            <div class="reg-mark reg-bl">+</div>
+            <div class="reg-mark reg-br">+</div>
+
+            <div class="top-meta">
+              <div>INTELCORIA // ARCHIVE 26.3</div>
+              <div class="top-meta-center">
+                <span class="top-meta-dot"></span>
+                <span>ТЕТРАРХИЯ • ХРОНИКА РАЗЛОМА</span>
+              </div>
+              <div>1920×1080 • 30FPS</div>
+            </div>
+
+            <div class="bottom-hud">
+              <div id="hud-scene-label">SCENE 01 // MONUMENTAL OVERTURE</div>
+              <div class="hud-progress-wrap">
+                <span id="hud-chapter-num">01</span>
+                <div class="hud-progress-track">
+                  <div class="hud-progress-fill" id="hud-progress-fill"></div>
+                </div>
+                <span>04</span>
+              </div>
+              <div id="hud-clock">00.00s / 18.00s</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             SCENE 1 (0.0s -> 4.5s): MONUMENTAL TITLE CARD
+             ======================================================== -->
+        <section class="clip" id="scene-1" data-start="0" data-duration="4.5">
+          <div class="clip-inner" id="s1-inner">
+            <!-- Hairline Kyoto / Editorial Grid -->
+            <div class="s1-grid-h" id="s1-gh-1" style="top: 112px;"></div>
+            <div class="s1-grid-h" id="s1-gh-2" style="bottom: 112px;"></div>
+            <div class="s1-grid-h" id="s1-gh-3" style="top: 540px; opacity: 0.45;"></div>
+            <div class="s1-grid-v" id="s1-gv-1" style="left: 340px;"></div>
+            <div class="s1-grid-v" id="s1-gv-2" style="right: 340px;"></div>
+            <div class="s1-grid-v" id="s1-gv-3" style="left: 960px; opacity: 0.35;"></div>
+
+            <!-- Crimson Atmospheric Orb -->
+            <div class="s1-crimson-orb" id="s1-orb"></div>
+
+            <!-- Giant Concentric Geometric Rings -->
+            <svg class="s1-rings-svg" viewBox="0 0 980 980" fill="none" aria-hidden="true">
+              <g id="s1-ring-outer" transform-origin="490 490">
+                <circle cx="490" cy="490" r="450" stroke="rgba(235,227,213,0.18)" stroke-width="1" stroke-dasharray="6 10" />
+                <circle cx="490" cy="490" r="422" stroke="rgba(225,29,72,0.45)" stroke-width="1.5" stroke-dasharray="140 240 60 180" />
+                <line x1="490" y1="18" x2="490" y2="54" stroke="rgba(235,227,213,0.55)" stroke-width="1.5" />
+                <line x1="490" y1="926" x2="490" y2="962" stroke="rgba(235,227,213,0.55)" stroke-width="1.5" />
+                <line x1="18" y1="490" x2="54" y2="490" stroke="rgba(235,227,213,0.55)" stroke-width="1.5" />
+                <line x1="926" y1="490" x2="962" y2="490" stroke="rgba(235,227,213,0.55)" stroke-width="1.5" />
+              </g>
+              <g id="s1-ring-mid" transform-origin="490 490">
+                <circle cx="490" cy="490" r="348" stroke="rgba(235,227,213,0.28)" stroke-width="1" />
+                <circle cx="490" cy="490" r="326" stroke="rgba(212,168,83,0.48)" stroke-width="1.5" stroke-dasharray="18 28" />
+                <circle cx="490" cy="142" r="5" fill="#e11d48" />
+                <circle cx="490" cy="838" r="5" fill="#d4a853" />
+              </g>
+              <g id="s1-ring-inner" transform-origin="490 490">
+                <circle cx="490" cy="490" r="244" stroke="rgba(235,227,213,0.16)" stroke-width="1" stroke-dasharray="3 9" />
+                <rect x="466" y="466" width="48" height="48" stroke="rgba(212,168,83,0.38)" stroke-width="1" transform="rotate(45 490 490)" />
+              </g>
+            </svg>
+
+            <!-- Top-Left 01 / 17 Counter -->
+            <div class="s1-counter-block" id="s1-counter-block">
+              <div class="s1-counter-label">CHAMPION ROSTER</div>
+              <div class="s1-counter-digits">
+                <span class="s1-counter-num" id="s1-counter-val">01</span>
+                <span class="s1-counter-slash">/</span>
+                <span class="s1-counter-total">17</span>
+              </div>
+              <div class="s1-counter-sub">CODEX TETRARCHIA • ACTIVE</div>
+            </div>
+
+            <!-- Right Vertical Rail -->
+            <div class="s1-vertical-rail" id="s1-vertical-rail">
+              <div class="s1-vertical-text">ХРОНИКА ИНТЕЛКОРИИ</div>
+              <div class="s1-vertical-text" style="color: var(--crimson);">ЭПОХА ТЕТАРХИИ</div>
+            </div>
+
+            <!-- Bottom-Left Coordinates -->
+            <div class="s1-coords" id="s1-coords">
+              <div>SECTOR // RIFT-00</div>
+              <div>55.7558° N — 37.6173° E</div>
+              <div>STATUS: FOUR PILLARS ALIGNED</div>
+            </div>
+
+            <!-- Monumental Center Title -->
+            <div class="s1-center-lockup">
+              <div class="s1-eyebrow" id="s1-eyebrow">OFFICIAL LORE REEL // 17 CHAMPIONS</div>
+              <div class="s1-title-mask">
+                <div class="s1-title-main" id="s1-title-main">ИНТЕЛКОРИЯ</div>
+              </div>
+              <div class="s1-sub-row" id="s1-sub-row">
+                <span class="s1-slash-accent">//</span>
+                <span class="s1-title-sub">ТЕТАРХИЯ</span>
+                <span class="s1-slash-accent">//</span>
+              </div>
+              <div class="s1-rule" id="s1-rule"></div>
+              <div class="s1-tagline" id="s1-tagline">Четыре столпа порядка над бездной Разлома</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             SCENE 2 (4.5s -> 9.5s): THE FOUR PILLARS
+             ======================================================== -->
+        <section class="clip" id="scene-2" data-start="4.5" data-duration="5">
+          <div class="clip-inner" id="s2-inner">
+            <div class="s2-backdrop">
+              <img class="s2-backdrop-img" id="s2-bg-img" src="../assets/lore/sideros_ruben_rift.jpg" alt="" />
+            </div>
+
+            <div class="s2-header" id="s2-header">
+              <div class="s2-header-left">
+                <div class="s2-kicker">02 // АРХИТЕКТОРЫ ПОРЯДКА</div>
+                <div class="s2-title">ЧЕТЫРЕ СТОЛПА ТЕТАРХИИ</div>
+              </div>
+              <div class="s2-header-right">Сила • Ось • Кодекс • Память</div>
+            </div>
+
+            <div class="s2-pillars-grid">
+              <!-- Pillar 1: Sideros -->
+              <article class="pillar-card" id="pillar-1">
+                <div class="pillar-img-wrap">
+                  <img class="pillar-img" id="pillar-img-1" src="../assets/lore/chap_1_rift.jpg" alt="Сидерос — Четыре Силы" />
+                </div>
+                <div class="pillar-scrim"></div>
+                <div class="pillar-accent-bar" style="background: #e11d48;"></div>
+                <div class="pillar-index">01</div>
+                <div class="pillar-tag">PILLAR I</div>
+                <div class="pillar-content">
+                  <div class="pillar-name">СИДЕРОС</div>
+                  <div class="pillar-role">Четыре Силы</div>
+                  <div class="pillar-desc">РАЗЛОМ • ВОЛЯ • ГРАВИТАЦИЯ</div>
+                </div>
+                <div class="pillar-highlight-ring" id="pillar-glow-1" style="border-color: #e11d48; box-shadow: inset 0 0 36px rgba(225,29,72,0.35);"></div>
+              </article>
+
+              <!-- Pillar 2: Agasya -->
+              <article class="pillar-card" id="pillar-2">
+                <div class="pillar-img-wrap">
+                  <img class="pillar-img" id="pillar-img-2" src="../assets/lore/chap_3_agasya.jpg" alt="Агасья — Ось" />
+                </div>
+                <div class="pillar-scrim"></div>
+                <div class="pillar-accent-bar" style="background: #d4a853;"></div>
+                <div class="pillar-index">02</div>
+                <div class="pillar-tag">PILLAR II</div>
+                <div class="pillar-content">
+                  <div class="pillar-name">АГАСЬЯ</div>
+                  <div class="pillar-role">Ось</div>
+                  <div class="pillar-desc">РАВНОВЕСИЕ • ВЕКТОР • СТЕРЖЕНЬ</div>
+                </div>
+                <div class="pillar-highlight-ring" id="pillar-glow-2" style="border-color: #d4a853; box-shadow: inset 0 0 36px rgba(212,168,83,0.35);"></div>
+              </article>
+
+              <!-- Pillar 3: Abilier -->
+              <article class="pillar-card" id="pillar-3">
+                <div class="pillar-img-wrap">
+                  <img class="pillar-img" id="pillar-img-3" src="../assets/lore/chap_4_abilier.jpg" alt="Абилиер — Кодекс" />
+                </div>
+                <div class="pillar-scrim"></div>
+                <div class="pillar-accent-bar" style="background: #06b6d4;"></div>
+                <div class="pillar-index">03</div>
+                <div class="pillar-tag">PILLAR III</div>
+                <div class="pillar-content">
+                  <div class="pillar-name">АБИЛИЕР</div>
+                  <div class="pillar-role">Кодекс</div>
+                  <div class="pillar-desc">ЗАКОН • СИСТЕМА • ПРОТОКОЛ</div>
+                </div>
+                <div class="pillar-highlight-ring" id="pillar-glow-3" style="border-color: #06b6d4; box-shadow: inset 0 0 36px rgba(6,182,212,0.35);"></div>
+              </article>
+
+              <!-- Pillar 4: Caster -->
+              <article class="pillar-card" id="pillar-4">
+                <div class="pillar-img-wrap">
+                  <img class="pillar-img" id="pillar-img-4" src="../assets/lore/chap_2_tokamak.jpg" alt="Кастер — Память" />
+                </div>
+                <div class="pillar-scrim"></div>
+                <div class="pillar-accent-bar" style="background: #a78bfa;"></div>
+                <div class="pillar-index">04</div>
+                <div class="pillar-tag">PILLAR IV</div>
+                <div class="pillar-content">
+                  <div class="pillar-name">КАСТЕР</div>
+                  <div class="pillar-role">Память</div>
+                  <div class="pillar-desc">АРХИВ • ЭХО • РЕАКТОР ВРЕМЕНИ</div>
+                </div>
+                <div class="pillar-highlight-ring" id="pillar-glow-4" style="border-color: #a78bfa; box-shadow: inset 0 0 36px rgba(167,139,250,0.35);"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             SCENE 3 (9.5s -> 14.0s): ЗОВ СКВОЗЬ РАЗЛОМ — СИДЕРОС & РУБЕН
+             ======================================================== -->
+        <section class="clip" id="scene-3" data-start="9.5" data-duration="4.5">
+          <div class="clip-inner" id="s3-inner">
+            <div class="s3-split-bg">
+              <div class="s3-glow-crimson" id="s3-glow-crimson"></div>
+              <div class="s3-glow-cyan" id="s3-glow-cyan"></div>
+            </div>
+
+            <!-- Left Rift Panel -->
+            <div class="s3-rift-art-wrap" id="s3-rift-wrap">
+              <img class="s3-rift-img" id="s3-rift-img" src="../assets/lore/sideros_ruben_rift.jpg" alt="Зов сквозь Разлом" />
+              <div class="s3-rift-scrim"></div>
+            </div>
+
+            <!-- Clockwork Concentric SVG Rings -->
+            <svg class="s3-clockwork-svg" viewBox="0 0 780 780" fill="none" aria-hidden="true">
+              <g id="s3-gear-1" transform-origin="390 390">
+                <circle cx="390" cy="390" r="356" stroke="rgba(225,29,72,0.42)" stroke-width="1.5" stroke-dasharray="12 18" />
+                <circle cx="390" cy="390" r="332" stroke="rgba(235,227,213,0.18)" stroke-width="1" />
+                <line x1="390" y1="20" x2="390" y2="56" stroke="#e11d48" stroke-width="2" />
+                <line x1="390" y1="724" x2="390" y2="760" stroke="#06b6d4" stroke-width="2" />
+                <line x1="20" y1="390" x2="56" y2="390" stroke="#e11d48" stroke-width="2" />
+                <line x1="724" y1="390" x2="760" y2="390" stroke="#06b6d4" stroke-width="2" />
+              </g>
+              <g id="s3-gear-2" transform-origin="390 390">
+                <circle cx="390" cy="390" r="274" stroke="rgba(6,182,212,0.52)" stroke-width="2" stroke-dasharray="44 16 10 16" />
+                <circle cx="390" cy="390" r="248" stroke="rgba(212,168,83,0.34)" stroke-width="1" stroke-dasharray="4 8" />
+                <circle cx="390" cy="116" r="6" fill="#06b6d4" />
+                <circle cx="390" cy="664" r="6" fill="#e11d48" />
+              </g>
+              <g id="s3-gear-3" transform-origin="390 390">
+                <circle cx="390" cy="390" r="184" stroke="rgba(235,227,213,0.32)" stroke-width="1.5" stroke-dasharray="24 24" />
+                <circle cx="390" cy="390" r="142" stroke="rgba(225,29,72,0.48)" stroke-width="1" />
+                <polygon points="390,262 500,454 280,454" stroke="rgba(212,168,83,0.3)" stroke-width="1" fill="none" />
+              </g>
+            </svg>
+
+            <!-- Editorial Header Overlay -->
+            <div class="s3-copy-panel" id="s3-copy-panel">
+              <div class="s3-kicker">
+                <span class="s3-kicker-line"></span>
+                <span>03 // CALL ACROSS THE RIFT</span>
+              </div>
+              <div class="s3-heading">ЗОВ СКВОЗЬ РАЗЛОМ</div>
+              <div class="s3-duo">
+                <span class="s3-duo-crimson">СИДЕРОС</span>
+                <span class="s3-duo-amp">&amp;</span>
+                <span class="s3-duo-cyan">РУБЕН</span>
+              </div>
+            </div>
+
+            <!-- Right Framed Ruben Portrait -->
+            <div class="s3-ruben-card" id="s3-ruben-card">
+              <img class="s3-ruben-img" id="s3-ruben-img" src="../assets/ruben/ruben_portrait.jpg" alt="Рубен" />
+              <div class="s3-ruben-scrim"></div>
+              <div class="s3-ruben-badge">RIFT SIGNAL // LOCKED</div>
+              <div class="s3-ruben-footer">
+                <div>
+                  <div class="s3-ruben-name">РУБЕН</div>
+                  <div class="s3-ruben-meta">OUTLAWS // CHRONO-BREAKER</div>
+                </div>
+                <div style="font-family: var(--font-mono); font-size: 28px; color: #06b6d4; font-weight: 700;">#07</div>
+              </div>
+            </div>
+
+            <!-- Iconic Quote Box -->
+            <div class="s3-quote-box" id="s3-quote-box">
+              <div class="s3-quote-text">«Меня позвал старый братан — ну хули нет?»</div>
+              <div class="s3-quote-attr">— РУБЕН // ЗАПИСЬ ИЗ АРХИВА РАЗЛОМА</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             SCENE 4 (14.0s -> 18.0s): FINALE LOCKUP & 4 FACTION CRESTS
+             ======================================================== -->
+        <section class="clip" id="scene-4" data-start="14" data-duration="4">
+          <div class="clip-inner" id="s4-inner">
+            <div class="s4-bg"></div>
+
+            <div class="s4-lockup-header" id="s4-lockup-header">
+              <div class="s4-eyebrow">INTELCORIA WIKI // COMPLETE CODEX</div>
+              <div class="s4-stats-title" id="s4-stats-title">
+                17 ЧЕМПИОНОВ<span class="dot-accent">•</span>4 ФРАКЦИИ<span class="dot-accent">•</span>190 ФОРМУЛ АЛХИМИИ
+              </div>
+              <div class="s4-header-rule" id="s4-header-rule"></div>
+            </div>
+
+            <div class="s4-factions-grid">
+              <!-- Faction 1: Tetrarchy -->
+              <article class="faction-card" id="faction-1">
+                <div class="faction-img-wrap">
+                  <img class="faction-img" id="faction-img-1" src="../assets/lore/faction_tetra.jpg" alt="Тетархия" />
+                </div>
+                <div class="faction-scrim"></div>
+                <div class="faction-top-strip" style="background: #d4a853;"></div>
+                <div class="faction-num">FACTION 01</div>
+                <div class="faction-body">
+                  <div class="faction-name">ТЕТАРХИЯ</div>
+                  <div class="faction-sub">ORDER OF THE FOUR PILLARS</div>
+                </div>
+                <div class="faction-shimmer" id="shimmer-1"></div>
+              </article>
+
+              <!-- Faction 2: Outlaws -->
+              <article class="faction-card" id="faction-2">
+                <div class="faction-img-wrap">
+                  <img class="faction-img" id="faction-img-2" src="../assets/lore/faction_outlaws.jpg" alt="Изгои" />
+                </div>
+                <div class="faction-scrim"></div>
+                <div class="faction-top-strip" style="background: #e11d48;"></div>
+                <div class="faction-num">FACTION 02</div>
+                <div class="faction-body">
+                  <div class="faction-name">ИЗГОИ</div>
+                  <div class="faction-sub">OUTLAWS OF THE RIFT</div>
+                </div>
+                <div class="faction-shimmer" id="shimmer-2"></div>
+              </article>
+
+              <!-- Faction 3: Apex -->
+              <article class="faction-card" id="faction-3">
+                <div class="faction-img-wrap">
+                  <img class="faction-img" id="faction-img-3" src="../assets/lore/faction_apex.jpg" alt="Апекс" />
+                </div>
+                <div class="faction-scrim"></div>
+                <div class="faction-top-strip" style="background: #06b6d4;"></div>
+                <div class="faction-num">FACTION 03</div>
+                <div class="faction-body">
+                  <div class="faction-name">АПЕКС</div>
+                  <div class="faction-sub">APEX ASCENDANCY</div>
+                </div>
+                <div class="faction-shimmer" id="shimmer-3"></div>
+              </article>
+
+              <!-- Faction 4: Limit Break -->
+              <article class="faction-card" id="faction-4">
+                <div class="faction-img-wrap">
+                  <img class="faction-img" id="faction-img-4" src="../assets/lore/faction_limitbreak.jpg" alt="Предел" />
+                </div>
+                <div class="faction-scrim"></div>
+                <div class="faction-top-strip" style="background: #a78bfa;"></div>
+                <div class="faction-num">FACTION 04</div>
+                <div class="faction-body">
+                  <div class="faction-name">ПРЕДЕЛ</div>
+                  <div class="faction-sub">LIMIT BREAK PROTOCOL</div>
+                </div>
+                <div class="faction-shimmer" id="shimmer-4"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <div class="vignette-overlay"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PREVIEW BAR (AUTOMATICALLY HIDDEN IN HYPERFRAMES HEADLESS RENDER) -->
+  <div id="hf-preview-bar" role="region" aria-label="HyperFrames Preview Controls">
+    <button id="hf-play-btn" type="button">PLAY</button>
+    <input id="hf-scrubber" type="range" min="0" max="18" step="0.0333" value="0" aria-label="Timeline Scrubber" />
+    <span id="hf-time-readout">00.00s / 18.00s</span>
+    <button class="hf-scene-btn" type="button" data-jump="0">S1</button>
+    <button class="hf-scene-btn" type="button" data-jump="4.5">S2</button>
+    <button class="hf-scene-btn" type="button" data-jump="9.5">S3</button>
+    <button class="hf-scene-btn" type="button" data-jump="14">S4</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const DURATION = 18;
+      const COMP_ID = 'intelcoria-reel';
+
+      const isRenderMode = Boolean(
+        window.__HYPERFRAMES__ ||
+        new URLSearchParams(window.location.search).get('render') === '1' ||
+        navigator.webdriver
+      );
+
+      if (isRenderMode) {
+        document.body.classList.add('is-render');
+      }
+
+      // Deterministic HUD & Counter state
+      const state = {
+        championCount: 1,
+        clock: 0
+      };
+
+      const elCounterVal = document.getElementById('s1-counter-val');
+      const elHudClock = document.getElementById('hud-clock');
+      const elHudSceneLabel = document.getElementById('hud-scene-label');
+      const elHudChapterNum = document.getElementById('hud-chapter-num');
+
+      function updateDeterministicReadouts() {
+        const t = state.clock;
+        if (elHudClock) {
+          elHudClock.textContent = t.toFixed(2).padStart(5, '0') + 's / 18.00s';
+        }
+        if (elHudSceneLabel && elHudChapterNum) {
+          if (t < 4.5) {
+            elHudSceneLabel.textContent = 'SCENE 01 // ИНТЕЛКОРИЯ • ТЕТАРХИЯ';
+            elHudChapterNum.textContent = '01';
+          } else if (t < 9.5) {
+            elHudSceneLabel.textContent = 'SCENE 02 // ЧЕТЫРЕ СТОЛПА ТЕТАРХИИ';
+            elHudChapterNum.textContent = '02';
+          } else if (t < 14.0) {
+            elHudSceneLabel.textContent = 'SCENE 03 // ЗОВ СКВОЗЬ РАЗЛОМ';
+            elHudChapterNum.textContent = '03';
+          } else {
+            elHudSceneLabel.textContent = 'SCENE 04 // 17 ЧЕМПИОНОВ • 4 ФРАКЦИИ';
+            elHudChapterNum.textContent = '04';
+          }
+        }
+      }
+
+      // Build ONE paused deterministic GSAP timeline
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'power3.out' }
+      });
+
+      // ============================================================
+      // INITIAL DETERMINISTIC STATES (applied to inner children only)
+      // ============================================================
+      gsap.set('#s1-inner', { opacity: 1, scale: 1, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#s2-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#s3-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#s4-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+
+      // Global persistent progress & clock (0.0s -> 18.0s)
+      tl.to(state, {
+        clock: DURATION,
+        duration: DURATION,
+        ease: 'none',
+        onUpdate: updateDeterministicReadouts
+      }, 0);
+
+      tl.fromTo('#hud-progress-fill', { scaleX: 0 }, { scaleX: 1, duration: DURATION, ease: 'none' }, 0);
+      tl.fromTo('#chrome-inner', { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power2.out' }, 0);
+
+      // ============================================================
+      // SCENE 1 (0.0s -> 4.5s): MONUMENTAL TITLE CARD
+      // ============================================================
+      tl.fromTo('#s1-gh-1, #s1-gh-2, #s1-gh-3',
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 1.0, stagger: 0.12, ease: 'power3.inOut' },
+        0.0
+      );
+      tl.fromTo('#s1-gv-1, #s1-gv-2, #s1-gv-3',
+        { scaleY: 0, opacity: 0 },
+        { scaleY: 1, opacity: 1, duration: 1.0, stagger: 0.12, ease: 'power3.inOut' },
+        0.1
+      );
+
+      tl.fromTo('#s1-orb',
+        { scale: 0.55, opacity: 0 },
+        { scale: 1.04, opacity: 1, duration: 1.6, ease: 'power2.out' },
+        0.05
+      );
+
+      tl.fromTo('#s1-ring-outer',
+        { scale: 0.72, opacity: 0, rotation: -24 },
+        { scale: 1, opacity: 1, rotation: 28, duration: 4.5, ease: 'power1.out' },
+        0.0
+      );
+      tl.fromTo('#s1-ring-mid',
+        { scale: 0.65, opacity: 0, rotation: 30 },
+        { scale: 1, opacity: 1, rotation: -42, duration: 4.5, ease: 'power1.out' },
+        0.05
+      );
+      tl.fromTo('#s1-ring-inner',
+        { scale: 0.5, opacity: 0, rotation: -15 },
+        { scale: 1, opacity: 1, rotation: 65, duration: 4.5, ease: 'power1.out' },
+        0.1
+      );
+
+      tl.fromTo('#s1-eyebrow',
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7 },
+        0.35
+      );
+      tl.fromTo('#s1-title-main',
+        { y: 120, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.95, ease: 'power4.out' },
+        0.48
+      );
+      tl.fromTo('#s1-sub-row',
+        { y: 36, opacity: 0, scale: 0.96 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.85, ease: 'power3.out' },
+        0.78
+      );
+      tl.fromTo('#s1-rule',
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.9, ease: 'power3.inOut' },
+        1.0
+      );
+      tl.fromTo('#s1-tagline',
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8 },
+        1.15
+      );
+
+      tl.fromTo('#s1-counter-block',
+        { x: -34, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.8 },
+        0.55
+      );
+      tl.fromTo('#s1-vertical-rail',
+        { x: 34, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.8 },
+        0.65
+      );
+      tl.fromTo('#s1-coords',
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75 },
+        0.85
+      );
+
+      // Deterministic 01 -> 17 counter roll inside Scene 1
+      tl.fromTo(state,
+        { championCount: 1 },
+        {
+          championCount: 17,
+          duration: 2.1,
+          ease: 'power2.inOut',
+          onUpdate: function () {
+            if (elCounterVal) {
+              const v = Math.min(17, Math.max(1, Math.round(state.championCount)));
+              elCounterVal.textContent = String(v).padStart(2, '0');
+            }
+          }
+        },
+        0.95
+      );
+
+      // Scene 1 exit wipe (3.9s -> 4.5s)
+      tl.to('#s1-inner', {
+        clipPath: 'inset(0% 0% 100% 0%)',
+        scale: 1.05,
+        opacity: 0,
+        duration: 0.6,
+        ease: 'power3.inOut'
+      }, 3.9);
+
+      // ============================================================
+      // SCENE 2 (4.5s -> 9.5s): THE FOUR PILLARS
+      // ============================================================
+      tl.set('#s2-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 4.48);
+
+      tl.fromTo('#s2-bg-img',
+        { scale: 1.14, opacity: 0 },
+        { scale: 1.02, opacity: 0.14, duration: 5.0, ease: 'none' },
+        4.5
+      );
+
+      tl.fromTo('#s2-header',
+        { y: -28, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, ease: 'power3.out' },
+        4.55
+      );
+
+      // Editorial staggered split-screen wipes for the 4 Pillars
+      const pillarIds = ['#pillar-1', '#pillar-2', '#pillar-3', '#pillar-4'];
+      const pillarImgIds = ['#pillar-img-1', '#pillar-img-2', '#pillar-img-3', '#pillar-img-4'];
+      const pillarGlowIds = ['#pillar-glow-1', '#pillar-glow-2', '#pillar-glow-3', '#pillar-glow-4'];
+
+      pillarIds.forEach(function (sel, i) {
+        const startT = 4.65 + i * 0.22;
+        tl.fromTo(sel,
+          { clipPath: 'inset(100% 0% 0% 0%)', y: 36, opacity: 0 },
+          { clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1, duration: 0.78, ease: 'power4.out' },
+          startT
+        );
+        tl.fromTo(pillarImgIds[i],
+          { scale: 1.22 },
+          { scale: 1.04, duration: 4.6 - i * 0.2, ease: 'power1.out' },
+          startT
+        );
+      });
+
+      // Sequential spotlight sweep across Pillars 1 -> 4 (6.1s -> 8.7s)
+      pillarIds.forEach(function (sel, i) {
+        const pulseStart = 6.15 + i * 0.58;
+        tl.to(sel, { y: -10, duration: 0.26, ease: 'power2.out' }, pulseStart);
+        tl.to(pillarGlowIds[i], { opacity: 1, duration: 0.26, ease: 'power2.out' }, pulseStart);
+        tl.to(sel, { y: 0, duration: 0.3, ease: 'power2.inOut' }, pulseStart + 0.32);
+        tl.to(pillarGlowIds[i], { opacity: 0, duration: 0.3, ease: 'power2.inOut' }, pulseStart + 0.32);
+      });
+
+      // Scene 2 exit (8.95s -> 9.5s)
+      tl.to('#s2-inner', {
+        clipPath: 'inset(0% 100% 0% 0%)',
+        opacity: 0,
+        duration: 0.55,
+        ease: 'power3.inOut'
+      }, 8.95);
+
+      // ============================================================
+      // SCENE 3 (9.5s -> 14.0s): ЗОВ СКВОЗЬ РАЗЛОМ — СИДЕРОС & РУБЕН
+      // ============================================================
+      tl.set('#s3-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 9.48);
+
+      tl.fromTo('#s3-glow-crimson',
+        { opacity: 0, scale: 0.85 },
+        { opacity: 1, scale: 1.06, duration: 1.2, ease: 'power2.out' },
+        9.5
+      );
+      tl.fromTo('#s3-glow-cyan',
+        { opacity: 0, scale: 0.85 },
+        { opacity: 1, scale: 1.06, duration: 1.2, ease: 'power2.out' },
+        9.6
+      );
+
+      tl.fromTo('#s3-rift-wrap',
+        { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0 },
+        { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 0.9, ease: 'power4.out' },
+        9.52
+      );
+      tl.fromTo('#s3-rift-img',
+        { scale: 1.16, x: -24 },
+        { scale: 1.04, x: 10, duration: 4.4, ease: 'none' },
+        9.52
+      );
+
+      // Clockwork concentric SVG rings deterministic rotation
+      tl.fromTo('#s3-gear-1',
+        { opacity: 0, scale: 0.72, rotation: 0 },
+        { opacity: 1, scale: 1, rotation: 64, duration: 4.45, ease: 'none' },
+        9.55
+      );
+      tl.fromTo('#s3-gear-2',
+        { opacity: 0, scale: 0.65, rotation: 20 },
+        { opacity: 1, scale: 1, rotation: -88, duration: 4.45, ease: 'none' },
+        9.55
+      );
+      tl.fromTo('#s3-gear-3',
+        { opacity: 0, scale: 0.55, rotation: -30 },
+        { opacity: 1, scale: 1, rotation: 112, duration: 4.45, ease: 'none' },
+        9.55
+      );
+
+      tl.fromTo('#s3-ruben-card',
+        { clipPath: 'inset(100% 0% 0% 0%)', y: 40, opacity: 0 },
+        { clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1, duration: 0.95, ease: 'power4.out' },
+        9.78
+      );
+      tl.fromTo('#s3-ruben-img',
+        { scale: 1.18 },
+        { scale: 1.03, duration: 4.1, ease: 'power1.out' },
+        9.78
+      );
+
+      tl.fromTo('#s3-copy-panel',
+        { x: -48, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.85, ease: 'power3.out' },
+        9.88
+      );
+
+      tl.fromTo('#s3-quote-box',
+        { y: 44, opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' },
+        { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power3.out' },
+        10.55
+      );
+
+      // Scene 3 exit (13.45s -> 14.0s)
+      tl.to('#s3-inner', {
+        opacity: 0,
+        scale: 0.96,
+        duration: 0.55,
+        ease: 'power2.inOut'
+      }, 13.45);
+
+      // ============================================================
+      // SCENE 4 (14.0s -> 18.0s): FINALE LOCKUP & 4 FACTION CRESTS
+      // ============================================================
+      tl.set('#s4-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 13.98);
+
+      tl.fromTo('#s4-lockup-header',
+        { y: -32, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.78, ease: 'power3.out' },
+        14.08
+      );
+      tl.fromTo('#s4-header-rule',
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.95, ease: 'power3.inOut' },
+        14.28
+      );
+
+      const factionIds = ['#faction-1', '#faction-2', '#faction-3', '#faction-4'];
+      const factionImgIds = ['#faction-img-1', '#faction-img-2', '#faction-img-3', '#faction-img-4'];
+      const shimmerIds = ['#shimmer-1', '#shimmer-2', '#shimmer-3', '#shimmer-4'];
+
+      factionIds.forEach(function (sel, i) {
+        const startT = 14.32 + i * 0.16;
+        tl.fromTo(sel,
+          { y: 72, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' },
+          { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.72, ease: 'power4.out' },
+          startT
+        );
+        tl.fromTo(factionImgIds[i],
+          { scale: 1.2 },
+          { scale: 1.03, duration: 3.5 - i * 0.15, ease: 'power1.out' },
+          startT
+        );
+        tl.fromTo(shimmerIds[i],
+          { x: -460 },
+          { x: 520, duration: 0.95, ease: 'power2.inOut' },
+          15.85 + i * 0.16
+        );
+      });
+
+      // Anchor exact 18.0s timeline end
+      tl.to('#s4-stats-title', { scale: 1.015, duration: 1.6, ease: 'power1.out' }, 16.4);
+
+      // Register timeline on window.__timelines AFTER all tweens are built
+      window.__timelines = window.__timelines || {};
+      window.__timelines["intelcoria-reel"] = tl;
+
+      // Set initial frame deterministically at t = 0
+      tl.time(0);
+      updateDeterministicReadouts();
+
+      // ============================================================
+      // INTERACTIVE BROWSER PREVIEW CONTROLLER (DISABLED IN RENDER)
+      // ============================================================
+      if (!isRenderMode) {
+        const scaler = document.getElementById('stage-scaler');
+        const playBtn = document.getElementById('hf-play-btn');
+        const scrubber = document.getElementById('hf-scrubber');
+        const timeReadout = document.getElementById('hf-time-readout');
+        const jumpBtns = document.querySelectorAll('.hf-scene-btn');
+
+        function fitStage() {
+          if (!scaler) return;
+          const padX = 24;
+          const padY = 88;
+          const scaleX = (window.innerWidth - padX) / 1920;
+          const scaleY = (window.innerHeight - padY) / 1080;
+          const scale = Math.min(1, scaleX, scaleY);
+          scaler.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        }
+
+        fitStage();
+        window.addEventListener('resize', fitStage);
+
+        let isPlaying = false;
+        let rafId = null;
+        let lastTs = 0;
+
+        function syncPreviewUI(t) {
+          if (scrubber) scrubber.value = t.toFixed(3);
+          if (timeReadout) {
+            timeReadout.textContent = t.toFixed(2).padStart(5, '0') + 's / 18.00s';
+          }
+        }
+
+        function setTime(t) {
+          const clamped = Math.max(0, Math.min(DURATION, t));
+          tl.time(clamped);
+          syncPreviewUI(clamped);
+        }
+
+        function tick(ts) {
+          if (!isPlaying) return;
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.1, (ts - lastTs) / 1000);
+          lastTs = ts;
+          let nextT = tl.time() + dt;
+          if (nextT >= DURATION) {
+            nextT = DURATION;
+            setTime(nextT);
+            stopPlayback();
+            return;
+          }
+          setTime(nextT);
+          rafId = window.requestAnimationFrame(tick);
+        }
+
+        function startPlayback() {
+          if (tl.time() >= DURATION - 0.01) {
+            setTime(0);
+          }
+          isPlaying = true;
+          lastTs = 0;
+          if (playBtn) playBtn.textContent = 'PAUSE';
+          rafId = window.requestAnimationFrame(tick);
+        }
+
+        function stopPlayback() {
+          isPlaying = false;
+          if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (playBtn) playBtn.textContent = 'PLAY';
+        }
+
+        if (playBtn) {
+          playBtn.addEventListener('click', function () {
+            if (isPlaying) {
+              stopPlayback();
+            } else {
+              startPlayback();
+            }
+          });
+        }
+
+        if (scrubber) {
+          scrubber.addEventListener('input', function () {
+            stopPlayback();
+            setTime(parseFloat(scrubber.value) || 0);
+          });
+        }
+
+        jumpBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            stopPlayback();
+            setTime(parseFloat(btn.getAttribute('data-jump')) || 0);
+          });
+        });
+
+        window.addEventListener('keydown', function (e) {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (isPlaying) stopPlayback();
+            else startPlayback();
+          } else if (e.code === 'ArrowRight') {
+            stopPlayback();
+            setTime(tl.time() + 1 / 30);
+          } else if (e.code === 'ArrowLeft') {
+            stopPlayback();
+            setTime(tl.time() - 1 / 30);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
