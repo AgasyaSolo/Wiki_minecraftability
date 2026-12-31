@@ -115,6 +115,108 @@
     }
 
     /* ============================================================
+       PIN-2 BRUTALIST OVERLAYS: HOLLOW TYPE, BADGES, GRAIN & CUTS
+       ============================================================ */
+    .film-grain-layer {
+      position: absolute;
+      inset: -80px;
+      width: calc(100% + 160px);
+      height: calc(100% + 160px);
+      z-index: 88;
+      opacity: 0.085;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .film-scratches-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 89;
+      pointer-events: none;
+      opacity: 0.24;
+      will-change: transform, opacity;
+    }
+
+    .hollow-watermark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-display);
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: transparent;
+      -webkit-text-stroke: 2px rgba(235, 227, 213, 0.14);
+      letter-spacing: 0.06em;
+      line-height: 0.9;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .hollow-watermark-crimson {
+      -webkit-text-stroke: 2px rgba(225, 29, 72, 0.2);
+    }
+
+    .hollow-watermark-cyan {
+      -webkit-text-stroke: 2px rgba(6, 182, 212, 0.2);
+    }
+
+    .hollow-watermark-gold {
+      -webkit-text-stroke: 2px rgba(212, 168, 83, 0.18);
+    }
+
+    .brutal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .brutal-badge-crimson {
+      background: var(--crimson);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(225, 29, 72, 0.45);
+    }
+
+    .brutal-badge-live {
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid var(--crimson);
+      color: #fda4af;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+    }
+
+    .cut-flash-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.92) 0%, #09090d 100%);
+      z-index: 85;
+      transform-origin: left center;
+      transform: scaleX(0);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* ============================================================
        PERSISTENT EDITORIAL CHROME (0s -> 18s)
        ============================================================ */
     .chrome-layer {
@@ -1105,13 +1207,35 @@
             <div class="reg-mark reg-br">+</div>
 
             <div class="top-meta">
-              <div>INTELCORIA // ARCHIVE 26.3</div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="brutal-badge brutal-badge-crimson">PROTOCOL // 26.3</span>
+                <span>INTELCORIA // ARCHIVE</span>
+              </div>
               <div class="top-meta-center">
                 <span class="top-meta-dot"></span>
                 <span>ТЕТРАРХИЯ • ХРОНИКА РАЗЛОМА</span>
               </div>
-              <div>1920×1080 • 30FPS</div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="brutal-badge brutal-badge-live"><span class="live-dot"></span>LIVE</span>
+                <span>1920×1080 • 30FPS</span>
+              </div>
             </div>
+
+            <!-- Deterministic SVG Analog Film Grain & Diagonal Scratches -->
+            <svg class="film-grain-layer" id="film-grain" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
+              <filter id="hf-grain-filter">
+                <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="42" stitchTiles="stitch" />
+                <feColorMatrix type="saturate" values="0" />
+              </filter>
+              <rect width="400" height="400" filter="url(#hf-grain-filter)" />
+            </svg>
+            <svg class="film-scratches-svg" id="film-scratches" viewBox="0 0 1920 1080" fill="none" aria-hidden="true">
+              <line x1="210" y1="0" x2="140" y2="1080" stroke="rgba(235,227,213,0.18)" stroke-width="1" stroke-dasharray="14 42 4 80" />
+              <line x1="1580" y1="0" x2="1645" y2="1080" stroke="rgba(225,29,72,0.28)" stroke-width="1" stroke-dasharray="8 64 22 90" />
+              <line x1="0" y1="312" x2="1920" y2="268" stroke="rgba(235,227,213,0.12)" stroke-width="1" stroke-dasharray="30 140" />
+              <line x1="0" y1="842" x2="1920" y2="884" stroke="rgba(235,227,213,0.1)" stroke-width="1" stroke-dasharray="18 110" />
+            </svg>
+            <div class="cut-flash-bar" id="cut-flash-bar"></div>
 
             <div class="bottom-hud">
               <div id="hud-scene-label">SCENE 01 // MONUMENTAL OVERTURE</div>
@@ -1189,9 +1313,15 @@
               <div>STATUS: FOUR PILLARS ALIGNED</div>
             </div>
 
+            <!-- Oversized Hollow Brutalist Watermark -->
+            <div class="hollow-watermark" id="s1-hollow-bg" style="font-size: 256px; top: 47%;">TETRARCHY</div>
+
             <!-- Monumental Center Title -->
             <div class="s1-center-lockup">
-              <div class="s1-eyebrow" id="s1-eyebrow">OFFICIAL LORE REEL // 17 CHAMPIONS</div>
+              <div class="s1-eyebrow" id="s1-eyebrow" style="display: inline-flex; align-items: center; gap: 16px;">
+                <span class="brutal-badge brutal-badge-crimson">NEW</span>
+                <span>OFFICIAL LORE REEL // 17 CHAMPIONS</span>
+              </div>
               <div class="s1-title-mask">
                 <div class="s1-title-main" id="s1-title-main">ИНТЕЛКОРИЯ</div>
               </div>
@@ -1213,6 +1343,7 @@
           <div class="clip-inner" id="s2-inner">
             <div class="s2-backdrop">
               <img class="s2-backdrop-img" id="s2-bg-img" src="../assets/lore/sideros_ruben_rift.jpg" alt="" />
+              <div class="hollow-watermark hollow-watermark-crimson" id="s2-hollow-bg" style="font-size: 230px; top: 56%;">FOUR PILLARS</div>
             </div>
 
             <div class="s2-header" id="s2-header">
@@ -1303,6 +1434,7 @@
             <div class="s3-split-bg">
               <div class="s3-glow-crimson" id="s3-glow-crimson"></div>
               <div class="s3-glow-cyan" id="s3-glow-cyan"></div>
+              <div class="hollow-watermark hollow-watermark-cyan" id="s3-hollow-bg" style="font-size: 245px; top: 52%;">RIFT CALL</div>
             </div>
 
             <!-- Left Rift Panel -->
@@ -1375,7 +1507,9 @@
              ======================================================== -->
         <section class="clip" id="scene-4" data-start="14" data-duration="4">
           <div class="clip-inner" id="s4-inner">
-            <div class="s4-bg"></div>
+            <div class="s4-bg">
+              <div class="hollow-watermark hollow-watermark-gold" id="s4-hollow-bg" style="font-size: 250px; top: 50%;">INTELCORIA</div>
+            </div>
 
             <div class="s4-lockup-header" id="s4-lockup-header">
               <div class="s4-eyebrow">INTELCORIA WIKI // COMPLETE CODEX</div>
@@ -1539,7 +1673,32 @@
       }, 0);
 
       tl.fromTo('#hud-progress-fill', { scaleX: 0 }, { scaleX: 1, duration: DURATION, ease: 'none' }, 0);
-      tl.fromTo('#chrome-inner', { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power2.out' }, 0);
+      tl.fromTo('#chrome-inner', { opacity: 0 }, { opacity: 1, duration: 0.55, ease: 'power2.out' }, 0);
+
+      // Deterministic film grain micro-drift & scratch jitter (pure GPU transforms)
+      tl.fromTo('#film-grain',
+        { x: -30, y: -20 },
+        { x: 30, y: 20, duration: DURATION, ease: 'steps(36)' },
+        0
+      );
+      tl.fromTo('#film-scratches',
+        { x: -18, opacity: 0.16 },
+        { x: 22, opacity: 0.3, duration: DURATION, ease: 'steps(24)' },
+        0
+      );
+
+      // Rhythmic Motion-Bender crimson slash cuts at scene transitions
+      [4.34, 9.34, 13.84].forEach(function (cutT) {
+        tl.fromTo('#cut-flash-bar',
+          { scaleX: 0, opacity: 0.9, transformOrigin: 'left center' },
+          { scaleX: 1, opacity: 0.95, duration: 0.14, ease: 'power4.in' },
+          cutT
+        );
+        tl.to('#cut-flash-bar',
+          { scaleX: 0, opacity: 0, transformOrigin: 'right center', duration: 0.18, ease: 'power4.out' },
+          cutT + 0.14
+        );
+      });
 
       // ============================================================
       // SCENE 1 (0.0s -> 4.5s): MONUMENTAL TITLE CARD
@@ -1575,6 +1734,12 @@
         { scale: 0.5, opacity: 0, rotation: -15 },
         { scale: 1, opacity: 1, rotation: 65, duration: 4.5, ease: 'power1.out' },
         0.1
+      );
+
+      tl.fromTo('#s1-hollow-bg',
+        { x: -90, opacity: 0, scale: 1.06 },
+        { x: 45, opacity: 1, scale: 1, duration: 4.3, ease: 'power1.out' },
+        0.0
       );
 
       tl.fromTo('#s1-eyebrow',
@@ -1636,19 +1801,25 @@
         0.95
       );
 
-      // Scene 1 exit wipe (3.9s -> 4.5s)
+      // Scene 1 snappy brutalist exit wipe (4.05s -> 4.48s)
       tl.to('#s1-inner', {
         clipPath: 'inset(0% 0% 100% 0%)',
-        scale: 1.05,
+        scale: 1.06,
         opacity: 0,
-        duration: 0.6,
-        ease: 'power3.inOut'
-      }, 3.9);
+        duration: 0.43,
+        ease: 'expo.inOut'
+      }, 4.05);
 
       // ============================================================
       // SCENE 2 (4.5s -> 9.5s): THE FOUR PILLARS
       // ============================================================
       tl.set('#s2-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 4.48);
+
+      tl.fromTo('#s2-hollow-bg',
+        { x: 80, opacity: 0 },
+        { x: -50, opacity: 1, duration: 4.9, ease: 'none' },
+        4.5
+      );
 
       tl.fromTo('#s2-bg-img',
         { scale: 1.14, opacity: 0 },
@@ -1690,18 +1861,24 @@
         tl.to(pillarGlowIds[i], { opacity: 0, duration: 0.3, ease: 'power2.inOut' }, pulseStart + 0.32);
       });
 
-      // Scene 2 exit (8.95s -> 9.5s)
+      // Scene 2 snappy exit (9.08s -> 9.48s)
       tl.to('#s2-inner', {
         clipPath: 'inset(0% 100% 0% 0%)',
         opacity: 0,
-        duration: 0.55,
-        ease: 'power3.inOut'
-      }, 8.95);
+        duration: 0.4,
+        ease: 'expo.inOut'
+      }, 9.08);
 
       // ============================================================
       // SCENE 3 (9.5s -> 14.0s): ЗОВ СКВОЗЬ РАЗЛОМ — СИДЕРОС & РУБЕН
       // ============================================================
       tl.set('#s3-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 9.48);
+
+      tl.fromTo('#s3-hollow-bg',
+        { x: -70, opacity: 0 },
+        { x: 60, opacity: 1, duration: 4.4, ease: 'none' },
+        9.5
+      );
 
       tl.fromTo('#s3-glow-crimson',
         { opacity: 0, scale: 0.85 },
@@ -1765,18 +1942,24 @@
         10.55
       );
 
-      // Scene 3 exit (13.45s -> 14.0s)
+      // Scene 3 snappy exit (13.58s -> 13.98s)
       tl.to('#s3-inner', {
         opacity: 0,
-        scale: 0.96,
-        duration: 0.55,
-        ease: 'power2.inOut'
-      }, 13.45);
+        scale: 0.95,
+        duration: 0.4,
+        ease: 'expo.inOut'
+      }, 13.58);
 
       // ============================================================
       // SCENE 4 (14.0s -> 18.0s): FINALE LOCKUP & 4 FACTION CRESTS
       // ============================================================
       tl.set('#s4-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 13.98);
+
+      tl.fromTo('#s4-hollow-bg',
+        { scale: 0.92, opacity: 0 },
+        { scale: 1.04, opacity: 1, duration: 3.9, ease: 'power1.out' },
+        14.0
+      );
 
       tl.fromTo('#s4-lockup-header',
         { y: -32, opacity: 0 },
