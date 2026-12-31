@@ -916,10 +916,9 @@
       bottom: 146px;
       width: 920px;
       padding: 32px 38px;
-      background: rgba(9, 9, 14, 0.82);
+      background: rgba(9, 9, 14, 0.9);
       border: 1px solid rgba(235, 227, 213, 0.2);
       border-left: 4px solid var(--crimson);
-      backdrop-filter: blur(8px);
       z-index: 16;
     }
 
@@ -1197,6 +1196,36 @@
       accent-color: var(--crimson);
       cursor: pointer;
     }
+    /* ===== WAVE 4: viewport-safe stage scaling, wrapped bar, static CSS micro-grain ===== */
+    #stage-scaler {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      flex-shrink: 0;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    body.is-render #stage-scaler {
+      left: 0;
+      top: 0;
+      transform: none !important;
+    }
+    #hf-preview-bar {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 6px;
+      max-width: calc(100vw - 16px);
+      bottom: 8px;
+      border-radius: 22px;
+    }
+    .film-grain-layer {
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.85) 0.6px, transparent 0.8px),
+        radial-gradient(rgba(0, 0, 0, 0.9) 0.7px, transparent 0.9px);
+      background-size: 3px 3px, 5px 5px;
+      background-position: 0 0, 1px 2px;
+      mix-blend-mode: normal;
+      opacity: 0.07;
+    }
   </style>
 </head>
 <body>
@@ -1241,13 +1270,7 @@
             </div>
 
             <!-- Deterministic SVG Analog Film Grain & Diagonal Scratches -->
-            <svg class="film-grain-layer" id="film-grain" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
-              <filter id="hf-grain-filter">
-                <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="42" stitchTiles="stitch" />
-                <feColorMatrix type="saturate" values="0" />
-              </filter>
-              <rect width="400" height="400" filter="url(#hf-grain-filter)" />
-            </svg>
+            <div class="film-grain-layer" id="film-grain" aria-hidden="true"></div>
             <svg class="film-scratches-svg" id="film-scratches" viewBox="0 0 1920 1080" fill="none" aria-hidden="true">
               <line x1="210" y1="0" x2="140" y2="1080" stroke="rgba(235,227,213,0.18)" stroke-width="1" stroke-dasharray="14 42 4 80" />
               <line x1="1580" y1="0" x2="1645" y2="1080" stroke="rgba(225,29,72,0.28)" stroke-width="1" stroke-dasharray="8 64 22 90" />
@@ -2045,32 +2068,40 @@
           baseFreq: 55,
           cues: [
             { t: 0.06, type: 'impact' },
-            { t: 0.55, type: 'plasma' },
+            { t: 0.55, type: 'domain_void' },
             { t: 3.92, type: 'sweep' },
             { t: 4.46, type: 'impact' },
-            { t: 4.72, type: 'plasma' },
+            { t: 4.72, type: 'tokamak_charge' },
             { t: 8.95, type: 'sweep' },
             { t: 9.46, type: 'impact' },
             { t: 9.75, type: 'clockwork' },
+            { t: 9.6, type: 'gravity_drop' },
             { t: 10.6, type: 'clockwork' },
             { t: 13.42, type: 'sweep' },
             { t: 13.96, type: 'impact' },
-            { t: 14.3, type: 'crystal' }
+            { t: 14.3, type: 'crystal' },
+            { t: 14.9, type: 'coin_flip' },
+            { t: 15.7, type: 'sakura_blade' }
           ]
         }) : null;
 
         function fitStage() {
           if (!scaler) return;
-          const padX = 24;
-          const padY = 88;
-          const scaleX = (window.innerWidth - padX) / 1920;
-          const scaleY = (window.innerHeight - padY) / 1080;
-          const scale = Math.min(1, scaleX, scaleY);
-          scaler.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          const bar = document.getElementById('hf-preview-bar');
+          const barH = bar ? bar.offsetHeight + 16 : 56;
+          const availW = window.innerWidth;
+          const availH = Math.max(120, window.innerHeight - barH);
+          const scale = Math.min(availW / 1920, availH / 1080);
+          scaler.style.top = (availH / 2) + 'px';
+          scaler.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
         }
 
         fitStage();
         window.addEventListener('resize', fitStage);
+        window.addEventListener('load', fitStage);
+        if (window.ResizeObserver && document.getElementById('hf-preview-bar')) {
+          new ResizeObserver(fitStage).observe(document.getElementById('hf-preview-bar'));
+        }
 
         let isPlaying = false;
         let rafId = null;

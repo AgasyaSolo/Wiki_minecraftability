@@ -158,7 +158,53 @@
       osc.stop(now + 0.2);
     }
 
+    const CUE_ALIASES = {
+      tokamak: 'tokamak_charge', katana: 'sakura_blade', frost: 'crystal', void: 'domain_void',
+      coin: 'coin_flip', spark: 'glitch', blood: 'domain_shrine', bsod: 'bsod_crash',
+      slash: 'domain_shrine', gravity: 'gravity_drop'
+    };
+
+    function tone(freq, wave, t0, dur, peak, endFreq, atk) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = wave;
+      o.frequency.setValueAtTime(freq, t0);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(peak, t0 + (atk || 0.005));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g);
+      g.connect(masterGain);
+      o.start(t0);
+      o.stop(t0 + dur + 0.03);
+      return o;
+    }
+
+    function noiseHit(t0, dur, filterType, f0, f1, q, peak, shaper) {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const f = ctx.createBiquadFilter();
+      f.type = filterType;
+      f.frequency.setValueAtTime(f0, t0);
+      f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+      f.Q.value = q;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(peak, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f);
+      let tail = f;
+      if (shaper) {
+        tail.connect(shaper);
+        tail = shaper;
+      }
+      tail.connect(g);
+      g.connect(masterGain);
+      src.start(t0);
+      src.stop(t0 + dur + 0.02);
+    }
+
     function playCue(type) {
+      type = CUE_ALIASES[type] || type;
       if (isRenderMode || muted) return;
       if (!ensureContext() || ctx.state !== 'running') return;
       const now = ctx.currentTime;
@@ -287,6 +333,104 @@
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
           osc.connect(g); g.connect(masterGain);
           osc.start(t0); osc.stop(t0 + 0.48);
+        });
+        return;
+      }
+
+      if (type === 'domain_void') {
+        // Deep shimmering cosmic chord: detuned sine pairs + slow high shimmer
+        [55, 82.41, 123.47, 164.81, 246.94].forEach(function (freq, i) {
+          const t0 = now + i * 0.05;
+          const a = tone(freq, 'sine', t0, 2.2, 0.2, null, 0.35);
+          const b = tone(freq * 1.006, 'sine', t0, 2.2, 0.16, null, 0.4);
+          a.detune.value = -6;
+          b.detune.value = 8;
+        });
+        [987.77, 1318.51, 1975.53].forEach(function (freq, i) {
+          tone(freq, 'triangle', now + 0.3 + i * 0.16, 1.5, 0.07, freq * 1.02, 0.4);
+        });
+        noiseHit(now, 1.4, 'bandpass', 300, 3200, 2.2, 0.12);
+        return;
+      }
+
+      if (type === 'domain_shrine') {
+        // Aggressive crimson slash percussion: 3 blade cuts + taiko thud
+        [0, 0.11, 0.22].forEach(function (off, i) {
+          noiseHit(now + off, 0.16, 'bandpass', 4200 - i * 600, 500, 1.8, 0.42);
+          tone(220 - i * 30, 'sawtooth', now + off, 0.14, 0.12, 70, 0.004);
+        });
+        tone(96, 'sine', now, 0.5, 0.82, 38, 0.004);
+        tone(64, 'sine', now + 0.22, 0.6, 0.7, 30, 0.004);
+        return;
+      }
+
+      if (type === 'bsod_crash') {
+        // Retro error chord (square dissonance) + bitcrushed glitch burst
+        [392, 415.3, 523.25].forEach(function (freq) {
+          tone(freq, 'square', now, 0.55, 0.16, null, 0.004);
+        });
+        tone(196, 'square', now + 0.58, 0.28, 0.14, null, 0.004);
+        const crush = ctx.createWaveShaper();
+        const curve = new Float32Array(257);
+        for (let i = 0; i < 257; i++) {
+          const x = (i / 256) * 2 - 1;
+          curve[i] = Math.round(x * 3) / 3;
+        }
+        crush.curve = curve;
+        noiseHit(now + 0.02, 0.5, 'highpass', 1400, 5200, 0.9, 0.38, crush);
+        tone(1760, 'square', now + 0.3, 0.07, 0.12, 440, 0.002);
+        tone(2093, 'square', now + 0.4, 0.07, 0.1, 330, 0.002);
+        return;
+      }
+
+      if (type === 'sakura_blade') {
+        // Sharp metallic katana ring: inharmonic partials + steel swish
+        [1, 2.76, 5.4, 8.93].forEach(function (ratio, i) {
+          tone(1568 * ratio, 'sine', now + 0.05, 1.1 - i * 0.18, 0.2 / (i + 1), null, 0.002);
+        });
+        noiseHit(now, 0.22, 'highpass', 2400, 9000, 0.8, 0.3);
+        return;
+      }
+
+      if (type === 'tokamak_charge') {
+        // Rising magnetic plasma swell
+        const saw = ctx.createOscillator();
+        const lp = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        saw.type = 'sawtooth';
+        saw.frequency.setValueAtTime(70, now);
+        saw.frequency.exponentialRampToValueAtTime(560, now + 1.2);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(240, now);
+        lp.frequency.exponentialRampToValueAtTime(3600, now + 1.2);
+        lp.Q.value = 6;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.34, now + 1.1);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.32);
+        saw.connect(lp);
+        lp.connect(g);
+        g.connect(masterGain);
+        saw.start(now);
+        saw.stop(now + 1.36);
+        tone(140, 'sine', now, 1.2, 0.3, 1120, 0.9);
+        return;
+      }
+
+      if (type === 'gravity_drop') {
+        // Black-hole pitch-dive sub
+        tone(260, 'sine', now, 1.2, 0.8, 24, 0.01);
+        tone(130, 'triangle', now, 1.0, 0.22, 30, 0.01);
+        noiseHit(now, 1.0, 'lowpass', 3000, 90, 1.2, 0.26);
+        return;
+      }
+
+      if (type === 'coin_flip') {
+        // Bright metallic coin ping + spin shimmer
+        tone(2093, 'sine', now, 0.5, 0.3, null, 0.002);
+        tone(3136, 'sine', now + 0.09, 0.55, 0.26, null, 0.002);
+        tone(4186, 'triangle', now + 0.14, 0.4, 0.12, null, 0.002);
+        [0.22, 0.3, 0.37].forEach(function (off, i) {
+          tone(3520 + i * 220, 'sine', now + off, 0.09, 0.14, null, 0.001);
         });
         return;
       }
