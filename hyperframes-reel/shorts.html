@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INTELCORIA // 9:16 SHORTS ENGINE (1080×1920 • 30fps)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-mat: #060d0b;
+      --ivory: #ece6da;
+      --ivory-dim: rgba(236, 230, 218, 0.7);
+      --accent-a: #e11d48;
+      --accent-b: #06b6d4;
+      --gold: #d4a853;
+      --font-display: 'Unbounded', 'Inter', system-ui, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-sans: 'Inter', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #030606;
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #preview-viewport {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, #0c1814 0%, #030606 72%);
+      overflow: hidden;
+    }
+
+    body.is-render #preview-viewport { background: var(--bg-mat); }
+
+    #stage-scaler {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) scale(1);
+      box-shadow: 0 36px 110px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(236, 230, 218, 0.14);
+    }
+
+    body.is-render #stage-scaler {
+      left: 0;
+      top: 0;
+      transform: none !important;
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       HYPERFRAMES ROOT COMPOSITION (1080x1920, 30fps, 15s)
+       ============================================================ */
+    #composition {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-mat);
+      user-select: none;
+    }
+
+    .clip { position: absolute; inset: 0; pointer-events: none; }
+    .clip-inner {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform, opacity, clip-path;
+    }
+
+    .cutting-mat-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 90% 52% at 50% 24%, color-mix(in srgb, var(--accent-a) 18%, transparent) 0%, transparent 65%),
+        radial-gradient(ellipse 85% 50% at 50% 80%, color-mix(in srgb, var(--accent-b) 16%, transparent) 0%, transparent 64%),
+        linear-gradient(180deg, #06100d 0%, #050809 55%, #07080d 100%);
+    }
+
+    .cutting-mat-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(236, 230, 218, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(236, 230, 218, 0.055) 1px, transparent 1px);
+      background-size: 90px 90px;
+    }
+
+    .crosshair-field { position: absolute; inset: 0; pointer-events: none; }
+    .mat-plus {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      line-height: 1;
+      color: color-mix(in srgb, var(--accent-b) 48%, transparent);
+      transform: translate(-50%, -50%);
+    }
+
+    .grain-overlay {
+      position: absolute;
+      inset: -60px;
+      width: calc(100% + 120px);
+      height: calc(100% + 120px);
+      z-index: 88;
+      opacity: 0.07;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.85) 0.6px, transparent 0.8px),
+        radial-gradient(rgba(0, 0, 0, 0.9) 0.7px, transparent 0.9px);
+      background-size: 3px 3px, 5px 5px;
+      background-position: 0 0, 1px 2px;
+      will-change: transform;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.72) 100%);
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    /* Persistent Chrome */
+    .chrome-layer { z-index: 80; }
+    .chrome-border { position: absolute; inset: 36px; border: 1px solid rgba(236, 230, 218, 0.14); }
+    .chrome-top {
+      position: absolute;
+      top: 62px; left: 64px; right: 64px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.2em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+    }
+    .chrome-progress-track {
+      position: absolute;
+      left: 64px; right: 64px; bottom: 100px;
+      height: 3px;
+      background: rgba(236, 230, 218, 0.14);
+      overflow: hidden;
+    }
+    .chrome-progress-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--accent-a) 0%, var(--gold) 50%, var(--accent-b) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    .chrome-bottom {
+      position: absolute;
+      bottom: 62px; left: 64px; right: 64px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      color: var(--ivory-dim);
+    }
+
+    /* ============================================================
+       SCENE 1 (0.0s -> 3.5s): HOLLOW WATERMARK + KINETIC TITLE
+       ============================================================ */
+    #sh-s1 { z-index: 20; }
+    .s1-hollow {
+      position: absolute;
+      left: 0; right: 0; top: 44%;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 200px;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 2px color-mix(in srgb, var(--accent-a) 32%, transparent);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+    .s1-ring-svg {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 860px; height: 860px;
+      margin: -430px 0 0 -430px;
+      pointer-events: none;
+    }
+    .s1-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 76px;
+      text-align: center;
+    }
+    .s1-pill {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 12px 26px;
+      background: var(--accent-a);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 18px; font-weight: 800; letter-spacing: 0.24em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      box-shadow: 0 10px 36px color-mix(in srgb, var(--accent-a) 48%, transparent);
+      margin-bottom: 46px;
+    }
+    .s1-line-mask { overflow: hidden; padding: 6px 0; }
+    .s1-title-top {
+      font-family: var(--font-display);
+      font-size: 76px; font-weight: 900; line-height: 1.08;
+      letter-spacing: 0.04em; color: var(--ivory); text-transform: uppercase;
+    }
+    .s1-title-bottom {
+      font-family: var(--font-serif);
+      font-style: italic; font-weight: 700;
+      font-size: 98px; line-height: 1.06;
+      color: color-mix(in srgb, var(--accent-b) 85%, #ffffff);
+      margin-top: 14px;
+    }
+    .s1-divider {
+      width: 440px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-a), var(--accent-b), transparent);
+      margin: 44px 0 34px;
+      transform-origin: center center;
+    }
+    .s1-sub {
+      font-family: var(--font-mono);
+      font-size: 20px; letter-spacing: 0.26em;
+      color: var(--ivory-dim); text-transform: uppercase;
+    }
+
+    /* ============================================================
+       SCENE 2 (3.5s -> 8.5s): DIALOGUE CHAT BUBBLES + WAVEFORM
+       ============================================================ */
+    #sh-s2 { z-index: 30; }
+    .s2-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 150px 72px 180px;
+      gap: 40px;
+    }
+    .s2-channel-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(236, 230, 218, 0.18);
+    }
+    .s2-channel-title {
+      font-family: var(--font-mono);
+      font-size: 18px; letter-spacing: 0.24em;
+      color: var(--accent-b); text-transform: uppercase;
+    }
+    .s2-channel-status {
+      font-family: var(--font-mono);
+      font-size: 15px; padding: 7px 14px;
+      border: 1px solid color-mix(in srgb, var(--accent-a) 55%, transparent);
+      color: #fda4af;
+      background: color-mix(in srgb, var(--accent-a) 14%, transparent);
+      border-radius: 999px; letter-spacing: 0.18em;
+    }
+
+    .waveform-pill {
+      display: flex; align-items: center; gap: 18px;
+      padding: 18px 28px;
+      background: rgba(11, 20, 18, 0.9);
+      border: 1px solid color-mix(in srgb, var(--accent-b) 40%, transparent);
+      border-radius: 999px;
+      align-self: flex-start;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    }
+    .wave-play-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--accent-a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: #fff; font-weight: 700;
+    }
+    .wave-bars { display: flex; align-items: center; gap: 7px; height: 38px; }
+    .wave-bar {
+      width: 6px; height: 36px; border-radius: 4px;
+      background: linear-gradient(180deg, var(--accent-b) 0%, var(--accent-a) 100%);
+      transform-origin: center center;
+      will-change: transform;
+    }
+    .wave-label {
+      font-family: var(--font-mono);
+      font-size: 16px; letter-spacing: 0.16em; color: var(--ivory-dim); margin-left: 8px;
+    }
+
+    .chat-row { display: flex; align-items: flex-end; gap: 24px; width: 100%; }
+    .chat-row-right { flex-direction: row-reverse; }
+    .chat-avatar {
+      width: 132px; height: 132px; border-radius: 50%;
+      overflow: hidden; flex-shrink: 0;
+      border: 3px solid var(--accent-a);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      background: #101016;
+    }
+    .chat-avatar-b { border-color: var(--accent-b); }
+    .chat-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .chat-bubble {
+      flex: 1;
+      padding: 32px 36px;
+      border-radius: 34px;
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.62);
+    }
+    .chat-bubble-a {
+      background: linear-gradient(135deg, rgba(30, 14, 22, 0.94) 0%, rgba(16, 12, 18, 0.96) 100%);
+      border: 1px solid color-mix(in srgb, var(--accent-a) 55%, transparent);
+      border-bottom-left-radius: 8px;
+    }
+    .chat-bubble-b {
+      background: linear-gradient(135deg, rgba(8, 32, 40, 0.94) 0%, rgba(10, 16, 24, 0.96) 100%);
+      border: 1px solid color-mix(in srgb, var(--accent-b) 55%, transparent);
+      border-bottom-right-radius: 8px;
+    }
+    .chat-sender {
+      font-family: var(--font-mono);
+      font-size: 16px; font-weight: 700; letter-spacing: 0.22em;
+      text-transform: uppercase; margin-bottom: 14px;
+      display: flex; justify-content: space-between;
+    }
+    .chat-sender-a { color: color-mix(in srgb, var(--accent-a) 70%, #ffffff); }
+    .chat-sender-b { color: color-mix(in srgb, var(--accent-b) 70%, #ffffff); }
+    .chat-text { font-family: var(--font-sans); font-size: 36px; font-weight: 600; line-height: 1.32; color: var(--ivory); }
+    .chat-text-italic { font-family: var(--font-serif); font-style: italic; font-weight: 700; font-size: 46px; line-height: 1.22; color: #fff; }
+
+    /* Optional BSOD Glitch Hijack Overlay inside Scene 2->3 */
+    #sh-bsod-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: linear-gradient(180deg, #0a3a82 0%, #06265a 100%);
+      color: #cffafe;
+      font-family: var(--font-mono);
+      padding: 220px 84px 180px;
+      clip-path: inset(0% 0% 100% 0%);
+      will-change: clip-path;
+      overflow: hidden;
+    }
+    .bsod-face { font-size: 240px; font-weight: 700; line-height: 0.9; color: #fff; margin-bottom: 36px; }
+    .bsod-code { font-size: 52px; font-weight: 700; line-height: 1.2; color: #a5f3fc; margin-bottom: 32px; }
+    .bsod-msg { font-size: 30px; line-height: 1.5; color: #e0f2fe; }
+
+    /* ============================================================
+       SCENE 3 (8.5s -> 12.5s): TILTED 35MM KODAK FILM FRAMES
+       ============================================================ */
+    #sh-s3 { z-index: 40; }
+    .s3-header {
+      position: absolute;
+      top: 146px; left: 72px; right: 72px;
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .s3-kicker {
+      font-family: var(--font-mono);
+      font-size: 17px; letter-spacing: 0.28em; color: var(--gold); text-transform: uppercase;
+    }
+    .s3-title-serif {
+      font-family: var(--font-serif);
+      font-style: italic; font-size: 56px; font-weight: 700; color: var(--ivory);
+    }
+    .film-stack {
+      position: absolute;
+      inset: 250px 58px 160px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 28px;
+    }
+    .kodak-frame {
+      position: relative;
+      background: #141210;
+      border: 2px solid rgba(236, 230, 218, 0.24);
+      padding: 24px 30px 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8);
+      will-change: transform, opacity;
+    }
+    .kodak-sprockets {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 13px; letter-spacing: 0.22em; color: var(--gold);
+    }
+    .sprocket-row { display: flex; gap: 14px; }
+    .sprocket-hole {
+      width: 24px; height: 14px; border-radius: 3px;
+      background: #050707; border: 1px solid rgba(236, 230, 218, 0.22);
+    }
+    .kodak-photo-wrap { width: 100%; height: 320px; overflow: hidden; background: #09090c; }
+    .kodak-photo-wrap img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+    .kodak-caption-row { margin-top: 14px; display: flex; justify-content: space-between; align-items: baseline; }
+    .kodak-caption { font-family: var(--font-serif); font-style: italic; font-size: 34px; font-weight: 700; color: var(--ivory); }
+    .kodak-code { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.2em; color: rgba(236, 230, 218, 0.56); }
+
+    /* ============================================================
+       SCENE 4 (12.5s -> 15.0s): VERTICAL FINALE LOCKUP
+       ============================================================ */
+    #sh-s4 { z-index: 50; }
+    .s4-wrap {
+      position: absolute;
+      inset: 150px 68px 160px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .s4-header { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .s4-tag { font-family: var(--font-mono); font-size: 17px; letter-spacing: 0.34em; color: var(--accent-b); text-transform: uppercase; }
+    .s4-title {
+      font-family: var(--font-display);
+      font-size: 66px; font-weight: 900; line-height: 1.08;
+      letter-spacing: 0.05em; color: var(--ivory); text-transform: uppercase;
+    }
+    .s4-sub {
+      font-family: var(--font-display);
+      font-size: 30px; font-weight: 600; letter-spacing: 0.2em;
+      color: color-mix(in srgb, var(--accent-a) 75%, #ffffff);
+      text-transform: uppercase;
+    }
+    .s4-rule {
+      width: 680px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--accent-b), transparent);
+      margin-top: 8px; transform-origin: center center;
+    }
+    .s4-crests-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; flex: 1; margin-top: 40px; }
+    .s4-crest-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(236, 230, 218, 0.28);
+      background: #0b0d12;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      will-change: transform, opacity, clip-path;
+    }
+    .s4-crest-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .s4-crest-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 10, 12, 0.16) 0%, rgba(6, 10, 12, 0.9) 85%, rgba(6, 10, 12, 0.98) 100%); }
+    .s4-crest-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+    .s4-crest-body { position: relative; z-index: 3; padding: 26px 28px; }
+    .s4-crest-name { font-family: var(--font-display); font-size: 32px; font-weight: 800; letter-spacing: 0.1em; color: var(--ivory); }
+    .s4-crest-meta { margin-top: 6px; font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.2em; color: var(--ivory-dim); text-transform: uppercase; }
+
+    /* ============================================================
+       INTERACTIVE PREVIEW BAR (HIDDEN IN HEADLESS RENDER)
+       ============================================================ */
+    #hf-preview-bar {
+      position: fixed;
+      bottom: 8px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      gap: 6px 10px;
+      max-width: calc(100vw - 16px);
+      padding: 8px 14px;
+      background: rgba(8, 14, 13, 0.93);
+      border: 1px solid rgba(236, 230, 218, 0.24);
+      border-radius: 22px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ivory);
+    }
+    body.is-render #hf-preview-bar { display: none !important; }
+    #hf-play-btn {
+      appearance: none;
+      border: 1px solid rgba(225, 29, 72, 0.75);
+      background: rgba(225, 29, 72, 0.25);
+      color: var(--ivory);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; min-width: 72px;
+    }
+    #hf-scrubber { width: 170px; accent-color: var(--accent-a); cursor: pointer; }
+    #hf-time-readout { min-width: 102px; text-align: right; color: var(--ivory-dim); }
+    .hf-nav-btn, .hf-pick-btn, #hf-mute-btn {
+      appearance: none;
+      border: 1px solid rgba(236, 230, 218, 0.22);
+      background: rgba(236, 230, 218, 0.06);
+      color: var(--ivory-dim);
+      font-family: var(--font-mono); font-size: 11px;
+      padding: 5px 9px; border-radius: 6px; cursor: pointer;
+    }
+    .hf-pick-btn.is-active {
+      border-color: var(--accent-a);
+      background: color-mix(in srgb, var(--accent-a) 28%, transparent);
+      color: #fff;
+      font-weight: 700;
+    }
+    #hf-mute-btn { border-radius: 999px; padding: 5px 11px; color: var(--ivory); }
+    #hf-volume { width: 58px; accent-color: var(--accent-b); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="preview-viewport">
+    <div id="stage-scaler">
+      <div
+        id="composition"
+        data-composition-id="intelcoria-shorts"
+        data-start="0"
+        data-duration="15"
+        data-width="1080"
+        data-height="1920"
+        data-fps="30"
+      >
+        <div class="cutting-mat-bg"></div>
+        <div class="cutting-mat-grid"></div>
+
+        <div class="crosshair-field" aria-hidden="true">
+          <span class="mat-plus" style="left: 180px; top: 270px;">+</span>
+          <span class="mat-plus" style="left: 540px; top: 270px;">+</span>
+          <span class="mat-plus" style="left: 900px; top: 270px;">+</span>
+          <span class="mat-plus" style="left: 180px; top: 960px;">+</span>
+          <span class="mat-plus" style="left: 540px; top: 960px;">+</span>
+          <span class="mat-plus" style="left: 900px; top: 960px;">+</span>
+          <span class="mat-plus" style="left: 180px; top: 1620px;">+</span>
+          <span class="mat-plus" style="left: 540px; top: 1620px;">+</span>
+          <span class="mat-plus" style="left: 900px; top: 1620px;">+</span>
+        </div>
+
+        <!-- PERSISTENT CHROME (0s -> 15s) -->
+        <div class="clip chrome-layer" id="sh-chrome" data-start="0" data-duration="15">
+          <div class="clip-inner" id="sh-chrome-inner">
+            <div class="chrome-border"></div>
+            <div class="chrome-top">
+              <span id="chrome-top-title">INTELCORIA // SHORT 01/06</span>
+              <span>1080×1920 • 30FPS</span>
+            </div>
+            <div class="chrome-progress-track"><div class="chrome-progress-fill" id="sh-progress-fill"></div></div>
+            <div class="chrome-bottom">
+              <span id="sh-scene-label">01 // INTRO</span>
+              <span id="sh-clock">00.00s / 15.00s</span>
+            </div>
+            <div class="grain-overlay" id="sh-grain" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- SCENE 1 (0.0s -> 3.5s) -->
+        <section class="clip" id="sh-s1" data-start="0" data-duration="3.5">
+          <div class="clip-inner" id="ss1-inner">
+            <div class="s1-hollow" id="ss1-hollow">01×06</div>
+            <svg class="s1-ring-svg" viewBox="0 0 860 860" fill="none" aria-hidden="true">
+              <g id="ss1-ring-1" transform-origin="430 430">
+                <circle cx="430" cy="430" r="395" stroke="rgba(236,230,218,0.2)" stroke-width="1.5" stroke-dasharray="10 14" />
+                <circle cx="430" cy="430" r="355" stroke="var(--accent-a)" stroke-width="2" stroke-dasharray="110 190" opacity="0.55" />
+              </g>
+              <g id="ss1-ring-2" transform-origin="430 430">
+                <circle cx="430" cy="430" r="280" stroke="var(--accent-b)" stroke-width="1.5" opacity="0.45" />
+              </g>
+            </svg>
+            <div class="s1-wrap">
+              <div class="s1-pill" id="ss1-pill">ARCHIVE // 01×06</div>
+              <div class="s1-line-mask"><div class="s1-title-top" id="ss1-title-top"></div></div>
+              <div class="s1-line-mask"><div class="s1-title-bottom" id="ss1-title-bottom"></div></div>
+              <div class="s1-divider" id="ss1-divider"></div>
+              <div class="s1-sub" id="ss1-sub"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 2 (3.5s -> 8.5s) -->
+        <section class="clip" id="sh-s2" data-start="3.5" data-duration="5">
+          <div class="clip-inner" id="ss2-inner">
+            <div class="s2-wrap">
+              <div class="s2-channel-header" id="ss2-header">
+                <div class="s2-channel-title" id="ss2-channel">RIFT COMM // ENCRYPTED VOICE</div>
+                <div class="s2-channel-status" id="ss2-status">SIGNAL LOCKED</div>
+              </div>
+
+              <div class="waveform-pill" id="ss2-waveform">
+                <div class="wave-play-dot">▶</div>
+                <div class="wave-bars">
+                  <div class="wave-bar" id="wb-1"></div><div class="wave-bar" id="wb-2"></div>
+                  <div class="wave-bar" id="wb-3"></div><div class="wave-bar" id="wb-4"></div>
+                  <div class="wave-bar" id="wb-5"></div><div class="wave-bar" id="wb-6"></div>
+                  <div class="wave-bar" id="wb-7"></div><div class="wave-bar" id="wb-8"></div>
+                  <div class="wave-bar" id="wb-9"></div><div class="wave-bar" id="wb-10"></div>
+                  <div class="wave-bar" id="wb-11"></div><div class="wave-bar" id="wb-12"></div>
+                </div>
+                <div class="wave-label" id="ss2-wav-label">00:05 // LOG.WAV</div>
+              </div>
+
+              <div class="chat-row" id="ss2-msg-1">
+                <div class="chat-avatar"><img id="ss2-av-1" src="" alt="" /></div>
+                <div class="chat-bubble chat-bubble-a">
+                  <div class="chat-sender chat-sender-a"><span id="ss2-name-1"></span><span>23:59</span></div>
+                  <div class="chat-text" id="ss2-text-1"></div>
+                </div>
+              </div>
+
+              <div class="chat-row chat-row-right" id="ss2-msg-2">
+                <div class="chat-avatar chat-avatar-b"><img id="ss2-av-2" src="" alt="" /></div>
+                <div class="chat-bubble chat-bubble-b">
+                  <div class="chat-sender chat-sender-b"><span id="ss2-name-2"></span><span>00:00</span></div>
+                  <div class="chat-text-italic" id="ss2-text-2"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="sh-bsod-overlay">
+              <div class="bsod-face">:(</div>
+              <div class="bsod-code" id="bsod-code">ERR_DOMAIN_OVERFLOW<br />// 0x00</div>
+              <div class="bsod-msg" id="bsod-msg"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 3 (8.5s -> 12.5s) -->
+        <section class="clip" id="sh-s3" data-start="8.5" data-duration="4">
+          <div class="clip-inner" id="ss3-inner">
+            <div class="s3-header" id="ss3-header">
+              <div class="s3-kicker">35MM // KODAK ARCHIVE</div>
+              <div class="s3-title-serif" id="ss3-title">Хроника Столкновения</div>
+            </div>
+            <div class="film-stack">
+              <figure class="kodak-frame" id="kodak-1">
+                <div class="kodak-sprockets">
+                  <span>INTELCORIA 400</span>
+                  <div class="sprocket-row"><span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span></div>
+                  <span>34A</span>
+                </div>
+                <div class="kodak-photo-wrap"><img id="kodak-img-1" src="" alt="" /></div>
+                <figcaption class="kodak-caption-row"><span class="kodak-caption" id="kodak-cap-1"></span><span class="kodak-code">FRAME // 01</span></figcaption>
+              </figure>
+              <figure class="kodak-frame" id="kodak-2">
+                <div class="kodak-sprockets">
+                  <span>INTELCORIA 400</span>
+                  <div class="sprocket-row"><span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span></div>
+                  <span>35A</span>
+                </div>
+                <div class="kodak-photo-wrap"><img id="kodak-img-2" src="" alt="" /></div>
+                <figcaption class="kodak-caption-row"><span class="kodak-caption" id="kodak-cap-2"></span><span class="kodak-code">FRAME // 02</span></figcaption>
+              </figure>
+              <figure class="kodak-frame" id="kodak-3">
+                <div class="kodak-sprockets">
+                  <span>INTELCORIA 400</span>
+                  <div class="sprocket-row"><span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span></div>
+                  <span>36A</span>
+                </div>
+                <div class="kodak-photo-wrap"><img id="kodak-img-3" src="" alt="" /></div>
+                <figcaption class="kodak-caption-row"><span class="kodak-caption" id="kodak-cap-3"></span><span class="kodak-code">FRAME // 03</span></figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 4 (12.5s -> 15.0s) -->
+        <section class="clip" id="sh-s4" data-start="12.5" data-duration="2.5">
+          <div class="clip-inner" id="ss4-inner">
+            <div class="s4-wrap">
+              <div class="s4-header" id="ss4-header">
+                <div class="s4-tag">WIKI CODEX // EDITION 26.3</div>
+                <div class="s4-title" id="ss4-title">ИНТЕЛКОРИЯ</div>
+                <div class="s4-sub" id="ss4-sub">// 17 ЧЕМПИОНОВ</div>
+                <div class="s4-rule" id="ss4-rule"></div>
+              </div>
+              <div class="s4-crests-grid">
+                <article class="s4-crest-card" id="screst-1">
+                  <img src="../assets/lore/faction_tetra.jpg" alt="Тетархия" />
+                  <div class="s4-crest-scrim"></div><div class="s4-crest-bar" style="background: #d4a853;"></div>
+                  <div class="s4-crest-body"><div class="s4-crest-name">ТЕТАРХИЯ</div><div class="s4-crest-meta">FOUR PILLARS</div></div>
+                </article>
+                <article class="s4-crest-card" id="screst-2">
+                  <img src="../assets/lore/faction_outlaws.jpg" alt="Вне Правил" />
+                  <div class="s4-crest-scrim"></div><div class="s4-crest-bar" style="background: #e11d48;"></div>
+                  <div class="s4-crest-body"><div class="s4-crest-name">ВНЕ ПРАВИЛ</div><div class="s4-crest-meta">OUTLAWS</div></div>
+                </article>
+                <article class="s4-crest-card" id="screst-3">
+                  <img src="../assets/lore/faction_apex.jpg" alt="Хищники" />
+                  <div class="s4-crest-scrim"></div><div class="s4-crest-bar" style="background: #06b6d4;"></div>
+                  <div class="s4-crest-body"><div class="s4-crest-name">ХИЩНИКИ</div><div class="s4-crest-meta">APEX</div></div>
+                </article>
+                <article class="s4-crest-card" id="screst-4">
+                  <img src="../assets/lore/faction_limitbreak.jpg" alt="Пробившие Потолок" />
+                  <div class="s4-crest-scrim"></div><div class="s4-crest-bar" style="background: #a78bfa;"></div>
+                  <div class="s4-crest-body"><div class="s4-crest-name">ПОТОЛОК</div><div class="s4-crest-meta">LIMIT BREAK</div></div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="vignette"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PREVIEW BAR -->
+  <div id="hf-preview-bar" role="region" aria-label="HyperFrames Shorts Controls">
+    <button id="hf-prev-btn" class="hf-nav-btn" type="button" title="Предыдущий Short">← Пред.</button>
+    <button class="hf-pick-btn" type="button" data-pick="0">1</button>
+    <button class="hf-pick-btn" type="button" data-pick="1">2</button>
+    <button class="hf-pick-btn" type="button" data-pick="2">3</button>
+    <button class="hf-pick-btn" type="button" data-pick="3">4</button>
+    <button class="hf-pick-btn" type="button" data-pick="4">5</button>
+    <button class="hf-pick-btn" type="button" data-pick="5">6</button>
+    <button id="hf-next-btn" class="hf-nav-btn" type="button" title="Следующий Short">След. →</button>
+    <button id="hf-play-btn" type="button">PLAY</button>
+    <input id="hf-scrubber" type="range" min="0" max="15" step="0.0333" value="0" aria-label="Scrubber" />
+    <span id="hf-time-readout">00.00s / 15.00s</span>
+    <button id="hf-mute-btn" type="button">🔊</button>
+    <input id="hf-volume" type="range" min="0" max="1" step="0.05" value="0.72" aria-label="Volume" />
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="reel-audio.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const DURATION = 15;
+      const STAGE_W = 1080;
+      const STAGE_H = 1920;
+
+      const SHORTS = [
+        {
+          id: 'sideros-ruben',
+          num: '01/06',
+          accentA: '#e11d48',
+          accentB: '#06b6d4',
+          pill: 'ARCHIVE // 01×06',
+          titleTop: 'Сидерос & Рубен',
+          titleBottom: 'Зов сквозь Разлом',
+          sub: 'ЧЕТЫРЕ СИЛЫ × ХРОНО-БРАТАН',
+          channel: 'RIFT COMM // ENCRYPTED VOICE',
+          status: 'SIGNAL LOCKED',
+          wavLabel: '00:05 // RIFT_LOG.WAV',
+          avA: '../assets/editorial/sideros_ink.jpg',
+          nameA: 'СИДЕРОС // PILLAR I',
+          textA: '«Не замедляй тик, я заряжаю Токамак!»',
+          avB: '../assets/editorial/ruben_ink.jpg',
+          nameB: 'РУБЕН // OUTLAWS',
+          textB: '«Брат, ты сам позвал меня ради драки — ну хули нет?»',
+          bsod: null,
+          frames: [
+            { img: '../assets/lore/sideros_ruben_rift.jpg', cap: 'Зов сквозь Разлом' },
+            { img: '../assets/editorial/sideros_scene.jpg', cap: 'Кольцо Токамака' },
+            { img: '../assets/editorial/ruben_scene.jpg', cap: 'Остановленный тик' }
+          ],
+          finaleTitle: 'ИНТЕЛКОРИЯ',
+          finaleSub: '// ЗОВ СКВОЗЬ РАЗЛОМ',
+          cues: ['tokamak_charge', 'clockwork', 'impact']
+        },
+        {
+          id: 'domain-clash',
+          num: '02/06',
+          accentA: '#60a5fa',
+          accentB: '#22d3ee',
+          pill: 'DOMAIN CLASH // 3-WAY',
+          titleTop: 'Годжо vs Юдзи',
+          titleBottom: '→ Глитч BSOD',
+          sub: 'НЕОБЪЯТНАЯ БЕЗДНА × ХРАМ ЗЛОБЫ',
+          channel: 'DOMAIN OVERFLOW // 0x00',
+          status: 'CRASH IMMINENT',
+          wavLabel: '00:05 // BSOD_0x00.WAV',
+          avA: '../assets/editorial/gojo_ink.jpg',
+          nameA: 'ГОДЖО & ЮДЗИ',
+          textA: '«Необъятная Бездна!» × «Храм Злобы!» — арену рвёт на части.',
+          avB: '../assets/editorial/glitch_ink.jpg',
+          nameB: 'ГЛИТЧ // ERROR 0x00',
+          textB: '«Классные у вас Домены. Жаль, что они зависли на синем экране.»',
+          bsod: { code: 'ERR_DOMAIN_OVERFLOW // 0x00', msg: 'INFINITE_VOID.EXE и MALEVOLENT_SHRINE.EXE аварийно остановлены Глитчем.' },
+          frames: [
+            { img: '../assets/editorial/gojo_scene.jpg', cap: 'Необъятная Бездна' },
+            { img: '../assets/editorial/yuji_scene.jpg', cap: 'Храм Злобы' },
+            { img: '../assets/lore/chap_7_domain_clash.jpg', cap: 'BSOD // Перехват' }
+          ],
+          finaleTitle: 'DOMAIN CLASH',
+          finaleSub: '// ERR_OVERFLOW 0x00',
+          cues: ['domain_void', 'domain_shrine', 'bsod_crash']
+        },
+        {
+          id: 'sideros-baryon',
+          num: '03/06',
+          accentA: '#ef4444',
+          accentB: '#c084fc',
+          pill: 'CYCLE BREACH // 03×06',
+          titleTop: 'Сидерос vs Барион',
+          titleBottom: 'Сбежавший Цикл',
+          sub: 'ТОКАМАК × СВЕРХНОВАЯ КВАЗАРА',
+          channel: 'CORE TELEMETRY // BREACH',
+          status: 'CONTAINMENT LOST',
+          wavLabel: '00:05 // QUASAR.WAV',
+          avA: '../assets/editorial/baryon_ink.jpg',
+          nameA: 'БАРИОН // APEX',
+          textA: '«Я не ошибка твоей печки — я звезда!»',
+          avB: '../assets/editorial/sideros_ink.jpg',
+          nameB: 'СИДЕРОС // PILLAR I',
+          textB: '«Я выпустил тебя ради арены. Если придётся — верну в контур.»',
+          bsod: null,
+          frames: [
+            { img: '../assets/editorial/baryon_scene.jpg', cap: 'Горизонт Квазара' },
+            { img: '../assets/editorial/sideros_scene.jpg', cap: 'Бипризма Френеля' },
+            { img: '../assets/lore/chap_2_tokamak.jpg', cap: 'Сбежавший Цикл' }
+          ],
+          finaleTitle: 'СБЕЖАВШИЙ ЦИКЛ',
+          finaleSub: '// ЯДРО ПРОТИВ ЗВЕЗДЫ',
+          cues: ['tokamak_charge', 'gravity_drop', 'impact']
+        },
+        {
+          id: 'abilier-glitch',
+          num: '04/06',
+          accentA: '#818cf8',
+          accentB: '#22d3ee',
+          pill: 'CODEX ZERO // 04×06',
+          titleTop: 'Абилиер vs Глитч',
+          titleBottom: 'Статья Ноль vs Alt+F4',
+          sub: 'АРХИТЕКТОР КОДЕКСА × ОШИБКА 0x00',
+          channel: 'CODEX COURT // ARTICLE 0',
+          status: 'SYNTAX ERROR',
+          wavLabel: '00:05 // ALT_F4.WAV',
+          avA: '../assets/editorial/abilier_ink.jpg',
+          nameA: 'АБИЛИЕР // PILLAR III',
+          textA: '«Твоё существование — нарушение статьи нулевой!»',
+          avB: '../assets/editorial/glitch_ink.jpg',
+          nameB: 'ГЛИТЧ // OUTLAWS',
+          textB: '«Класс. Попробуй сохранить её до Alt+F4.»',
+          bsod: { code: 'CODEX_ABILIER.SYS // FAULT', msg: 'Статья Ноль не найдена. Глитч сбросил печать Кодекса.' },
+          frames: [
+            { img: '../assets/editorial/abilier_scene.jpg', cap: 'Хрустальный Суд' },
+            { img: '../assets/editorial/glitch_scene.jpg', cap: 'Сброс пакетов' },
+            { img: '../assets/lore/chap_4_abilier.jpg', cap: 'Вырванная страница' }
+          ],
+          finaleTitle: 'СТАТЬЯ НОЛЬ',
+          finaleSub: '// ALT+F4 OVERRIDE',
+          cues: ['crystal', 'bsod_crash', 'glitch']
+        },
+        {
+          id: 'baron-gambler',
+          num: '05/06',
+          accentA: '#e11d48',
+          accentB: '#fbbf24',
+          pill: 'BLOOD DEBT // 05×06',
+          titleTop: 'Барон vs Гэмблер',
+          titleBottom: 'Кровавый Долг & Джекпот',
+          sub: 'ПРОЦЕНТЫ КРОВИ × ПЯТЬ КАРТ',
+          channel: 'SHADOW VAULT // DEAL',
+          status: 'ALL IN',
+          wavLabel: '00:05 // JACKPOT.WAV',
+          avA: '../assets/editorial/baron_ink.jpg',
+          nameA: 'БАРОН // APEX',
+          textA: '«Срок вышел, архивариус. Проценты капают быстрее твоих карт.»',
+          avB: '../assets/editorial/gambler_ink.jpg',
+          nameB: 'ГЭМБЛЕР // OUTLAWS',
+          textB: '«Сорву Джекпот — выкуплю даже твои клыки!»',
+          bsod: null,
+          frames: [
+            { img: '../assets/editorial/baron_scene.jpg', cap: 'Аура Увядания' },
+            { img: '../assets/editorial/gambler_scene.jpg', cap: 'Золотой Джекпот' },
+            { img: '../assets/lore/faction_outlaws.jpg', cap: 'Ставка на секунду' }
+          ],
+          finaleTitle: 'ДОЛГ И ДЖЕКПОТ',
+          finaleSub: '// 777 ПРОТИВ КРОВИ',
+          cues: ['impact', 'coin_flip', 'chime']
+        },
+        {
+          id: 'freezer-prion',
+          num: '06/06',
+          accentA: '#38bdf8',
+          accentB: '#4ade80',
+          pill: 'CRYO BIO // 06×06',
+          titleTop: 'Фризер vs Прион',
+          titleBottom: '−270° против Короля Спор',
+          sub: 'АБСОЛЮТНЫЙ НОЛЬ × ВТОРАЯ ЖИЗНЬ',
+          channel: 'QUARANTINE // CRYO-IV',
+          status: 'TEMP: −270°C',
+          wavLabel: '00:05 // MYCELIUM.WAV',
+          avA: '../assets/editorial/freezer_ink.jpg',
+          nameA: 'ФРИЗЕР // PILLAR IV-PACT',
+          textA: '«Ни одна спора не переживёт абсолютный ноль.»',
+          avB: '../assets/editorial/prion_ink.jpg',
+          nameB: 'ПРИОН // APEX',
+          textB: '«Так говорили и про гамма-огонь. Давай проверим твои стены!»',
+          bsod: null,
+          frames: [
+            { img: '../assets/editorial/freezer_scene.jpg', cap: 'Ледяная Статуя' },
+            { img: '../assets/editorial/prion_scene.jpg', cap: 'Ядовитая Роща' },
+            { img: '../assets/lore/chap_6_prion.jpg', cap: 'Спора под инеем' }
+          ],
+          finaleTitle: '−270° VS СПОРЫ',
+          finaleSub: '// КАРАНТИН РАЗЛОМА',
+          cues: ['crystal', 'sweep', 'impact']
+        }
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      const reqId = (params.get('id') || 'sideros-ruben').toLowerCase().trim();
+      let activeIdx = SHORTS.findIndex(function (s) { return s.id === reqId; });
+      if (activeIdx < 0) activeIdx = 0;
+      const active = SHORTS[activeIdx];
+
+      const isRenderMode = Boolean(
+        window.__HYPERFRAMES__ ||
+        params.get('render') === '1' ||
+        navigator.webdriver
+      );
+      if (isRenderMode) document.body.classList.add('is-render');
+
+      // Apply selected Short theme & content to DOM
+      document.documentElement.style.setProperty('--accent-a', active.accentA);
+      document.documentElement.style.setProperty('--accent-b', active.accentB);
+      document.title = 'INTELCORIA // ' + active.titleTop + ' — 9:16 Short';
+
+      document.getElementById('chrome-top-title').textContent = 'INTELCORIA // SHORT ' + active.num;
+      document.getElementById('ss1-hollow').textContent = active.num.replace('/', '×');
+      document.getElementById('ss1-pill').textContent = active.pill;
+      document.getElementById('ss1-title-top').textContent = active.titleTop;
+      document.getElementById('ss1-title-bottom').textContent = active.titleBottom;
+      document.getElementById('ss1-sub').textContent = active.sub;
+
+      document.getElementById('ss2-channel').textContent = active.channel;
+      document.getElementById('ss2-status').textContent = active.status;
+      document.getElementById('ss2-wav-label').textContent = active.wavLabel;
+      document.getElementById('ss2-av-1').src = active.avA;
+      document.getElementById('ss2-name-1').textContent = active.nameA;
+      document.getElementById('ss2-text-1').textContent = active.textA;
+      document.getElementById('ss2-av-2').src = active.avB;
+      document.getElementById('ss2-name-2').textContent = active.nameB;
+      document.getElementById('ss2-text-2').textContent = active.textB;
+
+      if (active.bsod) {
+        document.getElementById('bsod-code').innerHTML = active.bsod.code.replace(' // ', '<br />// ');
+        document.getElementById('bsod-msg').textContent = active.bsod.msg;
+      }
+
+      active.frames.forEach(function (f, i) {
+        document.getElementById('kodak-img-' + (i + 1)).src = f.img;
+        document.getElementById('kodak-cap-' + (i + 1)).textContent = f.cap;
+      });
+
+      document.getElementById('ss4-title').textContent = active.finaleTitle;
+      document.getElementById('ss4-sub').textContent = active.finaleSub;
+
+      // Deterministic HUD state
+      const state = { clock: 0 };
+      const elClock = document.getElementById('sh-clock');
+      const elLabel = document.getElementById('sh-scene-label');
+
+      function updateReadouts() {
+        const t = state.clock;
+        if (elClock) elClock.textContent = t.toFixed(2).padStart(5, '0') + 's / 15.00s';
+        if (elLabel) {
+          if (t < 3.5) elLabel.textContent = '01 // ' + active.titleTop.toUpperCase();
+          else if (t < 8.5) elLabel.textContent = '02 // ' + active.channel;
+          else if (t < 12.5) elLabel.textContent = '03 // 35MM ARCHIVE';
+          else elLabel.textContent = '04 // ' + active.finaleTitle;
+        }
+      }
+
+      // Build ONE paused deterministic GSAP timeline
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+
+      gsap.set('#ss1-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#ss2-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#ss3-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#ss4-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#sh-bsod-overlay', { clipPath: 'inset(0% 0% 100% 0%)' });
+
+      tl.to(state, { clock: DURATION, duration: DURATION, ease: 'none', onUpdate: updateReadouts }, 0);
+      tl.fromTo('#sh-progress-fill', { scaleX: 0 }, { scaleX: 1, duration: DURATION, ease: 'none' }, 0);
+      tl.fromTo('#sh-grain', { x: -24, y: -16 }, { x: 24, y: 16, duration: DURATION, ease: 'steps(30)' }, 0);
+
+      // Scene 1 (0 -> 3.5s)
+      tl.fromTo('#ss1-hollow', { scale: 1.14, opacity: 0, x: -40 }, { scale: 1, opacity: 1, x: 28, duration: 3.3, ease: 'power1.out' }, 0);
+      tl.fromTo('#ss1-ring-1', { scale: 0.7, opacity: 0, rotation: -30 }, { scale: 1, opacity: 1, rotation: 38, duration: 3.4, ease: 'none' }, 0);
+      tl.fromTo('#ss1-ring-2', { scale: 0.65, opacity: 0, rotation: 20 }, { scale: 1, opacity: 1, rotation: -48, duration: 3.4, ease: 'none' }, 0.05);
+      tl.fromTo('#ss1-pill', { y: -28, opacity: 0, scale: 0.88 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.6)' }, 0.14);
+      tl.fromTo('#ss1-title-top', { y: 110, opacity: 0 }, { y: 0, opacity: 1, duration: 0.72, ease: 'power4.out' }, 0.34);
+      tl.fromTo('#ss1-title-bottom', { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.78, ease: 'power4.out' }, 0.6);
+      tl.fromTo('#ss1-divider', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'power3.inOut' }, 0.92);
+      tl.fromTo('#ss1-sub', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 1.12);
+      tl.to('#ss1-inner', { clipPath: 'inset(0% 0% 100% 0%)', opacity: 0, duration: 0.38, ease: 'expo.inOut' }, 3.12);
+
+      // Scene 2 (3.5 -> 8.5s)
+      tl.set('#ss2-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 3.48);
+      tl.fromTo('#ss2-header', { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 3.52);
+      tl.fromTo('#ss2-waveform', { x: -40, opacity: 0, scale: 0.94 }, { x: 0, opacity: 1, scale: 1, duration: 0.55 }, 3.66);
+
+      const waveProfiles = [
+        [0.3, 0.95, 0.45, 0.85, 0.35], [0.7, 0.35, 1.0, 0.4, 0.8], [0.45, 0.85, 0.3, 0.95, 0.5],
+        [0.9, 0.5, 0.8, 0.3, 0.95], [0.35, 1.0, 0.55, 0.75, 0.4], [0.8, 0.4, 0.95, 0.45, 0.85],
+        [0.5, 0.9, 0.35, 1.0, 0.45], [0.95, 0.45, 0.85, 0.4, 0.9], [0.4, 0.8, 0.5, 0.9, 0.35],
+        [0.75, 0.35, 0.95, 0.5, 0.8], [0.3, 0.9, 0.4, 0.85, 0.5], [0.65, 0.45, 0.8, 0.35, 0.75]
+      ];
+      waveProfiles.forEach(function (seq, idx) {
+        const sel = '#wb-' + (idx + 1);
+        gsap.set(sel, { scaleY: seq[0] });
+        for (let step = 1; step < seq.length; step++) {
+          tl.to(sel, { scaleY: seq[step], duration: 0.42, ease: 'sine.inOut' }, 3.75 + (step - 1) * 0.45 + (idx % 3) * 0.08);
+          tl.to(sel, { scaleY: seq[(step + 2) % seq.length], duration: 0.42, ease: 'sine.inOut' }, 5.8 + (step - 1) * 0.45 + (idx % 3) * 0.08);
+        }
+      });
+
+      tl.fromTo('#ss2-msg-1', { y: 64, x: -30, opacity: 0, scale: 0.92 }, { y: 0, x: 0, opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(1.3)' }, 3.92);
+      tl.fromTo('#ss2-msg-2', { y: 64, x: 30, opacity: 0, scale: 0.92 }, { y: 0, x: 0, opacity: 1, scale: 1, duration: 0.72, ease: 'back.out(1.4)' }, 5.72);
+
+      if (active.bsod) {
+        tl.to('#sh-bsod-overlay', { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.14, ease: 'power4.in' }, 7.25);
+        tl.to('#sh-bsod-overlay', { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.25, ease: 'expo.inOut' }, 8.05);
+      }
+      tl.to('#ss2-inner', { clipPath: 'inset(100% 0% 0% 0%)', opacity: 0, duration: 0.38, ease: 'expo.inOut' }, 8.12);
+
+      // Scene 3 (8.5 -> 12.5s)
+      tl.set('#ss3-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 8.48);
+      tl.fromTo('#ss3-header', { y: -26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 8.52);
+      tl.fromTo('#kodak-1', { x: -160, y: 40, rotation: -6, opacity: 0 }, { x: 0, y: 0, rotation: -2.2, opacity: 1, duration: 0.7, ease: 'power4.out' }, 8.62);
+      tl.fromTo('#kodak-img-1', { scale: 1.18 }, { scale: 1.04, duration: 3.6, ease: 'none' }, 8.62);
+      tl.fromTo('#kodak-2', { x: 160, y: 40, rotation: 6, opacity: 0 }, { x: 0, y: 0, rotation: 2.0, opacity: 1, duration: 0.7, ease: 'power4.out' }, 9.18);
+      tl.fromTo('#kodak-img-2', { scale: 1.18 }, { scale: 1.04, duration: 3.1, ease: 'none' }, 9.18);
+      tl.fromTo('#kodak-3', { x: -140, y: 60, rotation: -5, opacity: 0 }, { x: 0, y: 0, rotation: -1.6, opacity: 1, duration: 0.7, ease: 'power4.out' }, 9.74);
+      tl.fromTo('#kodak-img-3', { scale: 1.18 }, { scale: 1.04, duration: 2.6, ease: 'none' }, 9.74);
+      tl.to('#ss3-inner', { scale: 0.94, opacity: 0, duration: 0.38, ease: 'expo.inOut' }, 12.12);
+
+      // Scene 4 (12.5 -> 15.0s)
+      tl.set('#ss4-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 12.48);
+      tl.fromTo('#ss4-header', { y: -36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, 12.52);
+      tl.fromTo('#ss4-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.65, ease: 'power3.inOut' }, 12.68);
+      ['#screst-1', '#screst-2', '#screst-3', '#screst-4'].forEach(function (sel, i) {
+        tl.fromTo(sel,
+          { y: 54, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' },
+          { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.58, ease: 'power4.out' },
+          12.74 + i * 0.12
+        );
+      });
+      tl.to('#ss4-header', { scale: 1.02, duration: 1.2, ease: 'power1.out' }, 13.8);
+
+      // Register timeline AFTER all tweens
+      window.__timelines = window.__timelines || {};
+      window.__timelines["intelcoria-shorts"] = tl;
+
+      tl.time(0);
+      updateReadouts();
+
+      if (!isRenderMode) {
+        const scaler = document.getElementById('stage-scaler');
+        const playBtn = document.getElementById('hf-play-btn');
+        const scrubber = document.getElementById('hf-scrubber');
+        const timeReadout = document.getElementById('hf-time-readout');
+        const muteBtn = document.getElementById('hf-mute-btn');
+        const volSlider = document.getElementById('hf-volume');
+        const prevBtn = document.getElementById('hf-prev-btn');
+        const nextBtn = document.getElementById('hf-next-btn');
+        const pickBtns = document.querySelectorAll('.hf-pick-btn');
+
+        pickBtns.forEach(function (btn, idx) {
+          if (idx === activeIdx) btn.classList.add('is-active');
+          btn.title = SHORTS[idx].titleTop + ' — ' + SHORTS[idx].titleBottom;
+          btn.addEventListener('click', function () {
+            goShort(idx);
+          });
+        });
+
+        function goShort(idx) {
+          const nextIdx = (idx + SHORTS.length) % SHORTS.length;
+          const u = new URL(window.location.href);
+          u.searchParams.set('id', SHORTS[nextIdx].id);
+          u.searchParams.set('autoplay', '1');
+          window.location.href = u.toString();
+        }
+
+        prevBtn.addEventListener('click', function () { goShort(activeIdx - 1); });
+        nextBtn.addEventListener('click', function () { goShort(activeIdx + 1); });
+
+        const audio = window.ReelAudio ? window.ReelAudio.create({
+          isRenderMode: false,
+          baseFreq: 58.27,
+          cues: [
+            { t: 0.06, type: 'impact' },
+            { t: 0.45, type: active.cues[0] },
+            { t: 3.05, type: 'sweep' },
+            { t: 3.48, type: 'impact' },
+            { t: 3.92, type: active.cues[0] },
+            { t: 5.72, type: active.cues[1] },
+            { t: 7.25, type: active.bsod ? 'bsod_crash' : active.cues[2] },
+            { t: 8.05, type: 'sweep' },
+            { t: 8.48, type: 'impact' },
+            { t: 9.2, type: active.cues[1] },
+            { t: 12.05, type: 'sweep' },
+            { t: 12.48, type: 'impact' },
+            { t: 12.75, type: active.cues[2] }
+          ]
+        }) : null;
+
+        function fitStage() {
+          if (!scaler) return;
+          const bar = document.getElementById('hf-preview-bar');
+          const barH = bar ? bar.offsetHeight + 16 : 56;
+          const availW = window.innerWidth;
+          const availH = Math.max(120, window.innerHeight - barH);
+          const scale = Math.min(availW / STAGE_W, availH / STAGE_H);
+          scaler.style.top = (availH / 2) + 'px';
+          scaler.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
+        }
+        fitStage();
+        window.addEventListener('resize', fitStage);
+        window.addEventListener('load', fitStage);
+        if (window.ResizeObserver && document.getElementById('hf-preview-bar')) {
+          new ResizeObserver(fitStage).observe(document.getElementById('hf-preview-bar'));
+        }
+
+        let isPlaying = false;
+        let rafId = null;
+        let lastTs = 0;
+
+        function syncUI(t) {
+          if (scrubber) scrubber.value = t.toFixed(3);
+          if (timeReadout) timeReadout.textContent = t.toFixed(2).padStart(5, '0') + 's / 15.00s';
+        }
+        function setTime(t) {
+          const clamped = Math.max(0, Math.min(DURATION, t));
+          tl.time(clamped);
+          syncUI(clamped);
+          if (audio) audio.onTime(clamped);
+        }
+        function tick(ts) {
+          if (!isPlaying) return;
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.1, (ts - lastTs) / 1000);
+          lastTs = ts;
+          const nextT = tl.time() + dt;
+          if (nextT >= DURATION) {
+            setTime(DURATION);
+            stopPlayback();
+            return;
+          }
+          setTime(nextT);
+          rafId = window.requestAnimationFrame(tick);
+        }
+        function startPlayback() {
+          if (tl.time() >= DURATION - 0.01) {
+            if (audio) audio.resetClock(0);
+            setTime(0);
+          }
+          isPlaying = true;
+          lastTs = 0;
+          if (playBtn) playBtn.textContent = 'PAUSE';
+          if (audio) audio.setPlaying(true);
+          rafId = window.requestAnimationFrame(tick);
+        }
+        function stopPlayback() {
+          isPlaying = false;
+          if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (playBtn) playBtn.textContent = 'PLAY';
+          if (audio) audio.setPlaying(false);
+        }
+
+        playBtn.addEventListener('click', function () {
+          if (isPlaying) stopPlayback();
+          else startPlayback();
+        });
+        scrubber.addEventListener('input', function () {
+          stopPlayback();
+          const v = parseFloat(scrubber.value) || 0;
+          if (audio) audio.resetClock(v);
+          setTime(v);
+        });
+        if (muteBtn && audio) {
+          muteBtn.addEventListener('click', function () {
+            const nextMuted = !audio.isMuted();
+            audio.setMuted(nextMuted);
+            muteBtn.textContent = nextMuted ? '🔇' : '🔊';
+            if (!nextMuted) audio.playCue(active.cues[0]);
+          });
+        }
+        if (volSlider && audio) {
+          volSlider.addEventListener('input', function () {
+            audio.setVolume(parseFloat(volSlider.value));
+          });
+        }
+        window.addEventListener('keydown', function (e) {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (isPlaying) stopPlayback();
+            else startPlayback();
+          } else if (e.code === 'ArrowRight') {
+            stopPlayback();
+            setTime(tl.time() + 1 / 30);
+          } else if (e.code === 'ArrowLeft') {
+            stopPlayback();
+            setTime(tl.time() - 1 / 30);
+          }
+        });
+
+        if (params.get('autoplay') === '1') startPlayback();
+      }
+    })();
+  </script>
+</body>
+</html>

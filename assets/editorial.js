@@ -651,9 +651,9 @@
                 <span>&#9654;</span>
                 <span>Кинотеатр Reel</span>
               </button>
-              <button type="button" class="ed-short-btn" data-ed-open-short="1" title="Открыть вертикальный 9:16 ролик Сидерос × Рубен">
+              <button type="button" class="ed-short-btn" data-ed-open-short="1" title="Открыть 6 вертикальных 9:16 роликов">
                 <span>&#128241;</span>
-                <span>9:16 Short</span>
+                <span>9:16 Shorts</span>
               </button>
             </div>
           </div>
@@ -746,7 +746,7 @@
     if (shortBtn) {
       shortBtn.addEventListener('click', () => {
         IntelcoriaSFX.play('ruben');
-        openHyperFramesTheater('short');
+        openHyperFramesTheater('shorts', 'sideros-ruben');
       });
     }
 
@@ -1224,8 +1224,19 @@
           </div>
         </div>
         ${dialoguesHtml}
-        ${loreHtml}
-        <div class="hs-note">${escHtml(k.note)}</div>
+        ${
+          k.lore || k.note
+            ? `
+              <details class="ed-chronicle-fold">
+                <summary>&#128220; Полная хроника и тех-заметка</summary>
+                <div class="ed-chronicle-body">
+                  ${loreHtml}
+                  ${k.note ? `<div class="hs-note">${escHtml(k.note)}</div>` : ''}
+                </div>
+              </details>
+            `
+            : ''
+        }
         <div class="skills-list">${skillsHtml}</div>
       </div>
     `;
@@ -1340,7 +1351,7 @@
     wrap.innerHTML = '<button type="button" class="ed-dc-short-btn" data-ed-dc-short="1">&#128165; Смотреть 9:16 BSOD Short</button>';
     wrap.querySelector('button').addEventListener('click', () => {
       IntelcoriaSFX.play('bsod');
-      openHyperFramesTheater('dc');
+      openHyperFramesTheater('shorts', 'domain-clash');
     });
     panel.insertAdjacentElement('afterbegin', wrap);
     return true;
@@ -1836,20 +1847,34 @@
   // =========================================================================
   // C. UNIFIED FULLSCREEN «КИНОТЕАТР HYPERFRAMES» (IFRAME THEATER PLAYER)
   // =========================================================================
-  let theaterTab = 'trailer'; // 'trailer' | 'short' | 'hero'
+  const SHORTS_FEED = [
+    { id: 'sideros-ruben', label: 'Сидерос & Рубен', color: '#f97316', sfx: 'tokamak' },
+    { id: 'domain-clash', label: 'Domain Clash BSOD', color: '#22d3ee', sfx: 'bsod' },
+    { id: 'sideros-baryon', label: 'Сидерос vs Барион', color: '#a855f7', sfx: 'void' },
+    { id: 'abilier-glitch', label: 'Абилиер vs Глитч', color: '#818cf8', sfx: 'bsod' },
+    { id: 'baron-gambler', label: 'Барон vs Гэмблер', color: '#fbbf24', sfx: 'coin' },
+    { id: 'freezer-prion', label: 'Фризер vs Прион', color: '#38bdf8', sfx: 'frost' }
+  ];
+
+  let theaterTab = 'trailer'; // 'trailer' | 'shorts' | 'hero'
+  let theaterShortId = 'sideros-ruben';
   let theaterHeroTag = 'sideros';
 
-  function getTheaterSrc(tab, tag) {
-    if (tab === 'short') return 'hyperframes-reel/short-sideros-ruben.html?autoplay=1';
-    if (tab === 'hero') return `hyperframes-reel/hero.html?tag=${encodeURIComponent(tag || 'sideros')}&autoplay=1`;
-    if (tab === 'dc') return 'hyperframes-reel/short-domain-clash.html?autoplay=1';
+  function getTheaterSrc(tab, arg) {
+    if (tab === 'shorts' || tab === 'short' || tab === 'dc') {
+      const slug = tab === 'dc' ? 'domain-clash' : tab === 'short' ? 'sideros-ruben' : (arg || theaterShortId || 'sideros-ruben');
+      return `hyperframes-reel/shorts.html?id=${encodeURIComponent(slug)}&autoplay=1`;
+    }
+    if (tab === 'hero') return `hyperframes-reel/hero.html?tag=${encodeURIComponent(arg || theaterHeroTag || 'sideros')}&autoplay=1`;
     return 'hyperframes-reel/index.html?autoplay=1';
   }
 
-  function getTheaterDirectUrl(tab, tag) {
-    if (tab === 'short') return 'hyperframes-reel/short-sideros-ruben.html';
-    if (tab === 'hero') return `hyperframes-reel/hero.html?tag=${encodeURIComponent(tag || 'sideros')}`;
-    if (tab === 'dc') return 'hyperframes-reel/short-domain-clash.html';
+  function getTheaterDirectUrl(tab, arg) {
+    if (tab === 'shorts' || tab === 'short' || tab === 'dc') {
+      const slug = tab === 'dc' ? 'domain-clash' : tab === 'short' ? 'sideros-ruben' : (arg || theaterShortId || 'sideros-ruben');
+      return `hyperframes-reel/shorts.html?id=${encodeURIComponent(slug)}`;
+    }
+    if (tab === 'hero') return `hyperframes-reel/hero.html?tag=${encodeURIComponent(arg || theaterHeroTag || 'sideros')}`;
     return 'hyperframes-reel/index.html';
   }
 
@@ -1871,14 +1896,26 @@
         <div class="ed-theater-bar">
           <div class="ed-theater-tabs" role="tablist" aria-label="Выбор ролика HyperFrames">
             <button type="button" class="ed-theater-tab" data-ed-th-tab="trailer">&#127916; 16:9 Трейлер</button>
-            <button type="button" class="ed-theater-tab" data-ed-th-tab="short">&#128241; 9:16 Сидерос &amp; Рубен</button>
-            <button type="button" class="ed-theater-tab" data-ed-th-tab="dc">&#128165; 9:16 Domain Clash (BSOD)</button>
+            <button type="button" class="ed-theater-tab" data-ed-th-tab="shorts">&#128241; 9:16 Shorts (6 роликов)</button>
             <button type="button" class="ed-theater-tab" data-ed-th-tab="hero">&#9889; Рилы 17 героев</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <a href="hyperframes-reel/index.html" target="_blank" rel="noopener" class="ed-reel-close" id="edTheaterDirectLink" style="text-decoration:none;">&#8599; Открыть отдельно</a>
             <button type="button" class="ed-reel-close" id="edReelCloseBtn">&#10005; Закрыть</button>
           </div>
+        </div>
+
+        <div class="ed-theater-heroes hidden" id="edTheaterShorts" aria-label="Выбор 9:16 Short">
+          ${SHORTS_FEED
+            .map(
+              (s, si) => `
+                <button type="button" class="ed-th-hero-chip" style="--hc:${escHtml(s.color)}" data-ed-th-short="${escHtml(s.id)}">
+                  <span class="ed-th-hero-dot"></span>
+                  <span>${pad2(si + 1)} ${escHtml(s.label)}</span>
+                </button>
+              `
+            )
+            .join('')}
         </div>
 
         <div class="ed-theater-heroes hidden" id="edTheaterHeroes" aria-label="Быстрый выбор героя">
@@ -1912,8 +1949,17 @@
     modal.querySelectorAll('[data-ed-th-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextTab = btn.getAttribute('data-ed-th-tab');
-        IntelcoriaSFX.play(nextTab === 'short' ? 'ruben' : nextTab === 'dc' ? 'bsod' : 'click');
-        setTheaterState(nextTab, theaterHeroTag);
+        IntelcoriaSFX.play(nextTab === 'shorts' ? 'ruben' : 'click');
+        setTheaterState(nextTab, nextTab === 'shorts' ? theaterShortId : theaterHeroTag);
+      });
+    });
+
+    modal.querySelectorAll('[data-ed-th-short]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-ed-th-short');
+        const item = SHORTS_FEED.find((x) => x.id === id);
+        IntelcoriaSFX.play(item ? item.sfx : 'ruben');
+        setTheaterState('shorts', id);
       });
     });
 
@@ -1934,14 +1980,41 @@
     return modal;
   }
 
-  function setTheaterState(tab, heroTag) {
+  function setTheaterState(tab, arg) {
     const modal = ensureTheaterModal();
-    theaterTab = tab || 'trailer';
-    if (heroTag) theaterHeroTag = heroTag;
+    if (tab === 'short') {
+      theaterTab = 'shorts';
+      theaterShortId = arg || 'sideros-ruben';
+    } else if (tab === 'dc') {
+      theaterTab = 'shorts';
+      theaterShortId = arg || 'domain-clash';
+    } else if (tab === 'shorts') {
+      theaterTab = 'shorts';
+      if (arg) theaterShortId = arg;
+    } else if (tab === 'hero') {
+      theaterTab = 'hero';
+      if (arg) theaterHeroTag = arg;
+    } else {
+      theaterTab = 'trailer';
+    }
 
     modal.querySelectorAll('[data-ed-th-tab]').forEach((btn) => {
       btn.classList.toggle('active', btn.getAttribute('data-ed-th-tab') === theaterTab);
     });
+
+    const shortsStrip = modal.querySelector('#edTheaterShorts');
+    if (shortsStrip) {
+      shortsStrip.classList.toggle('hidden', theaterTab !== 'shorts');
+      shortsStrip.querySelectorAll('[data-ed-th-short]').forEach((chip) => {
+        const isAct = chip.getAttribute('data-ed-th-short') === theaterShortId;
+        chip.classList.toggle('active', isAct);
+        if (isAct && theaterTab === 'shorts') {
+          try {
+            chip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          } catch (_) {}
+        }
+      });
+    }
 
     const heroStrip = modal.querySelector('#edTheaterHeroes');
     if (heroStrip) {
@@ -1959,25 +2032,26 @@
 
     const wrap = modal.querySelector('#edTheaterFrameWrap');
     if (wrap) {
-      wrap.classList.toggle('is-vertical', theaterTab === 'short' || theaterTab === 'dc');
+      wrap.classList.toggle('is-vertical', theaterTab === 'shorts');
     }
 
+    const activeArg = theaterTab === 'shorts' ? theaterShortId : theaterHeroTag;
     const directLink = modal.querySelector('#edTheaterDirectLink');
     if (directLink) {
-      directLink.href = getTheaterDirectUrl(theaterTab, theaterHeroTag);
+      directLink.href = getTheaterDirectUrl(theaterTab, activeArg);
     }
 
     const iframe = modal.querySelector('#edTheaterIframe');
     if (iframe) {
-      iframe.src = getTheaterSrc(theaterTab, theaterHeroTag);
+      iframe.src = getTheaterSrc(theaterTab, activeArg);
     }
   }
 
-  function openHyperFramesTheater(tab, heroTag) {
+  function openHyperFramesTheater(tab, arg) {
     const modal = ensureTheaterModal();
     modal.classList.add('open');
     document.body.classList.add('modal-open');
-    setTheaterState(tab || 'trailer', heroTag || theaterHeroTag);
+    setTheaterState(tab || 'trailer', arg);
   }
 
   function openHyperFramesReel() {
@@ -2005,6 +2079,53 @@
   window.openHyperFramesTheater = openHyperFramesTheater;
 
   // =========================================================================
+  // P2. LEGACY UI COLLAPSE (#view-combat + #view-alchemy)
+  // =========================================================================
+  function collapseLegacyUI() {
+    // 1. #view-combat: hide all legacy children except #chHudRoot + toggle button
+    const combat = document.getElementById('view-combat');
+    if (combat && !combat.querySelector('#edLegacyCombatToggle')) {
+      const legacyEls = Array.from(combat.children).filter(
+        (el) => el.id !== 'chHudRoot' && el.id !== 'edLegacyCombatToggle'
+      );
+      if (legacyEls.length) {
+        legacyEls.forEach((el) => el.classList.add('ed-legacy-hidden'));
+        const toggleWrap = document.createElement('div');
+        toggleWrap.id = 'edLegacyCombatToggle';
+        toggleWrap.className = 'ed-legacy-toggle-wrap';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ed-legacy-toggle-btn';
+        btn.innerHTML = '&#128194; Показать классические таблицы (Legacy)';
+        let shown = false;
+        btn.addEventListener('click', () => {
+          shown = !shown;
+          IntelcoriaSFX.play('click');
+          legacyEls.forEach((el) => el.classList.toggle('ed-legacy-hidden', !shown));
+          btn.innerHTML = shown
+            ? '&#128193; Скрыть классические таблицы (Legacy)'
+            : '&#128194; Показать классические таблицы (Legacy)';
+        });
+        toggleWrap.appendChild(btn);
+        combat.appendChild(toggleWrap);
+      }
+    }
+
+    // 2. #view-alchemy: hide redundant static top .banner-inline when #agCauldronStage is present
+    const alchemy = document.getElementById('view-alchemy');
+    if (alchemy && alchemy.querySelector('#agCauldronStage')) {
+      const topBanner = alchemy.querySelector(':scope > .banner-inline');
+      if (topBanner) topBanner.classList.add('ed-legacy-hidden');
+    }
+  }
+
+  function installLegacyCollapse() {
+    collapseLegacyUI();
+    window.setTimeout(collapseLegacyUI, 250);
+    window.setTimeout(collapseLegacyUI, 900);
+  }
+
+  // =========================================================================
   // BOOTSTRAP
   // =========================================================================
   function initEditorialOverhaul() {
@@ -2018,6 +2139,7 @@
     installSFXHooks();
     installVisibilityPause();
     watchDomainClashPanel();
+    installLegacyCollapse();
     optimizeImages(document);
 
     // Re-render current hero showcase immediately in poster-zine mode

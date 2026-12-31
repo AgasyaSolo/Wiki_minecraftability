@@ -2397,3 +2397,81 @@ body.tab-hidden * {
   transform: translateY(-1px);
   background: rgba(34, 211, 238, 0.28);
 }
+
+/* ==========================================================================
+   11. WAVE 5: LEGACY UI COLLAPSE & CHRONICLE FOLD
+   ========================================================================== */
+.ed-legacy-hidden {
+  display: none !important;
+}
+
+.ed-legacy-toggle-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0 8px;
+}
+
+.ed-legacy-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 18, 32, 0.86);
+  color: #cbd5e1;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.ed-legacy-toggle-btn:hover {
+  color: #ffffff;
+  border-color: var(--aura, #38bdf8);
+  background: color-mix(in srgb, var(--aura, #38bdf8) 16%, rgba(14, 18, 32, 0.94));
+}
+
+/* Collapsible Chronicle + Note in Poster-Dossier mode */
+.ed-chronicle-fold {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(12, 16, 28, 0.8);
+  overflow: hidden;
+}
+.ed-chronicle-fold > summary {
+  list-style: none;
+  padding: 12px 16px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e2e8f0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.ed-chronicle-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.ed-chronicle-fold > summary::after {
+  content: "▼";
+  font-size: 0.68rem;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+.ed-chronicle-fold[open] > summary::after {
+  transform: rotate(180deg);
+}
+.ed-chronicle-body {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 14px;
+}
