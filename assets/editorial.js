@@ -10,11 +10,168 @@
 
   const STORAGE_MODE_KEY = 'intelcoria_ed_dossier_mode';
   const STORAGE_THEME_KEY = 'intelcoria_ed_zine_theme';
+  const STORAGE_SFX_KEY = 'intelcoria_sfx_v1';
 
   let dossierMode = 'poster'; // 'poster' | 'classic'
   let zineTheme = 'obsidian'; // 'obsidian' | 'paper'
   let heroStageIdx = 0;
   let origRenderHeroShowcase = null;
+  let origRenderCompareView = null;
+
+  // =========================================================================
+  // 0. WEB AUDIO API PROCEDURAL SFX (window.IntelcoriaSFX)
+  // =========================================================================
+  const IntelcoriaSFX = (function createSFXEngine() {
+    let ctx = null;
+    let enabled = safeGetStorage(STORAGE_SFX_KEY, 'on') !== 'off';
+    const lastPlayed = Object.create(null);
+
+    function ensureContext() {
+      if (typeof window === 'undefined') return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!ctx) {
+        try {
+          ctx = new AudioCtx();
+        } catch (_) {
+          return null;
+        }
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function play(kind) {
+      if (!enabled) return;
+      const nowMs = Date.now();
+      if (lastPlayed[kind] && nowMs - lastPlayed[kind] < 110) return;
+      lastPlayed[kind] = nowMs;
+
+      const c = ensureContext();
+      if (!c) return;
+      const t = c.currentTime;
+
+      try {
+        if (kind === 'click') {
+          // Crisp metallic switch tick
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1480, t);
+          osc.frequency.exponentialRampToValueAtTime(420, t + 0.045);
+          gain.gain.setValueAtTime(0.08, t);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.05);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.055);
+        } else if (kind === 'decrypt') {
+          // Mechanical lock click + crystalline rising chime
+          const notes = [659.25, 880, 1318.5];
+          notes.forEach((freq, i) => {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = i === 0 ? 'triangle' : 'sine';
+            const st = t + i * 0.055;
+            osc.frequency.setValueAtTime(freq, st);
+            gain.gain.setValueAtTime(0.001, st);
+            gain.gain.linearRampToValueAtTime(0.065, st + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0008, st + 0.24);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(st);
+            osc.stop(st + 0.26);
+          });
+        } else if (kind === 'duel') {
+          // Deep resonant sub-bass impact
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(118, t);
+          osc.frequency.exponentialRampToValueAtTime(34, t + 0.28);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.34);
+        } else if (kind === 'ruben') {
+          // Crisp double clockwork escapement tick-tock
+          [0, 0.085].forEach((offset, idx) => {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'square';
+            const st = t + offset;
+            osc.frequency.setValueAtTime(idx === 0 ? 1920 : 1540, st);
+            osc.frequency.exponentialRampToValueAtTime(520, st + 0.022);
+            gain.gain.setValueAtTime(0.055, st);
+            gain.gain.exponentialRampToValueAtTime(0.0008, st + 0.028);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(st);
+            osc.stop(st + 0.032);
+          });
+        } else if (kind === 'glitch') {
+          // Short filtered digital noise burst + bit-stepped square chirp
+          const bufLen = Math.floor(c.sampleRate * 0.11);
+          const buffer = c.createBuffer(1, bufLen, c.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = (i % 6 < 3 ? 1 : -1) * (Math.sin(i * 0.37) * 0.65);
+          }
+          const src = c.createBufferSource();
+          src.buffer = buffer;
+          const filter = c.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(2200, t);
+          filter.Q.setValueAtTime(2.4, t);
+          const gain = c.createGain();
+          gain.gain.setValueAtTime(0.09, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(c.destination);
+          src.start(t);
+          src.stop(t + 0.12);
+        }
+      } catch (_) {
+        // never throw on audio restrictions
+      }
+    }
+
+    function syncButtonUI() {
+      const btn = document.getElementById('edSfxToggleBtn');
+      if (!btn) return;
+      btn.classList.toggle('is-muted', !enabled);
+      btn.innerHTML = enabled ? '&#128266; Звук' : '&#128263;';
+      btn.title = enabled ? 'Выключить процедурные звуки' : 'Включить процедурные звуки';
+    }
+
+    return {
+      play,
+      isEnabled: () => enabled,
+      setEnabled(v) {
+        enabled = Boolean(v);
+        safeSetStorage(STORAGE_SFX_KEY, enabled ? 'on' : 'off');
+        syncButtonUI();
+        if (enabled) play('click');
+      },
+      toggle() {
+        this.setEnabled(!enabled);
+      },
+      syncButtonUI
+    };
+  })();
+
+  window.IntelcoriaSFX = IntelcoriaSFX;
+
+  function playHeroSound(tag) {
+    if (tag === 'ruben') IntelcoriaSFX.play('ruben');
+    else if (tag === 'glitch') IntelcoriaSFX.play('glitch');
+    else IntelcoriaSFX.play('click');
+  }
 
   // Active GSAP timelines (killed cleanly on re-render)
   let stageTl = null;
@@ -162,25 +319,43 @@
   // =========================================================================
   function mountSidebarLaunchButton() {
     const scroll = document.querySelector('#sidebar .sb-scroll');
-    if (!scroll || document.getElementById('edSbReelLaunch')) return;
+    if (!scroll || document.getElementById('edSbTools')) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'edSbTools';
+    wrap.className = 'ed-sb-tools';
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'edSbReelLaunch';
     btn.className = 'ed-sb-launch';
     btn.innerHTML = `
-      <span style="display:inline-flex;align-items:center;gap:8px;">
+      <span style="display:inline-flex;align-items:center;gap:7px;">
         <span class="ed-sb-launch-dot"></span>
-        <span>&#9654; HyperFrames Reel</span>
+        <span>&#9654; Reel</span>
       </span>
       <span style="opacity:0.65;">18s</span>
     `;
-    btn.addEventListener('click', () => openHyperFramesReel());
+    btn.addEventListener('click', () => {
+      IntelcoriaSFX.play('duel');
+      openHyperFramesReel();
+    });
+
+    const sfxBtn = document.createElement('button');
+    sfxBtn.type = 'button';
+    sfxBtn.id = 'edSfxToggleBtn';
+    sfxBtn.className = 'ed-sfx-btn';
+    sfxBtn.addEventListener('click', () => IntelcoriaSFX.toggle());
+
+    wrap.appendChild(btn);
+    wrap.appendChild(sfxBtn);
+
     const firstLbl = scroll.querySelector('.sb-group-lbl');
     if (firstLbl && firstLbl.parentNode) {
-      firstLbl.parentNode.insertBefore(btn, firstLbl);
+      firstLbl.parentNode.insertBefore(wrap, firstLbl);
     } else {
-      scroll.prepend(btn);
+      scroll.prepend(wrap);
     }
+    IntelcoriaSFX.syncButtonUI();
   }
 
   function mountEditorialHeroStage() {
@@ -224,9 +399,14 @@
     stage.style.setProperty('--kc2', k.color2 || k.color || '#fb7185');
 
     stage.innerHTML = `
+      <div class="ed-hero-watermark" aria-hidden="true">${escHtml(k.name)}</div>
+      <div class="ed-hero-grain" aria-hidden="true"></div>
       <div class="ed-hero-main">
         <div class="ed-hero-topbar">
-          <span>INTELCORIA // ТЕТРАРХИЯ</span>
+          <span style="display:inline-flex;align-items:center;gap:10px;">
+            <span class="ed-brutal-badge">NEW // 26.3</span>
+            <span>INTELCORIA // ТЕТРАРХИЯ</span>
+          </span>
           <span class="ed-hero-topbar-mid">
             <span class="ed-hero-topbar-dot"></span>
             <span>${escHtml(fac.name)}</span>
@@ -253,6 +433,10 @@
                 <span>&#9654;</span>
                 <span>HyperFrames Reel</span>
               </button>
+              <a href="hyperframes-reel/short-sideros-ruben.html" target="_blank" rel="noopener" class="ed-short-btn" title="Открыть вертикальный 9:16 ролик Сидерос × Рубен">
+                <span>&#128241;</span>
+                <span>9:16 Short</span>
+              </a>
             </div>
           </div>
 
@@ -341,6 +525,8 @@
       btn.addEventListener('click', () => {
         const step = Number(btn.getAttribute('data-ed-stage-step')) || 1;
         heroStageIdx += step;
+        const nextK = KITS[((heroStageIdx % KITS.length) + KITS.length) % KITS.length];
+        if (nextK) playHeroSound(nextK.tag);
         renderEditorialHeroStage(true);
       });
     });
@@ -354,6 +540,7 @@
         const nextIdx = Math.floor(ratio * KITS.length);
         if (nextIdx !== heroStageIdx) {
           heroStageIdx = nextIdx;
+          if (KITS[nextIdx]) playHeroSound(KITS[nextIdx].tag);
           renderEditorialHeroStage(true);
         }
       };
@@ -444,6 +631,7 @@
         <div class="ed-toolbar-group">
           <span class="tier-badge tier-${escHtml(k.tier || 'A')}">Тир ${escHtml(k.tier || 'A')}</span>
           <span class="badge badge-ok">Total PBS ${Number(k.total || 0).toFixed(1)} (${escHtml(k.diff || '0%')})</span>
+          ${dossierMode === 'poster' ? `<button type="button" class="ed-export-btn" data-ed-export-png="${escHtml(k.tag)}">&#128229; Скачать постер (PNG)</button>` : ''}
           <button type="button" class="btn" style="padding:5px 10px;font-size:0.75rem;" onclick="openCompareWith('${escHtml(k.tag)}')">&#9876;&#65039; Сравнить</button>
           <button type="button" class="ed-nav-arrow" data-ed-kit-step="-1" title="Предыдущий персонаж" aria-label="Предыдущий персонаж">&larr;</button>
           <span class="ed-toolbar-index">${idxStr} / ${totalStr}</span>
@@ -481,6 +669,13 @@
             window.renderHeroShowcase();
           }
         }
+      });
+    });
+
+      container.querySelectorAll('[data-ed-export-png]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.getAttribute('data-ed-export-png');
+        exportPosterPng(tag, btn);
       });
     });
 
@@ -576,7 +771,9 @@
     return `
       ${buildDossierToolbarHtml(k, idx)}
 
-      <article class="ed-zine ${zineTheme === 'paper' ? 'theme-paper' : ''}" style="--kc:${escHtml(k.color)};--fc:${escHtml(fac.color)}">
+      <article class="ed-zine ed-poster ed-atmo-${escHtml(k.tag)} ${zineTheme === 'paper' ? 'theme-paper' : ''}" style="--kc:${escHtml(k.color)};--fc:${escHtml(fac.color)}">
+        <div class="ed-atmo-layer" aria-hidden="true"></div>
+        <div class="ed-holo-sheen" aria-hidden="true"></div>
         <div class="ed-zine-grid">
 
           <!-- LEFT EDITORIAL COLUMN -->
@@ -815,8 +1012,471 @@
       attachSafeFallback(container.querySelector('img[data-ed-fb="portrait"]'), k.img || sceneFb);
       attachSafeFallback(container.querySelector('img[data-ed-fb="scene"]'), sceneFb);
       bindDossierToolbarEvents(container);
+      bindPosterTilt(container.querySelector('.ed-poster'));
       animatePosterZine(container);
     };
+  }
+
+  // =========================================================================
+  // B2. TCG HOLOGRAPHIC 3D TILT (.ed-poster)
+  // =========================================================================
+  function bindPosterTilt(poster) {
+    if (!poster || prefersReducedMotion()) return;
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
+
+    let rafId = null;
+    let targetRx = 0;
+    let targetRy = 0;
+    let mx = 50;
+    let my = 50;
+
+    function applyTilt() {
+      rafId = null;
+      poster.style.transform = `perspective(1100px) rotateX(${targetRx.toFixed(2)}deg) rotateY(${targetRy.toFixed(2)}deg)`;
+      poster.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+      poster.style.setProperty('--my', `${my.toFixed(1)}%`);
+    }
+
+    poster.addEventListener('pointermove', (e) => {
+      const rect = poster.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      mx = Math.max(0, Math.min(100, px * 100));
+      my = Math.max(0, Math.min(100, py * 100));
+      targetRy = (px - 0.5) * 6.0;
+      targetRx = (0.5 - py) * 5.0;
+      poster.classList.add('is-tilting');
+      if (!rafId) rafId = window.requestAnimationFrame(applyTilt);
+    });
+
+    poster.addEventListener('pointerleave', () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      poster.classList.remove('is-tilting');
+      poster.style.transform = '';
+    });
+  }
+
+  // =========================================================================
+  // B3. CLIENT-SIDE PNG POSTER EXPORT (1200x800 HTML5 Canvas)
+  // =========================================================================
+  function loadCanvasImage(src) {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const words = String(text || '').split(/\s+/);
+    let line = '';
+    let lines = 0;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, y + lines * lineHeight);
+        line = words[i];
+        lines++;
+        if (maxLines && lines >= maxLines - 1) {
+          let tail = line;
+          while (i + 1 < words.length && ctx.measureText(tail + ' ' + words[i + 1] + '…').width <= maxWidth) {
+            i++;
+            tail += ' ' + words[i];
+          }
+          ctx.fillText(tail + (i < words.length - 1 ? '…' : ''), x, y + lines * lineHeight);
+          return y + (lines + 1) * lineHeight;
+        }
+      } else {
+        line = test;
+      }
+    }
+    if (line) {
+      ctx.fillText(line, x, y + lines * lineHeight);
+      lines++;
+    }
+    return y + lines * lineHeight;
+  }
+
+  function drawCoverImage(ctx, img, x, y, w, h, radius) {
+    if (!img || !img.naturalWidth) return;
+    ctx.save();
+    ctx.beginPath();
+    if (radius) {
+      ctx.roundRect ? ctx.roundRect(x, y, w, h, radius) : ctx.rect(x, y, w, h);
+    } else {
+      ctx.rect(x, y, w, h);
+    }
+    ctx.clip();
+    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const dw = img.naturalWidth * scale;
+    const dh = img.naturalHeight * scale;
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 4, dw, dh);
+    ctx.restore();
+  }
+
+  async function renderPosterCanvas(k, idx, includeExternalImgs) {
+    const W = 1200;
+    const H = 800;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const isPaper = zineTheme === 'paper';
+    const d = getDossierSafe(k.tag);
+    const fac = getFactionSafe(k.tag);
+    const idxStr = pad2(idx + 1);
+    const accent = k.color || '#818cf8';
+
+    const bg = isPaper ? '#ece8df' : '#0b0e16';
+    const bgAlt = isPaper ? '#e1dcd0' : '#121625';
+    const ink = isPaper ? '#141412' : '#f8fafc';
+    const muted = isPaper ? '#4c4942' : '#94a3b8';
+    const line = isPaper ? 'rgba(20,20,18,0.28)' : 'rgba(255,255,255,0.16)';
+    const lineStrong = isPaper ? 'rgba(20,20,18,0.82)' : 'rgba(255,255,255,0.34)';
+
+    // Background
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle accent halo in center
+    const grad = ctx.createRadialGradient(600, 410, 40, 600, 410, 290);
+    grad.addColorStop(0, isPaper ? 'rgba(20,20,18,0.12)' : accent + '44');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 3-Column Swiss hairline grid
+    const col1 = 350;
+    const col2 = 830;
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(20.5, 20.5, W - 41, H - 41);
+    ctx.beginPath();
+    ctx.moveTo(col1 + 0.5, 20);
+    ctx.lineTo(col1 + 0.5, H - 20);
+    ctx.moveTo(col2 + 0.5, 20);
+    ctx.lineTo(col2 + 0.5, H - 20);
+    ctx.moveTo(20, 128.5);
+    ctx.lineTo(col1, 128.5);
+    ctx.moveTo(20, 360.5);
+    ctx.lineTo(col1, 360.5);
+    ctx.moveTo(20, 648.5);
+    ctx.lineTo(col1, 648.5);
+    ctx.moveTo(col2, 92.5);
+    ctx.lineTo(W - 20, 92.5);
+    ctx.moveTo(col2, 326.5);
+    ctx.lineTo(W - 20, 326.5);
+    ctx.moveTo(col2, 500.5);
+    ctx.lineTo(W - 20, 500.5);
+    ctx.stroke();
+
+    // Load images safely
+    const inkImg = includeExternalImgs
+      ? (await loadCanvasImage(`assets/editorial/${k.tag}_ink.jpg`)) || (await loadCanvasImage(k.img))
+      : await loadCanvasImage(k.img);
+    const sceneImg = includeExternalImgs
+      ? (await loadCanvasImage(`assets/editorial/${k.tag}_scene.jpg`)) || (await loadCanvasImage(getSceneFallback(fac.id)))
+      : null;
+
+    // LEFT COLUMN
+    ctx.fillStyle = ink;
+    ctx.font = '700 13px "JetBrains Mono", monospace';
+    ctx.fillText((k.roleLabel || '').toUpperCase().slice(0, 26), 38, 52);
+    ctx.fillStyle = muted;
+    ctx.font = '400 12px "Inter", sans-serif';
+    wrapCanvasText(ctx, d ? d.codex : k.title, 38, 76, 294, 18, 2);
+
+    // Close-up portrait
+    ctx.fillStyle = bgAlt;
+    ctx.fillRect(38, 148, 294, 180);
+    if (k.img) {
+      const baseAva = await loadCanvasImage(k.img);
+      drawCoverImage(ctx, baseAva || inkImg, 38, 148, 294, 180, 0);
+    }
+    ctx.strokeStyle = lineStrong;
+    ctx.strokeRect(38.5, 148.5, 293, 179);
+
+    ctx.fillStyle = muted;
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.fillText(`RAW ${Number(k.raw || 0).toFixed(1)}  ·  UTIL ${Number(k.util || 0).toFixed(1)}  ·  ${k.slots} СЛ.`, 38, 348);
+
+    // Peak & Price
+    ctx.fillStyle = isPaper ? '#141412' : accent;
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.fillText('⚡ ПИК СИЛЫ', 38, 388);
+    ctx.fillStyle = ink;
+    ctx.font = '400 12.5px "Inter", sans-serif';
+    wrapCanvasText(ctx, d ? d.peak : k.note, 38, 410, 294, 19, 5);
+
+    ctx.fillStyle = isPaper ? '#141412' : accent;
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.fillText('🔥 ЦЕНА / ТРЕЩИНА', 38, 526);
+    ctx.fillStyle = ink;
+    ctx.font = '400 12.5px "Inter", sans-serif';
+    wrapCanvasText(ctx, d ? d.price : '', 38, 548, 294, 19, 4);
+
+    // Bottom-left giant index + 5 ticks
+    ctx.fillStyle = ink;
+    ctx.font = '800 78px "Manrope", "Inter", sans-serif';
+    ctx.fillText(idxStr, 36, 744);
+    ctx.fillStyle = lineStrong;
+    for (let t = 0; t < 5; t++) {
+      ctx.fillRect(142, 694 + t * 11, 34, 2);
+    }
+    ctx.strokeStyle = lineStrong;
+    for (let c = 0; c < 3; c++) {
+      ctx.beginPath();
+      ctx.arc(306, 686 + c * 24, 13, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // CENTER HERO COLUMN
+    // Top band
+    ctx.fillStyle = isPaper ? '#141412' : '#05060b';
+    ctx.fillRect(425, 20, 330, 86);
+    ctx.fillStyle = accent;
+    ctx.fillRect(425, 104, 330, 3);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(454, 48);
+    ctx.lineTo(454, 74);
+    ctx.moveTo(441, 61);
+    ctx.lineTo(467, 61);
+    ctx.stroke();
+    ctx.fillStyle = isPaper ? '#ece8df' : '#f8fafc';
+    ctx.font = '400 12px "Inter", sans-serif';
+    wrapCanvasText(ctx, d && d.vsTag ? d.vsTag : k.note, 482, 50, 256, 17, 3);
+
+    // Concentric rings
+    ctx.strokeStyle = isPaper ? 'rgba(20,20,18,0.45)' : 'rgba(255,255,255,0.24)';
+    ctx.lineWidth = 1.2;
+    [214, 188, 156].forEach((r, ri) => {
+      ctx.save();
+      if (ri === 0) ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(590, 424, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Editorial ink portrait
+    drawCoverImage(ctx, inkImg, 434, 186, 312, 436, [156, 156, 14, 14]);
+    ctx.strokeStyle = lineStrong;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(434, 186, 312, 436, [156, 156, 14, 14]);
+    else ctx.rect(434, 186, 312, 436);
+    ctx.stroke();
+
+    // Center footer
+    ctx.fillStyle = muted;
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    ctx.fillText(`INTELCORIA // ARCHIVE 26.3   ·   TIER ${k.tier || 'A'}   ·   PBS ${Number(k.total || 0).toFixed(1)}`, 392, 748);
+
+    // RIGHT COLUMN
+    ctx.fillStyle = muted;
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.fillText('INTELCORIA EDITION // 26.3', 852, 62);
+    ctx.fillStyle = isPaper ? '#141412' : accent;
+    ctx.fillText((fac.name || '').toUpperCase().slice(0, 22), 852, 80);
+
+    // Giant right numeral + display name
+    ctx.fillStyle = ink;
+    ctx.font = '800 84px "Manrope", "Inter", sans-serif';
+    ctx.fillText(idxStr, 850, 180);
+    ctx.font = '800 40px "Cinzel", Georgia, serif';
+    wrapCanvasText(ctx, k.name, 852, 236, 308, 44, 2);
+    ctx.fillStyle = isPaper ? '#3b3934' : accent;
+    ctx.font = '600 14px "Inter", sans-serif';
+    wrapCanvasText(ctx, k.title || k.roleLabel, 852, 294, 308, 19, 2);
+
+    // Hook quote
+    ctx.fillStyle = ink;
+    ctx.font = 'italic 15px Georgia, serif';
+    wrapCanvasText(ctx, d ? d.quote : k.note, 852, 362, 308, 22, 5);
+
+    // Scenic inset panel
+    ctx.fillStyle = bgAlt;
+    ctx.fillRect(852, 524, 308, 174);
+    if (sceneImg) {
+      drawCoverImage(ctx, sceneImg, 852, 524, 308, 174, 0);
+    }
+    ctx.strokeStyle = lineStrong;
+    ctx.strokeRect(852.5, 524.5, 307, 173);
+
+    ctx.fillStyle = muted;
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.fillText(`СЦЕНА // ${k.tag.toUpperCase()}`, 852, 722);
+    ctx.fillText(`SECTOR ${idxStr}`, 1084, 722);
+
+    return canvas;
+  }
+
+  async function exportPosterPng(tag, btn) {
+    if (typeof KITS === 'undefined' || !KITS.length) return;
+    const idx = getKitIndex(tag);
+    const k = KITS[idx] || KITS[0];
+    const origLabel = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '&#9203; Рендер PNG...';
+    }
+    try {
+      let canvas = await renderPosterCanvas(k, idx, true);
+      let dataUrl = null;
+      try {
+        dataUrl = canvas.toDataURL('image/png');
+      } catch (_) {
+        // Fallback without external local images if file:// tainted canvas
+        canvas = await renderPosterCanvas(k, idx, false);
+        dataUrl = canvas.toDataURL('image/png');
+      }
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `intelcoria-${k.tag}-poster.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      IntelcoriaSFX.play('decrypt');
+      if (typeof showLoreToast === 'function') {
+        showLoreToast(`Постер ${k.name} сохранён (PNG) ✓`);
+      }
+    } catch (_) {
+      if (typeof showLoreToast === 'function') {
+        showLoreToast('Не удалось экспортировать PNG');
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origLabel;
+      }
+    }
+  }
+
+  // =========================================================================
+  // B4. EDITORIAL VS-COMPARE MAGAZINE HEADER (wraps renderCompareView)
+  // =========================================================================
+  function installCompareViewOverride() {
+    if (typeof window.renderCompareView !== 'function') return;
+    origRenderCompareView = window.renderCompareView;
+
+    window.renderCompareView = function editorialRenderCompareView() {
+      origRenderCompareView.apply(this, arguments);
+      const body = document.getElementById('cmpBody');
+      if (!body || typeof KITS === 'undefined' || !KITS.length) return;
+
+      const tagA = typeof cmpTagA !== 'undefined' ? cmpTagA : KITS[0].tag;
+      const tagB = typeof cmpTagB !== 'undefined' ? cmpTagB : (KITS[1] || KITS[0]).tag;
+      const a = KITS.find((x) => x.tag === tagA) || KITS[0];
+      const b = KITS.find((x) => x.tag === tagB) || KITS[1] || KITS[0];
+      const dA = getDossierSafe(a.tag);
+      const dB = getDossierSafe(b.tag);
+      const duel = typeof getDuelData === 'function' ? getDuelData(a.tag, b.tag) : null;
+
+      const banner = document.createElement('div');
+      banner.className = 'ed-vs-banner';
+      banner.style.setProperty('--ka', a.color || '#38bdf8');
+      banner.style.setProperty('--kb', b.color || '#fb7185');
+      banner.innerHTML = `
+        <div class="ed-vs-grid">
+          <div class="ed-vs-side" style="--side-c:${escHtml(a.color)}">
+            <div class="ed-vs-portrait">
+              <img src="assets/editorial/${escHtml(a.tag)}_ink.jpg" alt="${escHtml(a.name)}" data-ed-vs-fb="a">
+            </div>
+            <div class="ed-vs-meta">
+              <span class="ed-vs-codex">${escHtml(dA ? dA.codex : a.roleLabel)}</span>
+              <h3 class="ed-vs-name">${escHtml(a.name)}</h3>
+              <span class="ed-vs-sub">Тир ${escHtml(a.tier || 'A')} &middot; PBS ${Number(a.total || 0).toFixed(1)}</span>
+            </div>
+          </div>
+
+          <div class="ed-vs-center">
+            <div class="ed-vs-emblem">VS</div>
+            ${duel ? `<div class="ed-vs-tag">${escHtml(duel.tag)}</div>` : ''}
+            ${duel && duel.stake ? `<div class="ed-vs-stake">${escHtml(duel.stake)}</div>` : ''}
+          </div>
+
+          <div class="ed-vs-side right" style="--side-c:${escHtml(b.color)}">
+            <div class="ed-vs-portrait">
+              <img src="assets/editorial/${escHtml(b.tag)}_ink.jpg" alt="${escHtml(b.name)}" data-ed-vs-fb="b">
+            </div>
+            <div class="ed-vs-meta">
+              <span class="ed-vs-codex">${escHtml(dB ? dB.codex : b.roleLabel)}</span>
+              <h3 class="ed-vs-name">${escHtml(b.name)}</h3>
+              <span class="ed-vs-sub">Тир ${escHtml(b.tier || 'A')} &middot; PBS ${Number(b.total || 0).toFixed(1)}</span>
+            </div>
+          </div>
+        </div>
+        ${
+          duel
+            ? `
+              <div class="ed-vs-lines">
+                <div class="ed-vs-line" style="--side-c:${escHtml(a.color)}">
+                  <strong>${escHtml(a.name)}</strong>
+                  &laquo;${escHtml(duel.lineA)}&raquo;
+                </div>
+                <div class="ed-vs-line" style="--side-c:${escHtml(b.color)}">
+                  <strong>${escHtml(b.name)}</strong>
+                  &laquo;${escHtml(duel.lineB)}&raquo;
+                </div>
+              </div>
+            `
+            : ''
+        }
+      `;
+
+      body.prepend(banner);
+      attachSafeFallback(banner.querySelector('img[data-ed-vs-fb="a"]'), a.img || getSceneFallback(getFactionSafe(a.tag).id));
+      attachSafeFallback(banner.querySelector('img[data-ed-vs-fb="b"]'), b.img || getSceneFallback(getFactionSafe(b.tag).id));
+    };
+  }
+
+  // =========================================================================
+  // B5. NON-DESTRUCTIVE SFX HOOKS FOR SELECTKIT / DUEL / SECRETS
+  // =========================================================================
+  function installSFXHooks() {
+    if (typeof window.selectKit === 'function' && !window.selectKit.__edSfxWrapped) {
+      const origSelectKit = window.selectKit;
+      window.selectKit = function sfxSelectKit(tag) {
+        playHeroSound(tag);
+        return origSelectKit.apply(this, arguments);
+      };
+      window.selectKit.__edSfxWrapped = true;
+    }
+
+    if (typeof window.swapDuelHeroes === 'function' && !window.swapDuelHeroes.__edSfxWrapped) {
+      const origSwap = window.swapDuelHeroes;
+      window.swapDuelHeroes = function sfxSwapDuel() {
+        IntelcoriaSFX.play('duel');
+        return origSwap.apply(this, arguments);
+      };
+      window.swapDuelHeroes.__edSfxWrapped = true;
+    }
+
+    if (typeof window.randomizeDuel === 'function' && !window.randomizeDuel.__edSfxWrapped) {
+      const origRand = window.randomizeDuel;
+      window.randomizeDuel = function sfxRandDuel() {
+        IntelcoriaSFX.play('duel');
+        return origRand.apply(this, arguments);
+      };
+      window.randomizeDuel.__edSfxWrapped = true;
+    }
+
+    document.addEventListener('click', (e) => {
+      const secBtn = e.target && e.target.closest ? e.target.closest('.hd-secret-btn') : null;
+      if (secBtn) {
+        IntelcoriaSFX.play('decrypt');
+      }
+    });
   }
 
   // =========================================================================
@@ -1124,6 +1784,8 @@
     mountSidebarLaunchButton();
     mountEditorialHeroStage();
     installHeroShowcaseOverride();
+    installCompareViewOverride();
+    installSFXHooks();
 
     // Re-render current hero showcase immediately in poster-zine mode
     if (typeof window.renderHeroShowcase === 'function') {
@@ -1134,6 +1796,8 @@
     window.IntelcoriaEditorial = {
       openReel: openHyperFramesReel,
       closeReel: closeHyperFramesReel,
+      exportPosterPng,
+      sfx: IntelcoriaSFX,
       setTheme(theme) {
         zineTheme = theme === 'paper' ? 'paper' : 'obsidian';
         safeSetStorage(STORAGE_THEME_KEY, zineTheme);

@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INTELCORIA // СИДЕРОС × РУБЕН — Vertical 9:16 Short (1080×1920 • 30fps)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-mat: #060d0b;
+      --bg-obsidian: #070a0b;
+      --emerald-line: rgba(16, 185, 129, 0.14);
+      --emerald-bright: #10b981;
+      --ivory: #ece6da;
+      --ivory-dim: rgba(236, 230, 218, 0.68);
+      --crimson: #e11d48;
+      --cyan: #06b6d4;
+      --gold: #d4a853;
+      --font-display: 'Unbounded', 'Inter', system-ui, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-sans: 'Inter', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #030606;
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #preview-viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #0c1814 0%, #030606 72%);
+      overflow: hidden;
+    }
+
+    body.is-render #preview-viewport {
+      display: block;
+      background: var(--bg-mat);
+    }
+
+    #stage-scaler {
+      width: 1080px;
+      height: 1920px;
+      transform-origin: center center;
+      flex-shrink: 0;
+      box-shadow: 0 36px 110px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(16, 185, 129, 0.16);
+    }
+
+    body.is-render #stage-scaler {
+      transform: none !important;
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       HYPERFRAMES ROOT COMPOSITION (1080x1920, 30fps, 15s)
+       ============================================================ */
+    #composition {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-mat);
+      user-select: none;
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .clip-inner {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform, opacity, clip-path;
+    }
+
+    /* Emerald-Obsidian Technical Cutting-Mat Grid */
+    .cutting-mat-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 90% 55% at 50% 24%, rgba(16, 185, 129, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 80% 50% at 50% 82%, rgba(225, 29, 72, 0.12) 0%, transparent 62%),
+        linear-gradient(180deg, #06100d 0%, #050809 55%, #07080d 100%);
+    }
+
+    .cutting-mat-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--emerald-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--emerald-line) 1px, transparent 1px);
+      background-size: 90px 90px;
+    }
+
+    .crosshair-field {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .mat-plus {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      line-height: 1;
+      color: rgba(16, 185, 129, 0.45);
+      transform: translate(-50%, -50%);
+    }
+
+    .grain-overlay {
+      position: absolute;
+      inset: -60px;
+      width: calc(100% + 120px);
+      height: calc(100% + 120px);
+      opacity: 0.08;
+      mix-blend-mode: overlay;
+      z-index: 88;
+      will-change: transform;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.72) 100%);
+      z-index: 90;
+    }
+
+    /* Persistent Vertical Editorial Chrome */
+    .chrome-layer { z-index: 80; }
+
+    .chrome-border {
+      position: absolute;
+      inset: 36px;
+      border: 1px solid rgba(236, 230, 218, 0.14);
+    }
+
+    .chrome-top {
+      position: absolute;
+      top: 62px;
+      left: 64px;
+      right: 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.22em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+    }
+
+    .chrome-bottom {
+      position: absolute;
+      bottom: 62px;
+      left: 64px;
+      right: 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      color: var(--ivory-dim);
+    }
+
+    .chrome-progress-track {
+      position: absolute;
+      left: 64px;
+      right: 64px;
+      bottom: 100px;
+      height: 3px;
+      background: rgba(236, 230, 218, 0.14);
+      overflow: hidden;
+    }
+
+    .chrome-progress-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--emerald-bright) 0%, var(--crimson) 55%, var(--cyan) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    /* ============================================================
+       SCENE 1 (0.0s -> 3.5s): TECHNICAL GRID & KINETIC TITLE
+       ============================================================ */
+    #short-s1 { z-index: 20; }
+
+    .s1-hollow {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-display);
+      font-size: 210px;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 2px rgba(16, 185, 129, 0.2);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .s1-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 78px;
+      text-align: center;
+    }
+
+    .s1-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      background: var(--crimson);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      box-shadow: 0 10px 36px rgba(225, 29, 72, 0.48);
+      margin-bottom: 52px;
+    }
+
+    .s1-line-mask {
+      overflow: hidden;
+      padding: 6px 0;
+    }
+
+    .s1-title-top {
+      font-family: var(--font-display);
+      font-size: 86px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.04em;
+      color: var(--ivory);
+      text-transform: uppercase;
+    }
+
+    .s1-title-bottom {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 112px;
+      line-height: 1.05;
+      color: #fda4af;
+      margin-top: 12px;
+      text-shadow: 0 12px 42px rgba(225, 29, 72, 0.35);
+    }
+
+    .s1-divider {
+      width: 420px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--emerald-bright), transparent);
+      margin: 46px 0 36px;
+      transform-origin: center center;
+    }
+
+    .s1-sub {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      letter-spacing: 0.28em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+    }
+
+    .s1-ring-svg {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 860px;
+      height: 860px;
+      margin-left: -430px;
+      margin-top: -430px;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       SCENE 2 (3.5s -> 8.5s): DIALOGUE CHAT BUBBLES + WAVEFORM
+       ============================================================ */
+    #short-s2 { z-index: 30; }
+
+    .s2-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 150px 72px 180px;
+      gap: 44px;
+    }
+
+    .s2-channel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(236, 230, 218, 0.18);
+    }
+
+    .s2-channel-title {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      letter-spacing: 0.24em;
+      color: var(--emerald-bright);
+      text-transform: uppercase;
+    }
+
+    .s2-channel-status {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      padding: 7px 14px;
+      border: 1px solid rgba(6, 182, 212, 0.5);
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.12);
+      border-radius: 999px;
+      letter-spacing: 0.18em;
+    }
+
+    /* Audio Waveform Pill */
+    .waveform-pill {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 28px;
+      background: rgba(11, 20, 18, 0.88);
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      border-radius: 999px;
+      align-self: flex-start;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .wave-play-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--crimson);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .wave-bars {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+    }
+
+    .wave-bar {
+      width: 6px;
+      height: 36px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #67e8f9 0%, #10b981 100%);
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .wave-label {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      letter-spacing: 0.16em;
+      color: var(--ivory-dim);
+      margin-left: 8px;
+    }
+
+    /* Chat Bubbles */
+    .chat-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 24px;
+      width: 100%;
+    }
+
+    .chat-row-right {
+      flex-direction: row-reverse;
+    }
+
+    .chat-avatar {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 3px solid var(--crimson);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      background: #101016;
+    }
+
+    .chat-avatar-cyan {
+      border-color: var(--cyan);
+    }
+
+    .chat-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .chat-bubble {
+      flex: 1;
+      padding: 34px 38px;
+      border-radius: 34px;
+      position: relative;
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.62);
+    }
+
+    .chat-bubble-sideros {
+      background: linear-gradient(135deg, rgba(30, 14, 22, 0.94) 0%, rgba(16, 12, 18, 0.96) 100%);
+      border: 1px solid rgba(225, 29, 72, 0.5);
+      border-bottom-left-radius: 8px;
+    }
+
+    .chat-bubble-ruben {
+      background: linear-gradient(135deg, rgba(8, 32, 40, 0.94) 0%, rgba(10, 16, 24, 0.96) 100%);
+      border: 1px solid rgba(6, 182, 212, 0.55);
+      border-bottom-right-radius: 8px;
+    }
+
+    .chat-sender {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .chat-sender-crimson { color: #fda4af; }
+    .chat-sender-cyan { color: #67e8f9; }
+
+    .chat-text {
+      font-family: var(--font-sans);
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1.32;
+      color: var(--ivory);
+    }
+
+    .chat-text-italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 1.22;
+      color: #ffffff;
+    }
+
+    /* ============================================================
+       SCENE 3 (8.5s -> 12.5s): TILTED 35MM KODAK FILM FRAMES
+       ============================================================ */
+    #short-s3 { z-index: 40; }
+
+    .s3-header {
+      position: absolute;
+      top: 146px;
+      left: 72px;
+      right: 72px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .s3-kicker {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      letter-spacing: 0.28em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .s3-title-serif {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--ivory);
+    }
+
+    .film-stack {
+      position: absolute;
+      inset: 250px 58px 160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .kodak-frame {
+      position: relative;
+      background: #141210;
+      border: 2px solid rgba(236, 230, 218, 0.24);
+      padding: 24px 30px 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8);
+      will-change: transform, opacity;
+    }
+
+    .kodak-sprockets {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: #d4a853;
+    }
+
+    .sprocket-row {
+      display: flex;
+      gap: 14px;
+    }
+
+    .sprocket-hole {
+      width: 24px;
+      height: 14px;
+      border-radius: 3px;
+      background: #050707;
+      border: 1px solid rgba(236, 230, 218, 0.22);
+    }
+
+    .kodak-photo-wrap {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      overflow: hidden;
+      background: #09090c;
+    }
+
+    .kodak-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform;
+      filter: contrast(1.08) saturate(1.02);
+    }
+
+    .kodak-caption-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .kodak-caption {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--ivory);
+    }
+
+    .kodak-code {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      color: rgba(236, 230, 218, 0.56);
+    }
+
+    /* ============================================================
+       SCENE 4 (12.5s -> 15.0s): VERTICAL FINALE LOCKUP & 4 CRESTS
+       ============================================================ */
+    #short-s4 { z-index: 50; }
+
+    .s4-wrap {
+      position: absolute;
+      inset: 150px 68px 160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s4-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .s4-tag {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      letter-spacing: 0.34em;
+      color: var(--emerald-bright);
+      text-transform: uppercase;
+    }
+
+    .s4-title {
+      font-family: var(--font-display);
+      font-size: 74px;
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: 0.06em;
+      color: var(--ivory);
+      text-transform: uppercase;
+    }
+
+    .s4-sub {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: #fda4af;
+      text-transform: uppercase;
+    }
+
+    .s4-rule {
+      width: 680px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--cyan), transparent);
+      margin-top: 8px;
+      transform-origin: center center;
+    }
+
+    .s4-crests-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      flex: 1;
+      margin-top: 44px;
+    }
+
+    .s4-crest-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(236, 230, 218, 0.28);
+      background: #0b0d12;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      will-change: transform, opacity, clip-path;
+    }
+
+    .s4-crest-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform;
+    }
+
+    .s4-crest-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(6, 10, 12, 0.16) 0%, rgba(6, 10, 12, 0.88) 84%, rgba(6, 10, 12, 0.98) 100%);
+    }
+
+    .s4-crest-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .s4-crest-body {
+      position: relative;
+      z-index: 3;
+      padding: 26px 28px;
+    }
+
+    .s4-crest-name {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--ivory);
+    }
+
+    .s4-crest-meta {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       INTERACTIVE PREVIEW BAR (HIDDEN IN HEADLESS RENDER)
+       ============================================================ */
+    #hf-preview-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: rgba(8, 14, 13, 0.92);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ivory);
+    }
+
+    body.is-render #hf-preview-bar {
+      display: none !important;
+    }
+
+    #hf-play-btn {
+      appearance: none;
+      border: 1px solid rgba(225, 29, 72, 0.7);
+      background: rgba(225, 29, 72, 0.24);
+      color: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-width: 80px;
+    }
+
+    #hf-scrubber {
+      width: 260px;
+      accent-color: var(--emerald-bright);
+      cursor: pointer;
+    }
+
+    #hf-time-readout {
+      min-width: 112px;
+      text-align: right;
+      color: var(--ivory-dim);
+    }
+
+    .hf-scene-btn {
+      appearance: none;
+      border: 1px solid rgba(236, 230, 218, 0.2);
+      background: rgba(236, 230, 218, 0.06);
+      color: var(--ivory-dim);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="preview-viewport">
+    <div id="stage-scaler">
+      <!-- HYPERFRAMES ROOT COMPOSITION (9:16 VERTICAL, 15s) -->
+      <div
+        id="composition"
+        data-composition-id="intelcoria-short-sr"
+        data-start="0"
+        data-duration="15"
+        data-width="1080"
+        data-height="1920"
+        data-fps="30"
+      >
+        <div class="cutting-mat-bg"></div>
+        <div class="cutting-mat-grid"></div>
+
+        <!-- Technical Cutting-Mat Crosshairs -->
+        <div class="crosshair-field" aria-hidden="true">
+          <span class="mat-plus" style="left: 180px; top: 270px;">+</span>
+          <span class="mat-plus" style="left: 540px; top: 270px;">+</span>
+          <span class="mat-plus" style="left: 900px; top: 270px;">+</span>
+          <span class="mat-plus" style="left: 180px; top: 960px;">+</span>
+          <span class="mat-plus" style="left: 540px; top: 960px;">+</span>
+          <span class="mat-plus" style="left: 900px; top: 960px;">+</span>
+          <span class="mat-plus" style="left: 180px; top: 1620px;">+</span>
+          <span class="mat-plus" style="left: 540px; top: 1620px;">+</span>
+          <span class="mat-plus" style="left: 900px; top: 1620px;">+</span>
+        </div>
+
+        <!-- PERSISTENT VERTICAL CHROME (0s -> 15s) -->
+        <div class="clip chrome-layer" id="short-chrome" data-start="0" data-duration="15">
+          <div class="clip-inner" id="short-chrome-inner">
+            <div class="chrome-border"></div>
+            <div class="chrome-top">
+              <span>INTELCORIA // SHORT 9:16</span>
+              <span>1080×1920 • 30FPS</span>
+            </div>
+            <div class="chrome-progress-track">
+              <div class="chrome-progress-fill" id="short-progress-fill"></div>
+            </div>
+            <div class="chrome-bottom">
+              <span id="short-scene-label">01 // ARCHIVE 01×17</span>
+              <span id="short-clock">00.00s / 15.00s</span>
+            </div>
+            <svg class="grain-overlay" id="short-grain" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+              <filter id="short-grain-filter">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="17" stitchTiles="stitch" />
+                <feColorMatrix type="saturate" values="0" />
+              </filter>
+              <rect width="300" height="300" filter="url(#short-grain-filter)" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             SCENE 1 (0.0s -> 3.5s): TECHNICAL GRID & KINETIC TITLE
+             ======================================================== -->
+        <section class="clip" id="short-s1" data-start="0" data-duration="3.5">
+          <div class="clip-inner" id="ss1-inner">
+            <div class="s1-hollow" id="ss1-hollow">01×17</div>
+
+            <svg class="s1-ring-svg" viewBox="0 0 860 860" fill="none" aria-hidden="true">
+              <g id="ss1-ring-1" transform-origin="430 430">
+                <circle cx="430" cy="430" r="395" stroke="rgba(16,185,129,0.28)" stroke-width="1.5" stroke-dasharray="10 14" />
+                <circle cx="430" cy="430" r="355" stroke="rgba(225,29,72,0.42)" stroke-width="2" stroke-dasharray="110 190" />
+              </g>
+              <g id="ss1-ring-2" transform-origin="430 430">
+                <circle cx="430" cy="430" r="280" stroke="rgba(236,230,218,0.18)" stroke-width="1" />
+              </g>
+            </svg>
+
+            <div class="s1-wrap">
+              <div class="s1-pill" id="ss1-pill">ARCHIVE // 01×17</div>
+              <div class="s1-line-mask">
+                <div class="s1-title-top" id="ss1-title-top">Четыре силы.</div>
+              </div>
+              <div class="s1-line-mask">
+                <div class="s1-title-bottom" id="ss1-title-bottom">Один братан.</div>
+              </div>
+              <div class="s1-divider" id="ss1-divider"></div>
+              <div class="s1-sub" id="ss1-sub">СИДЕРОС × РУБЕН // ЛОГ РАЗЛОМА</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             SCENE 2 (3.5s -> 8.5s): DIALOGUE CHAT BUBBLES + WAVEFORM
+             ======================================================== -->
+        <section class="clip" id="short-s2" data-start="3.5" data-duration="5">
+          <div class="clip-inner" id="ss2-inner">
+            <div class="s2-wrap">
+              <div class="s2-channel-header" id="ss2-header">
+                <div class="s2-channel-title">RIFT COMM // ENCRYPTED VOICE</div>
+                <div class="s2-channel-status">SIGNAL LOCKED</div>
+              </div>
+
+              <!-- Animated Audio Waveform Pill -->
+              <div class="waveform-pill" id="ss2-waveform">
+                <div class="wave-play-dot">▶</div>
+                <div class="wave-bars">
+                  <div class="wave-bar" id="wb-1"></div>
+                  <div class="wave-bar" id="wb-2"></div>
+                  <div class="wave-bar" id="wb-3"></div>
+                  <div class="wave-bar" id="wb-4"></div>
+                  <div class="wave-bar" id="wb-5"></div>
+                  <div class="wave-bar" id="wb-6"></div>
+                  <div class="wave-bar" id="wb-7"></div>
+                  <div class="wave-bar" id="wb-8"></div>
+                  <div class="wave-bar" id="wb-9"></div>
+                  <div class="wave-bar" id="wb-10"></div>
+                  <div class="wave-bar" id="wb-11"></div>
+                  <div class="wave-bar" id="wb-12"></div>
+                </div>
+                <div class="wave-label">00:05 // RIFT_LOG.WAV</div>
+              </div>
+
+              <!-- Bubble 1: Sideros -->
+              <div class="chat-row" id="ss2-msg-1">
+                <div class="chat-avatar">
+                  <img src="../assets/editorial/sideros_ink.jpg" alt="Сидерос" />
+                </div>
+                <div class="chat-bubble chat-bubble-sideros">
+                  <div class="chat-sender chat-sender-crimson">
+                    <span>СИДЕРОС // PILLAR I</span>
+                    <span>23:59</span>
+                  </div>
+                  <div class="chat-text">«Не замедляй тик, когда я заряжаю Токамак. Мне лень заново собирать Интелкорию.»</div>
+                </div>
+              </div>
+
+              <!-- Bubble 2: Ruben -->
+              <div class="chat-row chat-row-right" id="ss2-msg-2">
+                <div class="chat-avatar chat-avatar-cyan">
+                  <img src="../assets/editorial/ruben_ink.jpg" alt="Рубен" />
+                </div>
+                <div class="chat-bubble chat-bubble-ruben">
+                  <div class="chat-sender chat-sender-cyan">
+                    <span>РУБЕН // OUTLAWS</span>
+                    <span>00:00</span>
+                  </div>
+                  <div class="chat-text-italic">«Брат, ты сам позвал меня ради драки — ну хули нет?»</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             SCENE 3 (8.5s -> 12.5s): TILTED 35MM FILM FRAMES
+             ======================================================== -->
+        <section class="clip" id="short-s3" data-start="8.5" data-duration="4">
+          <div class="clip-inner" id="ss3-inner">
+            <div class="s3-header" id="ss3-header">
+              <div class="s3-kicker">35MM // KODAK ARCHIVE</div>
+              <div class="s3-title-serif">Кадры Разлома</div>
+            </div>
+
+            <div class="film-stack">
+              <!-- Frame 1: Rift -->
+              <figure class="kodak-frame" id="kodak-1">
+                <div class="kodak-sprockets">
+                  <span>INTELCORIA 400</span>
+                  <div class="sprocket-row">
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                  </div>
+                  <span>34A</span>
+                </div>
+                <div class="kodak-photo-wrap">
+                  <img id="kodak-img-1" src="../assets/lore/sideros_ruben_rift.jpg" alt="Зов сквозь Разлом" />
+                </div>
+                <figcaption class="kodak-caption-row">
+                  <span class="kodak-caption">Зов сквозь Разлом</span>
+                  <span class="kodak-code">RIFT // 01</span>
+                </figcaption>
+              </figure>
+
+              <!-- Frame 2: Sideros Domain -->
+              <figure class="kodak-frame" id="kodak-2">
+                <div class="kodak-sprockets">
+                  <span>INTELCORIA 400</span>
+                  <div class="sprocket-row">
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                  </div>
+                  <span>35A</span>
+                </div>
+                <div class="kodak-photo-wrap">
+                  <img id="kodak-img-2" src="../assets/editorial/sideros_scene.jpg" alt="Токамак Сидероса" />
+                </div>
+                <figcaption class="kodak-caption-row">
+                  <span class="kodak-caption">Кольцо Токамака</span>
+                  <span class="kodak-code">SIDEROS // 02</span>
+                </figcaption>
+              </figure>
+
+              <!-- Frame 3: Ruben Domain -->
+              <figure class="kodak-frame" id="kodak-3">
+                <div class="kodak-sprockets">
+                  <span>INTELCORIA 400</span>
+                  <div class="sprocket-row">
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                    <span class="sprocket-hole"></span>
+                  </div>
+                  <span>36A</span>
+                </div>
+                <div class="kodak-photo-wrap">
+                  <img id="kodak-img-3" src="../assets/editorial/ruben_scene.jpg" alt="Остановленное время Рубена" />
+                </div>
+                <figcaption class="kodak-caption-row">
+                  <span class="kodak-caption">Остановленный тик</span>
+                  <span class="kodak-code">RUBEN // 03</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             SCENE 4 (12.5s -> 15.0s): VERTICAL FINALE LOCKUP
+             ======================================================== -->
+        <section class="clip" id="short-s4" data-start="12.5" data-duration="2.5">
+          <div class="clip-inner" id="ss4-inner">
+            <div class="s4-wrap">
+              <div class="s4-header" id="ss4-header">
+                <div class="s4-tag">WIKI CODEX // EDITION 26.3</div>
+                <div class="s4-title">ИНТЕЛКОРИЯ</div>
+                <div class="s4-sub">// 17 ЧЕМПИОНОВ</div>
+                <div class="s4-rule" id="ss4-rule"></div>
+              </div>
+
+              <div class="s4-crests-grid">
+                <article class="s4-crest-card" id="screst-1">
+                  <img src="../assets/lore/faction_tetra.jpg" alt="Тетархия" />
+                  <div class="s4-crest-scrim"></div>
+                  <div class="s4-crest-bar" style="background: #d4a853;"></div>
+                  <div class="s4-crest-body">
+                    <div class="s4-crest-name">ТЕТАРХИЯ</div>
+                    <div class="s4-crest-meta">FOUR PILLARS</div>
+                  </div>
+                </article>
+
+                <article class="s4-crest-card" id="screst-2">
+                  <img src="../assets/lore/faction_outlaws.jpg" alt="Изгои" />
+                  <div class="s4-crest-scrim"></div>
+                  <div class="s4-crest-bar" style="background: #e11d48;"></div>
+                  <div class="s4-crest-body">
+                    <div class="s4-crest-name">ИЗГОИ</div>
+                    <div class="s4-crest-meta">OUTLAWS</div>
+                  </div>
+                </article>
+
+                <article class="s4-crest-card" id="screst-3">
+                  <img src="../assets/lore/faction_apex.jpg" alt="Апекс" />
+                  <div class="s4-crest-scrim"></div>
+                  <div class="s4-crest-bar" style="background: #06b6d4;"></div>
+                  <div class="s4-crest-body">
+                    <div class="s4-crest-name">АПЕКС</div>
+                    <div class="s4-crest-meta">ASCENDANCY</div>
+                  </div>
+                </article>
+
+                <article class="s4-crest-card" id="screst-4">
+                  <img src="../assets/lore/faction_limitbreak.jpg" alt="Предел" />
+                  <div class="s4-crest-scrim"></div>
+                  <div class="s4-crest-bar" style="background: #a78bfa;"></div>
+                  <div class="s4-crest-body">
+                    <div class="s4-crest-name">ПРЕДЕЛ</div>
+                    <div class="s4-crest-meta">LIMIT BREAK</div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="vignette"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PREVIEW BAR (HIDDEN IN HEADLESS RENDER) -->
+  <div id="hf-preview-bar" role="region" aria-label="HyperFrames Short Preview Controls">
+    <button id="hf-play-btn" type="button">PLAY</button>
+    <input id="hf-scrubber" type="range" min="0" max="15" step="0.0333" value="0" aria-label="Timeline Scrubber" />
+    <span id="hf-time-readout">00.00s / 15.00s</span>
+    <button class="hf-scene-btn" type="button" data-jump="0">S1</button>
+    <button class="hf-scene-btn" type="button" data-jump="3.5">S2</button>
+    <button class="hf-scene-btn" type="button" data-jump="8.5">S3</button>
+    <button class="hf-scene-btn" type="button" data-jump="12.5">S4</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const DURATION = 15;
+
+      const isRenderMode = Boolean(
+        window.__HYPERFRAMES__ ||
+        new URLSearchParams(window.location.search).get('render') === '1' ||
+        navigator.webdriver
+      );
+
+      if (isRenderMode) {
+        document.body.classList.add('is-render');
+      }
+
+      const state = { clock: 0 };
+      const elClock = document.getElementById('short-clock');
+      const elLabel = document.getElementById('short-scene-label');
+
+      function updateReadouts() {
+        const t = state.clock;
+        if (elClock) {
+          elClock.textContent = t.toFixed(2).padStart(5, '0') + 's / 15.00s';
+        }
+        if (elLabel) {
+          if (t < 3.5) {
+            elLabel.textContent = '01 // ARCHIVE 01×17';
+          } else if (t < 8.5) {
+            elLabel.textContent = '02 // RIFT VOICE LOG';
+          } else if (t < 12.5) {
+            elLabel.textContent = '03 // 35MM RIFT FRAMES';
+          } else {
+            elLabel.textContent = '04 // ИНТЕЛКОРИЯ • 17 ЧЕМПИОНОВ';
+          }
+        }
+      }
+
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'power3.out' }
+      });
+
+      gsap.set('#ss1-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#ss2-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#ss3-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#ss4-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+
+      // Global persistent progress & deterministic grain
+      tl.to(state, {
+        clock: DURATION,
+        duration: DURATION,
+        ease: 'none',
+        onUpdate: updateReadouts
+      }, 0);
+
+      tl.fromTo('#short-progress-fill', { scaleX: 0 }, { scaleX: 1, duration: DURATION, ease: 'none' }, 0);
+      tl.fromTo('#short-grain', { x: -24, y: -18 }, { x: 24, y: 18, duration: DURATION, ease: 'steps(30)' }, 0);
+
+      // ============================================================
+      // SCENE 1 (0.0s -> 3.5s): TECHNICAL GRID & KINETIC TITLE
+      // ============================================================
+      tl.fromTo('#ss1-hollow',
+        { scale: 1.15, opacity: 0, x: -40 },
+        { scale: 1, opacity: 1, x: 25, duration: 3.3, ease: 'power1.out' },
+        0.0
+      );
+      tl.fromTo('#ss1-ring-1',
+        { scale: 0.7, opacity: 0, rotation: -30 },
+        { scale: 1, opacity: 1, rotation: 36, duration: 3.4, ease: 'power1.out' },
+        0.0
+      );
+      tl.fromTo('#ss1-ring-2',
+        { scale: 0.65, opacity: 0, rotation: 20 },
+        { scale: 1, opacity: 1, rotation: -48, duration: 3.4, ease: 'power1.out' },
+        0.05
+      );
+      tl.fromTo('#ss1-pill',
+        { y: -28, opacity: 0, scale: 0.88 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.6)' },
+        0.15
+      );
+      tl.fromTo('#ss1-title-top',
+        { y: 110, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75, ease: 'power4.out' },
+        0.35
+      );
+      tl.fromTo('#ss1-title-bottom',
+        { y: 120, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, ease: 'power4.out' },
+        0.62
+      );
+      tl.fromTo('#ss1-divider',
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.7, ease: 'power3.inOut' },
+        0.95
+      );
+      tl.fromTo('#ss1-sub',
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65 },
+        1.15
+      );
+
+      // Exit Scene 1 (3.12s -> 3.5s)
+      tl.to('#ss1-inner', {
+        clipPath: 'inset(0% 0% 100% 0%)',
+        opacity: 0,
+        duration: 0.38,
+        ease: 'expo.inOut'
+      }, 3.12);
+
+      // ============================================================
+      // SCENE 2 (3.5s -> 8.5s): DIALOGUE CHAT BUBBLES + WAVEFORM
+      // ============================================================
+      tl.set('#ss2-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 3.48);
+
+      tl.fromTo('#ss2-header',
+        { y: -24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5 },
+        3.52
+      );
+      tl.fromTo('#ss2-waveform',
+        { x: -40, opacity: 0, scale: 0.94 },
+        { x: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out' },
+        3.68
+      );
+
+      // Deterministic audio waveform animation across 3.7s -> 8.2s (finite steps, no infinite repeat)
+      const waveProfiles = [
+        [0.3, 0.95, 0.45, 0.85, 0.35],
+        [0.7, 0.35, 1.0, 0.4, 0.8],
+        [0.45, 0.85, 0.3, 0.95, 0.5],
+        [0.9, 0.5, 0.8, 0.3, 0.95],
+        [0.35, 1.0, 0.55, 0.75, 0.4],
+        [0.8, 0.4, 0.95, 0.45, 0.85],
+        [0.5, 0.9, 0.35, 1.0, 0.45],
+        [0.95, 0.45, 0.85, 0.4, 0.9],
+        [0.4, 0.8, 0.5, 0.9, 0.35],
+        [0.75, 0.35, 0.95, 0.5, 0.8],
+        [0.3, 0.9, 0.4, 0.85, 0.5],
+        [0.65, 0.45, 0.8, 0.35, 0.75]
+      ];
+      waveProfiles.forEach(function (seq, idx) {
+        const sel = '#wb-' + (idx + 1);
+        gsap.set(sel, { scaleY: seq[0] });
+        for (let step = 1; step < seq.length; step++) {
+          tl.to(sel, {
+            scaleY: seq[step],
+            duration: 0.42,
+            ease: 'sine.inOut'
+          }, 3.75 + (step - 1) * 0.45 + (idx % 3) * 0.08);
+          tl.to(sel, {
+            scaleY: seq[(step + 2) % seq.length],
+            duration: 0.42,
+            ease: 'sine.inOut'
+          }, 5.8 + (step - 1) * 0.45 + (idx % 3) * 0.08);
+        }
+      });
+
+      // Bubble 1 (Sideros) pops in at 3.95s
+      tl.fromTo('#ss2-msg-1',
+        { y: 64, x: -30, opacity: 0, scale: 0.92 },
+        { y: 0, x: 0, opacity: 1, scale: 1, duration: 0.72, ease: 'back.out(1.3)' },
+        3.95
+      );
+
+      // Bubble 2 (Ruben) replies at 5.75s
+      tl.fromTo('#ss2-msg-2',
+        { y: 64, x: 30, opacity: 0, scale: 0.92 },
+        { y: 0, x: 0, opacity: 1, scale: 1, duration: 0.75, ease: 'back.out(1.4)' },
+        5.75
+      );
+
+      // Exit Scene 2 (8.12s -> 8.5s)
+      tl.to('#ss2-inner', {
+        clipPath: 'inset(100% 0% 0% 0%)',
+        opacity: 0,
+        duration: 0.38,
+        ease: 'expo.inOut'
+      }, 8.12);
+
+      // ============================================================
+      // SCENE 3 (8.5s -> 12.5s): TILTED 35MM FILM FRAMES
+      // ============================================================
+      tl.set('#ss3-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 8.48);
+
+      tl.fromTo('#ss3-header',
+        { y: -26, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5 },
+        8.52
+      );
+
+      tl.fromTo('#kodak-1',
+        { x: -160, y: 40, rotation: -6, opacity: 0 },
+        { x: 0, y: 0, rotation: -2.2, opacity: 1, duration: 0.72, ease: 'power4.out' },
+        8.62
+      );
+      tl.fromTo('#kodak-img-1', { scale: 1.18 }, { scale: 1.04, duration: 3.6, ease: 'none' }, 8.62);
+
+      tl.fromTo('#kodak-2',
+        { x: 160, y: 40, rotation: 6, opacity: 0 },
+        { x: 0, y: 0, rotation: 2.0, opacity: 1, duration: 0.72, ease: 'power4.out' },
+        9.18
+      );
+      tl.fromTo('#kodak-img-2', { scale: 1.18 }, { scale: 1.04, duration: 3.1, ease: 'none' }, 9.18);
+
+      tl.fromTo('#kodak-3',
+        { x: -140, y: 60, rotation: -5, opacity: 0 },
+        { x: 0, y: 0, rotation: -1.6, opacity: 1, duration: 0.72, ease: 'power4.out' },
+        9.74
+      );
+      tl.fromTo('#kodak-img-3', { scale: 1.18 }, { scale: 1.04, duration: 2.6, ease: 'none' }, 9.74);
+
+      // Exit Scene 3 (12.12s -> 12.5s)
+      tl.to('#ss3-inner', {
+        scale: 0.94,
+        opacity: 0,
+        duration: 0.38,
+        ease: 'expo.inOut'
+      }, 12.12);
+
+      // ============================================================
+      // SCENE 4 (12.5s -> 15.0s): VERTICAL FINALE LOCKUP
+      // ============================================================
+      tl.set('#ss4-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 12.48);
+
+      tl.fromTo('#ss4-header',
+        { y: -36, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
+        12.52
+      );
+      tl.fromTo('#ss4-rule',
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.65, ease: 'power3.inOut' },
+        12.68
+      );
+
+      ['#screst-1', '#screst-2', '#screst-3', '#screst-4'].forEach(function (sel, i) {
+        tl.fromTo(sel,
+          { y: 54, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' },
+          { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.58, ease: 'power4.out' },
+          12.74 + i * 0.12
+        );
+      });
+
+      // Exact 15.0s hold anchor
+      tl.to('#ss4-header', { scale: 1.02, duration: 1.2, ease: 'power1.out' }, 13.8);
+
+      // Register timeline AFTER all tweens
+      window.__timelines = window.__timelines || {};
+      window.__timelines["intelcoria-short-sr"] = tl;
+
+      tl.time(0);
+      updateReadouts();
+
+      // Interactive Browser Preview Controller (disabled in headless render)
+      if (!isRenderMode) {
+        const scaler = document.getElementById('stage-scaler');
+        const playBtn = document.getElementById('hf-play-btn');
+        const scrubber = document.getElementById('hf-scrubber');
+        const timeReadout = document.getElementById('hf-time-readout');
+        const jumpBtns = document.querySelectorAll('.hf-scene-btn');
+
+        function fitStage() {
+          if (!scaler) return;
+          const scaleX = (window.innerWidth - 24) / 1080;
+          const scaleY = (window.innerHeight - 92) / 1920;
+          const scale = Math.min(1, scaleX, scaleY);
+          scaler.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        }
+
+        fitStage();
+        window.addEventListener('resize', fitStage);
+
+        let isPlaying = false;
+        let rafId = null;
+        let lastTs = 0;
+
+        function syncUI(t) {
+          if (scrubber) scrubber.value = t.toFixed(3);
+          if (timeReadout) {
+            timeReadout.textContent = t.toFixed(2).padStart(5, '0') + 's / 15.00s';
+          }
+        }
+
+        function setTime(t) {
+          const clamped = Math.max(0, Math.min(DURATION, t));
+          tl.time(clamped);
+          syncUI(clamped);
+        }
+
+        function tick(ts) {
+          if (!isPlaying) return;
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.1, (ts - lastTs) / 1000);
+          lastTs = ts;
+          let nextT = tl.time() + dt;
+          if (nextT >= DURATION) {
+            setTime(DURATION);
+            stopPlayback();
+            return;
+          }
+          setTime(nextT);
+          rafId = window.requestAnimationFrame(tick);
+        }
+
+        function startPlayback() {
+          if (tl.time() >= DURATION - 0.01) setTime(0);
+          isPlaying = true;
+          lastTs = 0;
+          if (playBtn) playBtn.textContent = 'PAUSE';
+          rafId = window.requestAnimationFrame(tick);
+        }
+
+        function stopPlayback() {
+          isPlaying = false;
+          if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (playBtn) playBtn.textContent = 'PLAY';
+        }
+
+        if (playBtn) {
+          playBtn.addEventListener('click', function () {
+            if (isPlaying) stopPlayback();
+            else startPlayback();
+          });
+        }
+        if (scrubber) {
+          scrubber.addEventListener('input', function () {
+            stopPlayback();
+            setTime(parseFloat(scrubber.value) || 0);
+          });
+        }
+        jumpBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            stopPlayback();
+            setTime(parseFloat(btn.getAttribute('data-jump')) || 0);
+          });
+        });
+        window.addEventListener('keydown', function (e) {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (isPlaying) stopPlayback();
+            else startPlayback();
+          } else if (e.code === 'ArrowRight') {
+            stopPlayback();
+            setTime(tl.time() + 1 / 30);
+          } else if (e.code === 'ArrowLeft') {
+            stopPlayback();
+            setTime(tl.time() - 1 / 30);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
