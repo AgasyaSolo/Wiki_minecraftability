@@ -2087,7 +2087,7 @@ details.pbs-tech summary:hover { color:#fff; }
           <div class="card">
             <h3 style="color:var(--emerald);">Актуальный баланс и возможности</h3>
             <ul id="pr17OverviewList" style="padding-left:18px;margin:0;font-size:0.85rem;color:var(--ink-soft);line-height:1.85;">
-              <li><strong>Единый баланс (16 чемпионов):</strong> 91 умение проверено без критических перекосов (<code>dash_mult: 3.5</code>, разброс <code>43.3%</code>); медиана бюджета — <code>261.0</code> PBS (6 в S-тире, 10 в A-тире, 0 в B-тире).</li>
+              <li><strong>Единый баланс v2 (16 чемпионов):</strong> 91 умение проверено без критических перекосов (штрафы 1v1, <code>dash_mult: 3.5</code>, <code>cc_duration: 6.5</code>, <code>shred/anti-heal: 5.5</code>, разброс <code>67.6%</code>); медиана бюджета — <code>227.2</code> PBS (4 в S-тире, 6 в A-тире, 6 в B-тире).</li>
               <li><strong>Контрплей на каждом умении:</strong> каждая карточка навыка содержит практические советы, как уклоняться, сбивать комбо и наказывать откаты.</li>
               <li><strong>Сравнение и калькулятор:</strong> сравнивайте любых двух героев бок о бок и проверяйте точный урон по алмазной и незеритовой броне с учётом плавления.</li>
               <li><strong>Глобальные ограничения PvP:</strong> стан до 3 с, безмолвие до 4 с (глобальное до 7 с), анти-хил до 6 с.</li>
@@ -2536,7 +2536,7 @@ details.pbs-tech summary:hover { color:#fff; }
           <div class="cap">
             <span class="pill-badge" style="margin-bottom:8px;">16 чемпионов · 91 умение · 0 критических перекосов</span>
             <h2>Бой, Броня и Баланс</h2>
-            <p style="margin:0;color:var(--ink-soft);max-width:660px;">Трёхуровневая система брони: большинство боевых умений, ульт и алхимических бомб обходят пластины брони и снижаются Защитой IV (~64%), лёгкие комбо-удары режутся сырой бронёй, а плазма Токамака реагирует на сырую броню с учётом плавления и игнорирует Защиту IV. Медиана общего бюджета 16 героев — <code>261.0</code> PBS (6 в S-тире, 10 в A-тире, 0 в B-тире).</p>
+            <p style="margin:0;color:var(--ink-soft);max-width:660px;">Трёхуровневая система брони: большинство боевых умений, ульт и алхимических бомб обходят пластины брони и снижаются Защитой IV (~64%), лёгкие комбо-удары режутся сырой бронёй, а плазма Токамака реагирует на сырую броню с учётом плавления и игнорирует Защиту IV. Медиана общего бюджета 16 героев (Balance v2 со штрафами 1v1) — <code>227.2</code> PBS (4 в S-тире, 6 в A-тире, 6 в B-тире).</p>
           </div>
         </div>
 
@@ -2677,9 +2677,9 @@ details.pbs-tech summary:hover { color:#fff; }
           <div class="balance-hub-head">
             <div>
               <h3>&#9878; Баланс-Радар и Матрица Справедливости</h3>
-              <div class="balance-hub-sub">Анализ всех 16 чемпионов (<code>dash_mult: 3.5</code>, разброс <code>43.3%</code>): актуальная медиана общего бюджета — <code>261.0</code> PBS (медиана одного умения — <code>47.97</code>) + профиль по 5 осям честности, глубины и контрплея.</div>
+              <div class="balance-hub-sub">Balance Model v2 (16 чемпионов, разброс <code>67.6%</code>): <code>cc_duration: 6.5</code>, <code>shred/anti_heal: 5.5</code>, <code>dash_mult: 3.5</code>, живые <code>awakening_36000t: +12..16</code>, 4 категории штрафов 1v1. Медиана бюджета — <code>227.2</code> PBS (одиночное умение — <code>43.92</code>).</div>
             </div>
-            <span class="badge badge-ok">6 в S &bull; 10 в A &bull; 0 в B &bull; 0 крит. ошибок</span>
+            <span class="badge badge-ok">4 в S &bull; 6 в A &bull; 6 в B &bull; 0 крит. ошибок</span>
           </div>
 
           <div class="balance-hero-chips" id="balanceHeroChips"></div>
@@ -2728,10 +2728,10 @@ details.pbs-tech summary:hover { color:#fff; }
         </div>
 
         <details class="pbs-tech" open>
-          <summary>&#128202; Сводная таблица бюджета PBS всех 16 чемпионов (медиана 261.0 &bull; S &ge; +10%, A -12%..+9.9%, B &lt; -12%)</summary>
+          <summary>&#128202; Сводная таблица бюджета PBS всех 16 чемпионов (Balance v2 &bull; медиана 227.2 &bull; S &ge; +10%, A -15%..+9.9%, B &lt; -15%)</summary>
           <div class="tbl-wrap" style="margin-top:10px;">
             <table>
-              <thead><tr><th>Чемпион</th><th>Слоты</th><th>Raw PBS</th><th>Util + Awake</th><th>Total PBS</th><th>vs Медиана (261.0)</th><th>Тир</th></tr></thead>
+              <thead><tr><th>Чемпион</th><th>Слоты</th><th>Raw PBS</th><th>Util + Awake</th><th>Штрафы</th><th>Total PBS</th><th>vs Медиана (227.2)</th><th>Тир</th></tr></thead>
               <tbody id="pbsTableBody"></tbody>
             </table>
           </div>
@@ -3398,12 +3398,15 @@ const KITS = [
     "color": "#818cf8",
     "color2": "#38bdf8",
     "slots": 5,
-    "pbs": 315.8,
-    "raw": 266.8,
-    "util": 49.0,
-    "total": 315.8,
-    "diff": "+21.0%",
-    "tier": "S",
+    "pbs": 217.6,
+    "raw": 225.6,
+    "util": 14.0,
+    "total": 217.6,
+    "diff": "-4.2%",
+    "tier": "A",
+    "penalty": -22.0,
+    "penalty_breakdown": {"no_mobility_kite": -14.0, "ally_only_1v1": -8.0},
+    "penalty_reasons": {"no_mobility_kite": "Нет собственного эскейпа (смягчено Притяжкой s4 и Ураганом s3)", "ally_only_1v1": "Аура s1 (Speed/Haste/чистка и откат s2) частично командная"},
     "tags": [
       "stun",
       "silence",
@@ -3539,12 +3542,15 @@ const KITS = [
     "color": "#34d399",
     "color2": "#38bdf8",
     "slots": 5,
-    "pbs": 259.8,
-    "raw": 173.8,
-    "util": 86.0,
-    "total": 259.8,
-    "diff": "-0.5%",
-    "tier": "A",
+    "pbs": 175.5,
+    "raw": 155.5,
+    "util": 62.0,
+    "total": 175.5,
+    "diff": "-22.8%",
+    "tier": "B",
+    "penalty": -42.0,
+    "penalty_breakdown": {"no_mobility_kite": -22.0, "cast_self_risk": -8.0, "ally_only_1v1": -12.0},
+    "penalty_reasons": {"no_mobility_kite": "Нет рывков/ТП и слабого эскейпа от кайта", "cast_self_risk": "Канал хила s2 (100t) прерывается уроном со снятием Regen", "ally_only_1v1": "Часть хила s2 и ульты s5 уходит на союзников"},
     "tags": [
       "stun",
       "silence",
@@ -3677,12 +3683,15 @@ const KITS = [
     "color": "#0ea5e9",
     "color2": "#6366f1",
     "slots": 5,
-    "pbs": 328.1,
-    "raw": 266.1,
-    "util": 62.0,
-    "total": 328.1,
-    "diff": "+25.7%",
+    "pbs": 274.2,
+    "raw": 246.2,
+    "util": 38.0,
+    "total": 274.2,
+    "diff": "+20.7%",
     "tier": "S",
+    "penalty": -10.0,
+    "penalty_breakdown": {"resource_setup_gate": -10.0},
+    "penalty_reasons": {"resource_setup_gate": "Разрыв (Rend) стакается только взмахами s1/s2/s3 и копий, не обычными ударами"},
     "tags": [
       "stun",
       "mobility"
@@ -3806,12 +3815,15 @@ const KITS = [
     "color": "#e11d48",
     "color2": "#9f1239",
     "slots": 5,
-    "pbs": 230.1,
-    "raw": 165.1,
-    "util": 65.0,
-    "total": 230.1,
-    "diff": "-11.8%",
-    "tier": "A",
+    "pbs": 164.3,
+    "raw": 154.3,
+    "util": 42.0,
+    "total": 164.3,
+    "diff": "-27.7%",
+    "tier": "B",
+    "penalty": -32.0,
+    "penalty_breakdown": {"no_mobility_kite": -22.0, "cast_self_risk": -10.0},
+    "penalty_reasons": {"no_mobility_kite": "Нет рывков/ТП; мили-кит без выхода из кайта", "cast_self_risk": "Зарядка s4 (36/20t, -70% скорости, блок прыжка) и мили-риск вампиризма"},
     "tags": [
       "antiheal",
       "heal"
@@ -3935,12 +3947,15 @@ const KITS = [
     "color": "#c084fc",
     "color2": "#f97316",
     "slots": 5,
-    "pbs": 262.9,
-    "raw": 206.9,
+    "pbs": 227.5,
+    "raw": 187.5,
     "util": 56.0,
-    "total": 262.9,
-    "diff": "+0.7%",
+    "total": 227.5,
+    "diff": "+0.1%",
     "tier": "A",
+    "penalty": -16.0,
+    "penalty_breakdown": {"resource_setup_gate": -10.0, "cast_self_risk": -6.0},
+    "penalty_reasons": {"resource_setup_gate": "Смена режимов s2 и накопление carbon_power до 170/125", "cast_self_risk": "Виндап Квазара (1.0с) и заряд Сверхновой (14t) без защиты"},
     "tags": [
       "stun",
       "mobility"
@@ -4065,12 +4080,15 @@ const KITS = [
     "color": "#fb7185",
     "color2": "#f472b6",
     "slots": 4,
-    "pbs": 257.6,
-    "raw": 219.6,
+    "pbs": 235.0,
+    "raw": 205.0,
     "util": 38.0,
-    "total": 257.6,
-    "diff": "-1.3%",
+    "total": 235.0,
+    "diff": "+3.4%",
     "tier": "A",
+    "penalty": -8.0,
+    "penalty_breakdown": {"resource_setup_gate": -8.0},
+    "penalty_reasons": {"resource_setup_gate": "Пиковая форма требует накопления 100% шкалы Банкая"},
     "tags": [
       "stun",
       "mobility"
@@ -4194,12 +4212,15 @@ const KITS = [
     "color": "#a855f7",
     "color2": "#fb7185",
     "slots": 5,
-    "pbs": 252.4,
-    "raw": 167.4,
-    "util": 85.0,
-    "total": 252.4,
-    "diff": "-3.3%",
-    "tier": "A",
+    "pbs": 170.9,
+    "raw": 148.9,
+    "util": 62.0,
+    "total": 170.9,
+    "diff": "-24.8%",
+    "tier": "B",
+    "penalty": -40.0,
+    "penalty_breakdown": {"no_mobility_kite": -22.0, "resource_setup_gate": -8.0, "ally_only_1v1": -10.0},
+    "penalty_reasons": {"no_mobility_kite": "Нет рывков/ТП; позиционирование привязано к статуям", "resource_setup_gate": "Бонус Лей-линии требует обеих статуй в 3..18б", "ally_only_1v1": "Часть бюджета Положительной статуи s1 работает только на союзников"},
     "tags": [
       "silence",
       "heal"
@@ -4326,12 +4347,15 @@ const KITS = [
     "color": "#9333ea",
     "color2": "#4f46e5",
     "slots": 5,
-    "pbs": 329.8,
-    "raw": 268.8,
-    "util": 61.0,
-    "total": 329.8,
-    "diff": "+26.4%",
+    "pbs": 275.3,
+    "raw": 249.3,
+    "util": 26.0,
+    "total": 275.3,
+    "diff": "+21.2%",
     "tier": "S",
+    "penalty": 0.0,
+    "penalty_breakdown": {},
+    "penalty_reasons": {},
     "tags": [
       "stun",
       "mobility"
@@ -4455,12 +4479,15 @@ const KITS = [
     "color": "#38bdf8",
     "color2": "#06b6d4",
     "slots": 6,
-    "pbs": 262.1,
-    "raw": 193.1,
-    "util": 69.0,
-    "total": 262.1,
-    "diff": "+0.4%",
-    "tier": "A",
+    "pbs": 189.4,
+    "raw": 169.4,
+    "util": 46.0,
+    "total": 189.4,
+    "diff": "-16.6%",
+    "tier": "B",
+    "penalty": -26.0,
+    "penalty_breakdown": {"no_mobility_kite": -16.0, "cast_self_risk": -10.0},
+    "penalty_reasons": {"no_mobility_kite": "Нет рывков/ТП (смягчено статуей s1, переноской s3 и замедлением)", "cast_self_risk": "Медленный вращающийся луч s2 и привязка к позиции freezestand"},
     "tags": [
       "antiheal",
       "heal"
@@ -4583,12 +4610,15 @@ const KITS = [
     "color": "#fbbf24",
     "color2": "#f59e0b",
     "slots": 4,
-    "pbs": 233.7,
-    "raw": 219.7,
+    "pbs": 227.5,
+    "raw": 213.5,
     "util": 14.0,
-    "total": 233.7,
-    "diff": "-10.5%",
+    "total": 227.5,
+    "diff": "+0.1%",
     "tier": "A",
+    "penalty": 0.0,
+    "penalty_breakdown": {},
+    "penalty_reasons": {},
     "tags": [
       "stun",
       "silence",
@@ -4713,12 +4743,15 @@ const KITS = [
     "color": "#22d3ee",
     "color2": "#3b82f6",
     "slots": 5,
-    "pbs": 297.6,
-    "raw": 232.6,
-    "util": 65.0,
-    "total": 297.6,
-    "diff": "+14.0%",
+    "pbs": 255.4,
+    "raw": 219.4,
+    "util": 44.0,
+    "total": 255.4,
+    "diff": "+12.4%",
     "tier": "S",
+    "penalty": -8.0,
+    "penalty_breakdown": {"resource_setup_gate": -8.0},
+    "penalty_reasons": {"resource_setup_gate": "Белое окно отката (>=30/40t) и лимит пакетов (3/5)"},
     "tags": [
       "stun",
       "silence",
@@ -4845,12 +4878,15 @@ const KITS = [
     "color": "#60a5fa",
     "color2": "#a855f7",
     "slots": 5,
-    "pbs": 324.9,
-    "raw": 260.9,
-    "util": 64.0,
-    "total": 324.9,
-    "diff": "+24.5%",
-    "tier": "S",
+    "pbs": 246.3,
+    "raw": 228.3,
+    "util": 40.0,
+    "total": 246.3,
+    "diff": "+8.4%",
+    "tier": "A",
+    "penalty": -22.0,
+    "penalty_breakdown": {"no_mobility_kite": -14.0, "cast_self_risk": -8.0},
+    "penalty_reasons": {"no_mobility_kite": "Нет рывка/ТП (смягчено Бесконечностью и контролем Красного/Синего)", "cast_self_risk": "Телеграф Hollow Nuke (2.0с) и длинный виндап Домена (20–40t)"},
     "tags": [
       "stun",
       "heal"
@@ -4992,12 +5028,15 @@ const KITS = [
     "color": "#4ade80",
     "color2": "#84cc16",
     "slots": 5,
-    "pbs": 238.8,
-    "raw": 176.8,
-    "util": 62.0,
-    "total": 238.8,
-    "diff": "-8.5%",
-    "tier": "A",
+    "pbs": 173.0,
+    "raw": 161.0,
+    "util": 42.0,
+    "total": 173.0,
+    "diff": "-23.9%",
+    "tier": "B",
+    "penalty": -30.0,
+    "penalty_breakdown": {"no_mobility_kite": -24.0, "cast_self_risk": -6.0},
+    "penalty_reasons": {"no_mobility_kite": "Нет рывков/ТП и жёсткого контроля; слабая мобильность вне спор", "cast_self_risk": "Зависимость выживаемости от анти-хила и позиции prik"},
     "tags": [
       "silence",
       "heal"
@@ -5108,12 +5147,15 @@ const KITS = [
     "color": "#ef4444",
     "color2": "#f59e0b",
     "slots": 5,
-    "pbs": 323.0,
-    "raw": 273.0,
+    "pbs": 257.3,
+    "raw": 247.3,
     "util": 50.0,
-    "total": 323.0,
-    "diff": "+23.8%",
+    "total": 257.3,
+    "diff": "+13.2%",
     "tier": "S",
+    "penalty": -40.0,
+    "penalty_breakdown": {"no_mobility_kite": -16.0, "resource_setup_gate": -16.0, "cast_self_risk": -8.0},
+    "penalty_reasons": {"no_mobility_kite": "Нет рывков/ТП (смягчено тягой и отражением s2 Полярный сдвиг)", "resource_setup_gate": "Двойной ресурс Тесла + Резонанс, окно бита и стаки Ферро 8/8", "cast_self_risk": "Зарядка Токамака s4 (12t / 0.6с) и привязка комбо к углу Бипризмы s5"},
     "tags": [
       "stun",
       "silence",
@@ -5256,12 +5298,15 @@ const KITS = [
     "color": "#f43f5e",
     "color2": "#6366f1",
     "slots": 4,
-    "pbs": 250.3,
-    "raw": 190.3,
-    "util": 60.0,
-    "total": 250.3,
-    "diff": "-4.1%",
-    "tier": "A",
+    "pbs": 170.1,
+    "raw": 173.1,
+    "util": 33.0,
+    "total": 170.1,
+    "diff": "-25.1%",
+    "tier": "B",
+    "penalty": -36.0,
+    "penalty_breakdown": {"no_mobility_kite": -20.0, "resource_setup_gate": -8.0, "cast_self_risk": -8.0},
+    "penalty_reasons": {"no_mobility_kite": "Нет рывков/ТП; мили-брузер уязвим к кайту", "resource_setup_gate": "Полный урон требует ритм-попаданий Чёрной Молнии и yuji_zone (0..3)", "cast_self_risk": "Долгий виндап Рассечения s3 (100t с корнем Slow 200)"},
     "tags": [
       "stun",
       "heal"
@@ -5375,12 +5420,15 @@ const KITS = [
     "color": "#facc15",
     "color2": "#38bdf8",
     "slots": 4,
-    "pbs": 256.5,
-    "raw": 226.5,
+    "pbs": 227.0,
+    "raw": 205.0,
     "util": 30.0,
-    "total": 256.5,
-    "diff": "-1.7%",
+    "total": 227.0,
+    "diff": "-0.1%",
     "tier": "A",
+    "penalty": -8.0,
+    "penalty_breakdown": {"resource_setup_gate": -8.0},
+    "penalty_reasons": {"resource_setup_gate": "Авто-Перегрузка требует 100% статического заряда (спадает в простое)"},
     "tags": [
       "stun",
       "silence",
@@ -5828,7 +5876,7 @@ function renderCompareView() {
   body.innerHTML = `
     <div class="compare-headers">${headerCard(a)}${headerCard(b)}</div>
     <div class="compare-bar-card">
-      <div style="font-size:0.80rem;font-weight:700;color:#e2e8f0;text-align:center;">Сравнение характеристик (медиана бюджета: 261.0 PBS)</div>
+      <div style="font-size:0.80rem;font-weight:700;color:#e2e8f0;text-align:center;">Сравнение характеристик (медиана бюджета: 227.2 PBS)</div>
       <div class="cmp-axis-row">
         <span class="cmp-axis-num left" style="color:${a.color}">${a.total.toFixed(1)}</span>
         <div class="cmp-track left"><div class="cmp-fill" style="width:${(a.total / maxPbs * 100).toFixed(1)}%;background:${a.color};"></div></div>
@@ -5945,10 +5993,11 @@ function initKits() {
       <td>${k.slots}</td>
       <td>${k.raw.toFixed(1)}</td>
       <td>${k.util.toFixed(1)}</td>
+      <td>${(k.penalty || 0) < 0 ? `<span style="color:#f87171;font-weight:700;">${k.penalty.toFixed(1)}</span>` : `<span style="color:#64748b;">0.0</span>`}</td>
       <td>
         <div class="pbs-bar-wrap">
           <strong>${k.total.toFixed(1)}</strong>
-          <div class="pbs-bar"><div class="pbs-bar-fill" style="width:${Math.min(100, (k.total / 340) * 100).toFixed(0)}%;background:${k.color};"></div></div>
+          <div class="pbs-bar"><div class="pbs-bar-fill" style="width:${Math.min(100, (k.total / 290) * 100).toFixed(0)}%;background:${k.color};"></div></div>
         </div>
       </td>
       <td>${k.diff}</td>
@@ -7099,7 +7148,7 @@ if (initHash && document.getElementById('view-' + initHash)) {
       axes: [8.2, 6.2, 6.0, 8.4, 8.2],
       pro: 'Скрытая серия монетки, 5 карт, дальний хук 50/56 бл. и 40-секундный Джекпот.',
       con: 'Скромный бюджет 4 слотов вне Ульты; зависимость от вытянутой карты.',
-      verdict: 'Сковывание выровнено до одновременного локапа 2 с; после учёта мобильности (dash_mult: 3.5, хук 50/56 бл.) и Ульты s4 Джекпот Гэмблер поднялся в A-тир (233.7 PBS).'
+      verdict: 'Сковывание выровнено до одновременного локапа 2 с; в Balance v2 (dash_mult: 3.5, хук 50/56 бл., Ульта s4 Джекпот, 0 штрафов) Гэмблер ровно у медианы (227.5 PBS, A-тир).'
     },
     glitch: {
       axes: [8.6, 9.4, 4.8, 9.7, 9.1],
@@ -7186,15 +7235,15 @@ if (initHash && document.getElementById('view-' + initHash)) {
   // Scatter geometry
   const W = 540, H = 310;
   const padL = 46, padR = 24, padT = 20, padB = 38;
-  const minX = 215, maxX = 345;
+  const minX = 150, maxX = 290;
   const minY = 7.8, maxY = 10.0;
   const mapX = v => padL + ((v - minX) / (maxX - minX)) * (W - padL - padR);
   const mapY = v => padT + (1 - (v - minY) / (maxY - minY)) * (H - padT - padB);
 
   function renderScatter() {
-    const med = 261.0;
-    const bandLow = med * 0.88;  // 229.68 (-12% A floor)
-    const bandHigh = med * 1.10; // 287.10 (+10% S threshold)
+    const med = 227.2;
+    const bandLow = med * 0.85;  // 193.12 (-15% A floor)
+    const bandHigh = med * 1.10; // 249.92 (+10% S threshold)
     const xLow = mapX(bandLow), xHigh = mapX(bandHigh), xMed = mapX(med);
 
     let grid = '';
@@ -7203,7 +7252,7 @@ if (initHash && document.getElementById('view-' + initHash)) {
       grid += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>`;
       grid += `<text x="${padL - 8}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10" font-family="var(--font-mono)">${yv.toFixed(1)}</text>`;
     }
-    for (let xv = 220; xv <= 340; xv += 20) {
+    for (let xv = 160; xv <= 280; xv += 20) {
       const px = mapX(xv);
       grid += `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${H - padB}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`;
       grid += `<text x="${px.toFixed(1)}" y="${H - padB + 15}" text-anchor="middle" fill="#64748b" font-size="10" font-family="var(--font-mono)">${xv}</text>`;
@@ -7228,7 +7277,7 @@ if (initHash && document.getElementById('view-' + initHash)) {
     scatterSvg.innerHTML = `
       <rect x="${xLow.toFixed(1)}" y="${padT}" width="${(xHigh - xLow).toFixed(1)}" height="${H - padT - padB}" fill="rgba(52,211,153,0.09)" stroke="rgba(52,211,153,0.28)" stroke-dasharray="4 3" rx="4"/>
       <line x1="${xMed.toFixed(1)}" y1="${padT}" x2="${xMed.toFixed(1)}" y2="${H - padB}" stroke="rgba(52,211,153,0.58)" stroke-width="1.3" stroke-dasharray="4 4"/>
-      <text x="${xMed.toFixed(1)}" y="${padT + 12}" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="var(--font-mono)">Медиана 261.0 (A-коридор)</text>
+      <text x="${xMed.toFixed(1)}" y="${padT + 12}" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="var(--font-mono)">Медиана 227.2 (A-коридор)</text>
       ${grid}
       <text x="${(padL + W - padR) / 2}" y="${H - 5}" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="600">Суммарный бюджет умений (Total PBS)</text>
       <text x="13" y="${(padT + H - padB) / 2}" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="600" transform="rotate(-90 13 ${(padT + H - padB) / 2})">Индекс баланса (/10)</text>
@@ -7245,7 +7294,7 @@ if (initHash && document.getElementById('view-' + initHash)) {
         const cx = mapX(k.total), cy = mapY(prof.axes[4]);
         scatterTip.innerHTML = `
           <div style="font-weight:800;color:${k.color};margin-bottom:2px;">${k.name} <span style="color:#94a3b8;font-weight:500;">(${k.roleLabel})</span></div>
-          <div>PBS: <strong>${k.total.toFixed(1)}</strong> (${k.diff})</div>
+          <div>PBS: <strong>${k.total.toFixed(1)}</strong> (${k.diff}) &middot; Штр.: <strong style="color:${(k.penalty||0)<0?"#f87171":"#94a3b8"};">${(k.penalty||0).toFixed(1)}</strong></div>
           <div>Индекс баланса: <strong style="color:#6ee7b7;">${prof.axes[4].toFixed(1)} / 10</strong></div>
           <div>Глубина механик: <strong>${prof.axes[3].toFixed(1)} / 10</strong></div>
           <div style="font-size:0.68rem;color:#94a3b8;margin-top:3px;">Клик &rarr; показать радар</div>
@@ -7293,14 +7342,25 @@ if (initHash && document.getElementById('view-' + initHash)) {
     `;
   }
 
+  const PENALTY_CAT_LABELS = {
+    no_mobility_kite: 'Нет эскейпа / кайт',
+    resource_setup_gate: 'Ресурс / ритм / стаки',
+    cast_self_risk: 'Риск каста / зарядка',
+    ally_only_1v1: 'Только союзники (1v1)'
+  };
+
   function renderVerdict(tag) {
     const k = KITS.find(x => x.tag === tag) || KITS[0];
     const prof = BALANCE_PROFILES[tag] || { axes: [8, 8, 8, 8, 8.8], pro: '', con: '', verdict: '' };
+    const penEntries = Object.entries(k.penalty_breakdown || {});
+    const penHtml = penEntries.length
+      ? penEntries.map(([ck, val]) => `<div style="margin-top:3px;font-size:0.73rem;line-height:1.35;"><span style="color:#f87171;font-weight:700;font-family:var(--font-mono);">${val.toFixed(1)}</span> <strong style="color:#fecaca;">${esc(PENALTY_CAT_LABELS[ck] || ck)}:</strong> <span style="color:#cbd5e1;">${esc((k.penalty_reasons && k.penalty_reasons[ck]) || '')}</span></div>`).join('')
+      : `<div style="margin-top:2px;"><span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:0.70rem;background:rgba(148,163,184,0.14);color:#94a3b8;font-family:var(--font-mono);">Без штрафов (0.0 PBS)</span></div>`;
     verdictEl.innerHTML = `
       <div class="bal-v-head">
         <div>
           <div class="bal-v-name" style="color:${k.color}">${k.name}</div>
-          <div style="font-size:0.72rem;color:#94a3b8;font-family:var(--font-mono);">PBS ${k.pbs} &middot; ${k.roleLabel}</div>
+          <div style="font-size:0.72rem;color:#94a3b8;font-family:var(--font-mono);">Raw ${k.raw.toFixed(1)} + Util ${k.util.toFixed(1)} + Штр ${(k.penalty||0).toFixed(1)} = ${k.pbs.toFixed(1)} &middot; ${k.roleLabel}</div>
         </div>
         <span class="bal-v-score">Баланс ${prof.axes[4].toFixed(1)}/10</span>
       </div>
@@ -7309,6 +7369,7 @@ if (initHash && document.getElementById('view-' + initHash)) {
       </div>
       <div class="bal-v-line pro"><span class="bal-v-lbl">Сильная сторона</span>${esc(prof.pro)}</div>
       <div class="bal-v-line con"><span class="bal-v-lbl">Слабость / Контра</span>${esc(prof.con)}</div>
+      <div class="bal-v-line con" style="border-left-color:#ef4444;background:rgba(239,68,68,0.06);"><span class="bal-v-lbl" style="color:#fca5a5;">Минусы / Риски (Balance v2: ${(k.penalty||0).toFixed(1)})</span>${penHtml}</div>
       <div class="bal-v-line sum"><span class="bal-v-lbl">Вердикт баланса</span>${esc(prof.verdict)}</div>
       <div style="margin-top:2px;">
         <button type="button" class="btn" style="padding:5px 11px;font-size:0.76rem;" onclick="goView('kits');selectKit('${k.tag}')">Открыть карточку ${k.name} &rarr;</button>
