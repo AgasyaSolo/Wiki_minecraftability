@@ -2172,6 +2172,66 @@ details.pbs-tech summary:hover { color:#fff; }
     border: 1px solid rgba(251, 191, 36, 0.45);
     display: flex; flex-direction: column; gap: 6px;
   }
+  /* ===== LORE ARTWORK UPGRADE: CRESTS, VS ARENA BACKDROP, CROSS-SECTION MAP ===== */
+  .faction-head {
+    display: flex; align-items: center; gap: 11px;
+  }
+  .faction-crest {
+    width: 62px; height: 62px; border-radius: 13px; object-fit: cover; flex-shrink: 0;
+    border: 1px solid color-mix(in srgb, var(--fc) 55%, rgba(255,255,255,0.14));
+    box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--fc) 50%, transparent);
+    background: #070912;
+  }
+  .duel-arena {
+    background:
+      linear-gradient(180deg, rgba(8, 11, 22, 0.72) 0%, rgba(7, 10, 20, 0.80) 55%, rgba(7, 9, 18, 0.94) 100%),
+      url('assets/lore/vs_arena_bg.jpg') center / cover no-repeat;
+  }
+  .lore-map-section {
+    margin: 20px 0 24px; padding: 18px; border-radius: 18px;
+    background: rgba(11, 15, 28, 0.86); border: 1px solid rgba(255,255,255,0.10);
+  }
+  .lore-map-wrap {
+    position: relative; border-radius: 14px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.14); background: #070912;
+    box-shadow: 0 18px 46px -22px rgba(0,0,0,0.8);
+  }
+  .lore-map-wrap img {
+    display: block; width: 100%; height: auto;
+  }
+  .lore-map-pin {
+    position: absolute; left: 2.2%; transform: translateY(-50%);
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    background: rgba(7, 10, 20, 0.84); backdrop-filter: blur(8px);
+    border: 1px solid color-mix(in srgb, var(--mc) 62%, rgba(255,255,255,0.18));
+    color: #fff; font-family: var(--font-body); font-size: 0.72rem; font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+    transition: transform 0.2s var(--ease), background 0.2s, box-shadow 0.2s;
+  }
+  .lore-map-pin:hover, .lore-map-pin.active {
+    transform: translateY(-50%) scale(1.04);
+    background: color-mix(in srgb, var(--mc) 26%, rgba(7, 10, 20, 0.96));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--mc) 55%, transparent);
+  }
+  .lore-map-pin-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--mc);
+    box-shadow: 0 0 10px var(--mc); flex-shrink: 0;
+  }
+  .lore-map-pin.right { left: auto; right: 2.2%; }
+  .lore-map-info {
+    margin-top: 12px; padding: 13px 15px; border-radius: 12px;
+    background: rgba(15, 21, 38, 0.84);
+    border: 1px solid color-mix(in srgb, var(--mc, #38bdf8) 40%, rgba(255,255,255,0.10));
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .lore-map-info h4 { margin: 0 0 3px; font-family: var(--font-arcane); font-size: 1.02rem; color: #fff; }
+  .lore-map-info p { margin: 0; font-size: 0.82rem; color: var(--ink-soft); max-width: 680px; line-height: 1.48; }
+  @media (max-width: 680px) {
+    .lore-map-pin { font-size: 0.62rem; padding: 3px 7px; gap: 5px; }
+    .lore-map-pin-lbl { display: none; }
+    .lore-map-pin.active .lore-map-pin-lbl { display: inline; }
+  }
   .secret-pop.hidden { display: none; }
 </style>
 </head>
@@ -3072,7 +3132,7 @@ details.pbs-tech summary:hover { color:#fff; }
       <!-- ==================== VIEW 6: LORE BOOK ==================== -->
       <section class="view" id="view-lore">
         <div class="banner-inline">
-          <img data-art="hero_bg" alt="Книга Лора Интелкории">
+          <img src="assets/lore/sideros_ruben_rift.jpg" alt="Сидерос и Рубен: Зов сквозь Разлом" style="object-position:center 30%;">
           <div class="cap">
             <span class="pill-badge" style="margin-bottom:8px;">Новая Летопись &bull; 8 Глав &bull; 4 Фракции &bull; VS-Арена &bull; 17 Чемпионов</span>
             <h2>Книга Лора: Тетрархия &laquo;Интелкория&raquo;</h2>
@@ -3093,6 +3153,7 @@ details.pbs-tech summary:hover { color:#fff; }
             <button type="button" class="lore-qa-btn" onclick="jumpLoreChapter('lore-factions')">&#127988; Выбери сторону</button>
             <button type="button" class="lore-qa-btn" onclick="jumpLoreChapter('lore-duel')">&#9876;&#65039; VS-Арена реплик</button>
             <button type="button" class="lore-qa-btn" onclick="jumpLoreChapter('lore-timeline')">&#9203; Хроника Разломов</button>
+            <button type="button" class="lore-qa-btn" onclick="jumpLoreChapter('lore-map')">&#128506; Карта в разрезе</button>
             <button type="button" class="lore-qa-btn" onclick="jumpLoreChapter('chap-1')">&#128220; 8 Глав</button>
             <button type="button" class="lore-qa-btn spark" onclick="openRandomSecret()">&#128275; Случайный секрет Архива</button>
           </div>
@@ -3212,9 +3273,28 @@ details.pbs-tech summary:hover { color:#fff; }
           </div>
         </section>
 
+        <section class="lore-map-section" id="lore-map" style="scroll-margin-top:24px;">
+          <div class="lore-panel-head">
+            <div>
+              <div class="lore-panel-kicker">5 ярусов цитадели</div>
+              <h3 class="lore-panel-title">&#128506; Карта Интелкории в разрезе</h3>
+              <p class="lore-panel-sub">Нажмите на любой ярус прямо на схеме, чтобы раскрыть его лор и связанных чемпионов &mdash; от разломов в небе до льда и спор под фундаментом.</p>
+            </div>
+          </div>
+          <div class="lore-map-wrap">
+            <img src="assets/lore/intelcoria_cross_section.jpg" alt="Карта Интелкории в разрезе — 5 ярусов" loading="lazy">
+            <button type="button" class="lore-map-pin active" style="top:13%;--mc:#f4c542;" data-layer="sky" onclick="selectLoreMapLayer('sky')"><span class="lore-map-pin-dot"></span><span class="lore-map-pin-lbl">I. Небесные Разломы</span></button>
+            <button type="button" class="lore-map-pin right" style="top:34%;--mc:#ef4444;" data-layer="ring" onclick="selectLoreMapLayer('ring')"><span class="lore-map-pin-dot"></span><span class="lore-map-pin-lbl">II. Плиты Ринга</span></button>
+            <button type="button" class="lore-map-pin" style="top:52%;--mc:#9333ea;" data-layer="vault" onclick="selectLoreMapLayer('vault')"><span class="lore-map-pin-dot"></span><span class="lore-map-pin-lbl">III. Каземат Цепей</span></button>
+            <button type="button" class="lore-map-pin right" style="top:69%;--mc:#fbbf24;" data-layer="crucibles" onclick="selectLoreMapLayer('crucibles')"><span class="lore-map-pin-dot"></span><span class="lore-map-pin-lbl">IV. Пять Горнил</span></button>
+            <button type="button" class="lore-map-pin" style="top:86%;--mc:#4ade80;" data-layer="spores" onclick="selectLoreMapLayer('spores')"><span class="lore-map-pin-dot"></span><span class="lore-map-pin-lbl">V. Радиотрофные Своды</span></button>
+          </div>
+          <div class="lore-map-info" id="loreMapInfo"></div>
+        </section>
+
         <article class="lore-chapter" id="chap-1" style="--lc:#38bdf8">
           <div class="lore-chap-art">
-            <img data-art="hero_bg" alt="Первоначало и Тетрархия Четырёх Столпов">
+            <img src="assets/lore/chap_1_rift.jpg" alt="Первоначало и Тетрархия Четырёх Столпов" loading="lazy">
             <div class="lore-chap-tint" style="background:linear-gradient(115deg, rgba(7,11,24,0.92) 0%, rgba(12,18,36,0.52) 56%, rgba(7,9,18,0.92) 100%);"></div>
             <div class="lore-chap-head">
               <div class="lore-chap-kicker">Глава I • Космогония Раскола</div>
@@ -3243,7 +3323,7 @@ details.pbs-tech summary:hover { color:#fff; }
         </article>
         <article class="lore-chapter" id="chap-2" style="--lc:#ef4444">
           <div class="lore-chap-art">
-            <img data-art="bg_bomb" alt="Кузня Сидероса: Живой Магнетар и Две Ошибки Ядра">
+            <img src="assets/lore/chap_2_tokamak.jpg" alt="Кузня Сидероса: Экранированный Доспех и Протон-Протон Цикл" loading="lazy">
             <div class="lore-chap-tint" style="background:linear-gradient(115deg, rgba(7,11,24,0.92) 0%, rgba(12,18,36,0.52) 56%, rgba(7,9,18,0.92) 100%);"></div>
             <div class="lore-chap-head">
               <div class="lore-chap-kicker">Глава II • Первый Столп — Четыре Силы и Ядро</div>
@@ -3272,7 +3352,7 @@ details.pbs-tech summary:hover { color:#fff; }
         </article>
         <article class="lore-chapter" id="chap-3" style="--lc:#34d399">
           <div class="lore-chap-art">
-            <img data-art="bg_salve" alt="Ось Агасьи: Баланс Пореза и Проклятие Крови">
+            <img src="assets/lore/chap_3_agasya.jpg" alt="Ось Агасьи: Баланс Пореза и Проклятие Крови" loading="lazy">
             <div class="lore-chap-tint" style="background:linear-gradient(115deg, rgba(7,11,24,0.92) 0%, rgba(12,18,36,0.52) 56%, rgba(7,9,18,0.92) 100%);"></div>
             <div class="lore-chap-head">
               <div class="lore-chap-kicker">Глава III • Второй Столп — Порез и Милосердие</div>
@@ -3302,7 +3382,7 @@ details.pbs-tech summary:hover { color:#fff; }
         </article>
         <article class="lore-chapter" id="chap-4" style="--lc:#818cf8">
           <div class="lore-chap-art">
-            <img data-art="heat_arcane" alt="Суд Абилиера: Кодекс, Цепи Каземата и Беглецы">
+            <img src="assets/lore/chap_4_abilier.jpg" alt="Суд Абилиера: Кодекс, Цепи Каземата и Беглецы" loading="lazy">
             <div class="lore-chap-tint" style="background:linear-gradient(115deg, rgba(7,11,24,0.92) 0%, rgba(12,18,36,0.52) 56%, rgba(7,9,18,0.92) 100%);"></div>
             <div class="lore-chap-head">
               <div class="lore-chap-kicker">Глава IV • Третий Столп — Запреты и Закон</div>
@@ -3331,7 +3411,7 @@ details.pbs-tech summary:hover { color:#fff; }
         </article>
         <article class="lore-chapter" id="chap-5" style="--lc:#a855f7">
           <div class="lore-chap-art">
-            <img data-art="station_crafting" alt="Архив Кастера: Статуи Эпох и Столкновение Доменов">
+            <img src="assets/lore/chap_5_caster.jpg" alt="Архив Кастера: Статуи Эпох и Столкновение Доменов" loading="lazy">
             <div class="lore-chap-tint" style="background:linear-gradient(115deg, rgba(7,11,24,0.92) 0%, rgba(12,18,36,0.52) 56%, rgba(7,9,18,0.92) 100%);"></div>
             <div class="lore-chap-head">
               <div class="lore-chap-kicker">Глава V • Четвёртый Столп — Память и Эхо</div>
@@ -3362,7 +3442,7 @@ details.pbs-tech summary:hover { color:#fff; }
         </article>
         <article class="lore-chapter" id="chap-6" style="--lc:#4ade80">
           <div class="lore-chap-art">
-            <img data-art="bg_poison" alt="Радиотрофный Грех: Война за Нижний Ярус">
+            <img src="assets/lore/chap_6_prion.jpg" alt="Радиотрофный Грех: Война за Нижний Ярус" loading="lazy">
             <div class="lore-chap-tint" style="background:linear-gradient(115deg, rgba(7,11,24,0.92) 0%, rgba(12,18,36,0.52) 56%, rgba(7,9,18,0.92) 100%);"></div>
             <div class="lore-chap-head">
               <div class="lore-chap-kicker">Глава VI • Зараза, Лёд и Золотой Заслон</div>
@@ -3392,7 +3472,7 @@ details.pbs-tech summary:hover { color:#fff; }
         </article>
         <article class="lore-chapter" id="chap-7" style="--lc:#22d3ee">
           <div class="lore-chap-art">
-            <img data-art="bg_essence" alt="Брешь в Ткани: Портной, Битый Протокол и Краплёная Монета">
+            <img src="assets/lore/chap_7_domain_clash.jpg" alt="Брешь в Ткани: Портной, Битый Протокол и Краплёная Монета" loading="lazy">
             <div class="lore-chap-tint" style="background:linear-gradient(115deg, rgba(7,11,24,0.92) 0%, rgba(12,18,36,0.52) 56%, rgba(7,9,18,0.92) 100%);"></div>
             <div class="lore-chap-head">
               <div class="lore-chap-kicker">Глава VII • Трещина в Кодексе и Цена Скорости</div>
@@ -6799,8 +6879,13 @@ function renderFactionsGrid() {
   if (!grid) return;
   grid.innerHTML = LORE_FACTIONS.map(f => `
     <div class="faction-card" style="--fc:${f.color}">
-      <span class="faction-tag">${esc(f.tag)} &bull; ${f.members.length}</span>
-      <h4>${esc(f.name)}</h4>
+      <div class="faction-head">
+        <img class="faction-crest" src="assets/lore/faction_${f.id}.jpg" alt="${esc(f.name)}" loading="lazy">
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <span class="faction-tag">${esc(f.tag)} &bull; ${f.members.length}</span>
+          <h4>${esc(f.name)}</h4>
+        </div>
+      </div>
       <p class="faction-motto">${esc(f.motto)}</p>
       <p class="faction-desc">${esc(f.desc)}</p>
       <div class="faction-members">
@@ -6911,10 +6996,74 @@ function copyDuel() {
   copyLoreText(txt, 'VS-дуэль скопирована ✓');
 }
 
+const LORE_MAP_LAYERS = {
+  sky: {
+    color: '#f4c542',
+    title: 'I. Небесные Разломы и Зов Времени',
+    desc: 'Точка, где скорость Зиппера вспорола координатную сетку, рухнули Блич, Годжо и Юджи, выскочил Глитч — и куда позже сквозь золотые часы шагнул сам Рубен на зов Сидероса.',
+    heroes: ['ruben', 'zipper', 'glitch', 'gojo', 'bleach'],
+    chap: 'chap-7'
+  },
+  ring: {
+    color: '#ef4444',
+    title: 'II. Главные Плиты Интелкории и Оси Тетрархии',
+    desc: 'Чёрный базальт, удержанный четырьмя лучами Столпов и протон-протон циклом Сидероса. Здесь проходят дуэли, Domain Clash и спарринги верхних плит.',
+    heroes: ['sideros', 'agasya', 'abilier', 'caster', 'baryon', 'yuji'],
+    chap: 'chap-1'
+  },
+  vault: {
+    color: '#9333ea',
+    title: 'III. Каземат Цепей и Чёрные Сделки',
+    desc: 'Бывшая тюрьма Абилиера под плитами, где вырос Даркер. Сейчас здесь торгуют кровью и теневым дымом, прячутся от Кодекса и сбывают расписки.',
+    heroes: ['darker', 'baron', 'avoidance', 'gambler'],
+    chap: 'chap-4'
+  },
+  crucibles: {
+    color: '#fbbf24',
+    title: 'IV. Пять Горнил Ордена Котла',
+    desc: 'Спрятанная Кастером кузня алхимии, перерабатывающая ферро-пепел, споры, иней и искры сбоев в 190 формул (плюс тайна пятого горнила!).',
+    heroes: ['caster', 'gambler', 'sideros', 'baron'],
+    chap: 'chap-8',
+    alchemy: true
+  },
+  spores: {
+    color: '#4ade80',
+    title: 'V. Радиотрофные Своды и Ледяная Стена',
+    desc: 'Нижний фундамент арены: стена абсолютного нуля Фризера с трудом сдерживает изумрудную рощу Приона, выросшую на радиации слабого распада.',
+    heroes: ['prion', 'freezer', 'agasya'],
+    chap: 'chap-6'
+  }
+};
+
+function selectLoreMapLayer(id) {
+  const data = LORE_MAP_LAYERS[id];
+  const info = document.getElementById('loreMapInfo');
+  if (!data || !info) return;
+  document.querySelectorAll('.lore-map-pin').forEach(btn => btn.classList.toggle('active', btn.dataset.layer === id));
+  info.style.setProperty('--mc', data.color);
+  const pills = data.heroes.map(h => {
+    const k = KITS.find(x => x.tag === h);
+    if (!k) return '';
+    return `<button type="button" class="hs-link-pill" style="--lc:${k.color}" onclick="goView('kits');selectKit('${k.tag}')">${k.img ? `<img class="pill-ava" src="${k.img}" alt="">` : ''}<span class="hs-link-name">${esc(k.name)}</span></button>`;
+  }).join('');
+  info.innerHTML = `
+    <div style="flex:1 1 320px;">
+      <h4>${esc(data.title)}</h4>
+      <p>${esc(data.desc)}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${pills}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <button type="button" class="lore-qa-btn" onclick="jumpLoreChapter('${data.chap}')">К главе &rarr;</button>
+      ${data.alchemy ? `<button type="button" class="lore-qa-btn spark" onclick="goView('alchemy')">Открыть Алхимию &rarr;</button>` : ''}
+    </div>
+  `;
+}
+
 function renderLoreExtras() {
   renderFactionsGrid();
   initDuelSelectors();
   renderDuelArena();
+  selectLoreMapLayer('sky');
 }
 
 function renderHeroShowcase() {
