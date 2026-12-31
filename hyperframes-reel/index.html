@@ -1178,6 +1178,25 @@
       border-color: var(--ivory);
       color: var(--ivory);
     }
+
+    #hf-mute-btn {
+      appearance: none;
+      border: 1px solid rgba(235, 227, 213, 0.28);
+      background: rgba(235, 227, 213, 0.08);
+      color: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    #hf-volume {
+      width: 68px;
+      accent-color: var(--crimson);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -1597,9 +1616,12 @@
     <button class="hf-scene-btn" type="button" data-jump="4.5">S2</button>
     <button class="hf-scene-btn" type="button" data-jump="9.5">S3</button>
     <button class="hf-scene-btn" type="button" data-jump="14">S4</button>
+    <button id="hf-mute-btn" type="button">🔊 Звук ВКЛ</button>
+    <input id="hf-volume" type="range" min="0" max="1" step="0.05" value="0.72" aria-label="Volume" />
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="reel-audio.js"></script>
   <script>
     (function () {
       'use strict';
@@ -2015,6 +2037,27 @@
         const scrubber = document.getElementById('hf-scrubber');
         const timeReadout = document.getElementById('hf-time-readout');
         const jumpBtns = document.querySelectorAll('.hf-scene-btn');
+        const muteBtn = document.getElementById('hf-mute-btn');
+        const volSlider = document.getElementById('hf-volume');
+
+        const audio = window.ReelAudio ? window.ReelAudio.create({
+          isRenderMode: false,
+          baseFreq: 55,
+          cues: [
+            { t: 0.06, type: 'impact' },
+            { t: 0.55, type: 'plasma' },
+            { t: 3.92, type: 'sweep' },
+            { t: 4.46, type: 'impact' },
+            { t: 4.72, type: 'plasma' },
+            { t: 8.95, type: 'sweep' },
+            { t: 9.46, type: 'impact' },
+            { t: 9.75, type: 'clockwork' },
+            { t: 10.6, type: 'clockwork' },
+            { t: 13.42, type: 'sweep' },
+            { t: 13.96, type: 'impact' },
+            { t: 14.3, type: 'crystal' }
+          ]
+        }) : null;
 
         function fitStage() {
           if (!scaler) return;
@@ -2044,6 +2087,7 @@
           const clamped = Math.max(0, Math.min(DURATION, t));
           tl.time(clamped);
           syncPreviewUI(clamped);
+          if (audio) audio.onTime(clamped);
         }
 
         function tick(ts) {
@@ -2064,11 +2108,13 @@
 
         function startPlayback() {
           if (tl.time() >= DURATION - 0.01) {
+            if (audio) audio.resetClock(0);
             setTime(0);
           }
           isPlaying = true;
           lastTs = 0;
           if (playBtn) playBtn.textContent = 'PAUSE';
+          if (audio) audio.setPlaying(true);
           rafId = window.requestAnimationFrame(tick);
         }
 
@@ -2079,6 +2125,7 @@
             rafId = null;
           }
           if (playBtn) playBtn.textContent = 'PLAY';
+          if (audio) audio.setPlaying(false);
         }
 
         if (playBtn) {
@@ -2094,16 +2141,39 @@
         if (scrubber) {
           scrubber.addEventListener('input', function () {
             stopPlayback();
-            setTime(parseFloat(scrubber.value) || 0);
+            const v = parseFloat(scrubber.value) || 0;
+            if (audio) audio.resetClock(v);
+            setTime(v);
           });
         }
 
         jumpBtns.forEach(function (btn) {
           btn.addEventListener('click', function () {
             stopPlayback();
-            setTime(parseFloat(btn.getAttribute('data-jump')) || 0);
+            const v = parseFloat(btn.getAttribute('data-jump')) || 0;
+            if (audio) audio.resetClock(v);
+            setTime(v);
           });
         });
+
+        if (muteBtn && audio) {
+          muteBtn.addEventListener('click', function () {
+            const nextMuted = !audio.isMuted();
+            audio.setMuted(nextMuted);
+            muteBtn.textContent = nextMuted ? '🔇 Звук ВЫКЛ' : '🔊 Звук ВКЛ';
+            if (!nextMuted) audio.playCue('crystal');
+          });
+        }
+
+        if (volSlider && audio) {
+          volSlider.addEventListener('input', function () {
+            audio.setVolume(parseFloat(volSlider.value));
+          });
+        }
+
+        if (new URLSearchParams(window.location.search).get('autoplay') === '1') {
+          startPlayback();
+        }
 
         window.addEventListener('keydown', function (e) {
           if (e.code === 'Space') {

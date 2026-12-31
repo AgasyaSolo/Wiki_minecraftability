@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INTELCORIA // Personal Hero Reel (1920×1080 • 30fps • 10s)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #08080c;
+      --ivory: #ece5d8;
+      --ivory-dim: rgba(236, 229, 216, 0.68);
+      --hairline: rgba(236, 229, 216, 0.16);
+      --hero-accent: #ef4444;
+      --crimson: #e11d48;
+      --gold: #d4a853;
+      --font-display: 'Unbounded', 'Inter', system-ui, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-sans: 'Inter', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #040406;
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #preview-viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #12121a 0%, #040406 75%);
+      overflow: hidden;
+    }
+
+    body.is-render #preview-viewport {
+      display: block;
+      background: var(--bg-obsidian);
+    }
+
+    #stage-scaler {
+      width: 1920px;
+      height: 1080px;
+      transform-origin: center center;
+      flex-shrink: 0;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(236, 229, 216, 0.08);
+    }
+
+    body.is-render #stage-scaler {
+      transform: none !important;
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       HYPERFRAMES ROOT COMPOSITION (1920x1080, 30fps, 10s)
+       ============================================================ */
+    #composition {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      user-select: none;
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .clip-inner {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform, opacity, clip-path;
+    }
+
+    .bg-atmosphere {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 60% at 50% 50%, color-mix(in srgb, var(--hero-accent) 22%, transparent) 0%, rgba(8, 8, 12, 0.96) 72%),
+        linear-gradient(180deg, #0b0b12 0%, #07070b 100%);
+    }
+
+    .tech-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(236, 229, 216, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(236, 229, 216, 0.05) 1px, transparent 1px);
+      background-size: 96px 96px;
+    }
+
+    .film-grain {
+      position: absolute;
+      inset: -80px;
+      width: calc(100% + 160px);
+      height: calc(100% + 160px);
+      z-index: 88;
+      opacity: 0.085;
+      mix-blend-mode: overlay;
+      will-change: transform;
+    }
+
+    .film-scratches {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 89;
+      opacity: 0.24;
+      will-change: transform, opacity;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.74) 100%);
+      z-index: 90;
+    }
+
+    /* Persistent Chrome */
+    .chrome-layer { z-index: 80; }
+
+    .frame-border {
+      position: absolute;
+      inset: 38px;
+      border: 1px solid var(--hairline);
+    }
+
+    .reg-mark {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: rgba(236, 229, 216, 0.45);
+    }
+    .reg-tl { top: 28px; left: 28px; }
+    .reg-tr { top: 28px; right: 28px; }
+    .reg-bl { bottom: 28px; left: 28px; }
+    .reg-br { bottom: 28px; right: 28px; }
+
+    .top-bar {
+      position: absolute;
+      top: 54px;
+      left: 68px;
+      right: 68px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ivory-dim);
+    }
+
+    .badge-solid {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: var(--hero-accent);
+      color: #08080c;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+    }
+
+    .badge-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border: 1px solid var(--hero-accent);
+      color: var(--ivory);
+      background: rgba(8, 8, 12, 0.65);
+    }
+
+    .bottom-hud {
+      position: absolute;
+      bottom: 54px;
+      left: 68px;
+      right: 68px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--ivory-dim);
+    }
+
+    .hud-track {
+      width: 280px;
+      height: 2px;
+      background: rgba(236, 229, 216, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--hero-accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .cut-bar {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--hero-accent) 0%, #08080c 100%);
+      z-index: 84;
+      transform: scaleX(0);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* ============================================================
+       SCENE 1 (0.0s -> 2.5s): BRUTALIST HOLLOW NAME + CODEX STAMP
+       ============================================================ */
+    #hero-s1 { z-index: 20; }
+
+    .hs1-hollow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-display);
+      font-size: 270px;
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: transparent;
+      -webkit-text-stroke: 2px color-mix(in srgb, var(--hero-accent) 36%, transparent);
+      letter-spacing: 0.04em;
+      will-change: transform, opacity;
+    }
+
+    .hs1-idx {
+      position: absolute;
+      left: 88px;
+      top: 132px;
+      font-family: var(--font-display);
+      font-size: 138px;
+      font-weight: 900;
+      line-height: 1;
+      color: rgba(236, 229, 216, 0.16);
+      letter-spacing: -0.04em;
+    }
+
+    .hs1-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 110px;
+    }
+
+    .hs1-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 22px;
+      background: var(--crimson);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 36px rgba(225, 29, 72, 0.45);
+    }
+
+    .hs1-name-mask {
+      overflow: hidden;
+      padding: 8px 0;
+    }
+
+    .hs1-name {
+      font-family: var(--font-display);
+      font-size: 132px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      line-height: 1.02;
+      text-transform: uppercase;
+      color: var(--ivory);
+      text-shadow: 0 14px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .hs1-rule {
+      width: 520px;
+      height: 2px;
+      margin: 30px 0 24px;
+      background: linear-gradient(90deg, transparent, var(--hero-accent), transparent);
+      transform-origin: center center;
+    }
+
+    .hs1-sub {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      letter-spacing: 0.34em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       SCENE 2 (2.5s -> 6.2s): INK PORTRAIT + RINGS + HOOK QUOTE
+       ============================================================ */
+    #hero-s2 { z-index: 30; }
+
+    .hs2-layout {
+      position: absolute;
+      inset: 112px 84px 112px;
+      display: grid;
+      grid-template-columns: 760px 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .hs2-portrait-stage {
+      position: relative;
+      width: 760px;
+      height: 760px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hs2-rings-svg {
+      position: absolute;
+      inset: -40px;
+      width: 840px;
+      height: 840px;
+      overflow: visible;
+    }
+
+    .hs2-ink-frame {
+      position: relative;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--hero-accent);
+      box-shadow: 0 0 80px color-mix(in srgb, var(--hero-accent) 32%, transparent), 0 24px 60px rgba(0, 0, 0, 0.85);
+      background: #101018;
+      z-index: 4;
+    }
+
+    .hs2-ink-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform;
+    }
+
+    .hs2-quote-col {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding-right: 28px;
+    }
+
+    .hs2-kicker {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.34em;
+      color: var(--hero-accent);
+      text-transform: uppercase;
+    }
+
+    .hs2-quote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 54px;
+      line-height: 1.18;
+      color: var(--ivory);
+      border-left: 4px solid var(--hero-accent);
+      padding-left: 32px;
+    }
+
+    .hs2-meta-row {
+      display: flex;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+    }
+
+    .hs2-pill {
+      padding: 8px 14px;
+      border: 1px solid var(--hairline);
+      background: rgba(236, 229, 216, 0.05);
+    }
+
+    /* ============================================================
+       SCENE 3 (6.2s -> 8.5s): 35MM FILM FRAME + PEAK + 5-AXIS STATS
+       ============================================================ */
+    #hero-s3 { z-index: 40; }
+
+    .hs3-layout {
+      position: absolute;
+      inset: 118px 80px 112px;
+      display: grid;
+      grid-template-columns: 980px 1fr;
+      gap: 58px;
+      align-items: center;
+    }
+
+    .kodak-plate {
+      background: #141210;
+      border: 2px solid rgba(236, 229, 216, 0.24);
+      padding: 26px 32px 28px;
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.85);
+      will-change: transform, opacity;
+    }
+
+    .kodak-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+    }
+
+    .sprocket-strip {
+      display: flex;
+      gap: 14px;
+    }
+
+    .sprocket {
+      width: 24px;
+      height: 14px;
+      border-radius: 3px;
+      background: #060608;
+      border: 1px solid rgba(236, 229, 216, 0.22);
+    }
+
+    .kodak-img-box {
+      width: 100%;
+      height: 510px;
+      overflow: hidden;
+      background: #08080c;
+    }
+
+    .kodak-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform;
+    }
+
+    .kodak-foot {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 28px;
+      color: var(--ivory);
+    }
+
+    .hs3-right {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .hs3-peak-label {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      color: var(--hero-accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hs3-peak-text {
+      font-family: var(--font-sans);
+      font-size: 24px;
+      line-height: 1.48;
+      color: var(--ivory);
+    }
+
+    .stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      color: var(--ivory-dim);
+    }
+
+    .stat-track {
+      height: 8px;
+      background: rgba(236, 229, 216, 0.12);
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--hero-accent) 0%, var(--ivory) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    /* ============================================================
+       SCENE 4 (8.5s -> 10.0s): FACTION CREST + CHAMPION LOCKUP
+       ============================================================ */
+    #hero-s4 { z-index: 50; }
+
+    .hs4-wrap {
+      position: absolute;
+      inset: 112px 96px 112px;
+      display: grid;
+      grid-template-columns: 540px 1fr;
+      gap: 72px;
+      align-items: center;
+    }
+
+    .hs4-crest-card {
+      position: relative;
+      height: 680px;
+      overflow: hidden;
+      border: 2px solid var(--hero-accent);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 60px color-mix(in srgb, var(--hero-accent) 26%, transparent);
+    }
+
+    .hs4-crest-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform;
+    }
+
+    .hs4-crest-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(8, 8, 12, 0.94) 100%);
+    }
+
+    .hs4-crest-caption {
+      position: absolute;
+      left: 30px;
+      right: 30px;
+      bottom: 28px;
+    }
+
+    .hs4-crest-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      color: var(--hero-accent);
+      text-transform: uppercase;
+    }
+
+    .hs4-crest-name {
+      margin-top: 6px;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ivory);
+    }
+
+    .hs4-lockup {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hs4-kicker {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.36em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .hs4-name {
+      font-family: var(--font-display);
+      font-size: 94px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.02;
+      color: var(--ivory);
+      text-transform: uppercase;
+    }
+
+    .hs4-pbs-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      letter-spacing: 0.2em;
+    }
+
+    .hs4-brand {
+      margin-top: 18px;
+      padding-top: 22px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      color: var(--ivory-dim);
+    }
+
+    /* ============================================================
+       INTERACTIVE PREVIEW BAR (HIDDEN IN HEADLESS RENDER)
+       ============================================================ */
+    #hf-preview-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      background: rgba(10, 10, 16, 0.92);
+      border: 1px solid rgba(236, 229, 216, 0.22);
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ivory);
+      white-space: nowrap;
+    }
+
+    body.is-render #hf-preview-bar {
+      display: none !important;
+    }
+
+    #hf-play-btn, #hf-mute-btn {
+      appearance: none;
+      border: 1px solid rgba(225, 29, 72, 0.65);
+      background: rgba(225, 29, 72, 0.22);
+      color: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    #hf-mute-btn {
+      border-color: rgba(236, 229, 216, 0.28);
+      background: rgba(236, 229, 216, 0.08);
+    }
+
+    #hf-scrubber {
+      width: 210px;
+      accent-color: var(--hero-accent);
+      cursor: pointer;
+    }
+
+    #hf-volume {
+      width: 66px;
+      accent-color: var(--hero-accent);
+      cursor: pointer;
+    }
+
+    #hf-hero-select {
+      background: #14141e;
+      color: var(--ivory);
+      border: 1px solid rgba(236, 229, 216, 0.26);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    #hf-time-readout {
+      min-width: 106px;
+      text-align: right;
+      color: var(--ivory-dim);
+    }
+
+    .hf-scene-btn {
+      appearance: none;
+      border: 1px solid rgba(236, 229, 216, 0.18);
+      background: rgba(236, 229, 216, 0.06);
+      color: var(--ivory-dim);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="preview-viewport">
+    <div id="stage-scaler">
+      <div
+        id="composition"
+        data-composition-id="intelcoria-hero-reel"
+        data-start="0"
+        data-duration="10"
+        data-width="1920"
+        data-height="1080"
+        data-fps="30"
+      >
+        <div class="bg-atmosphere"></div>
+        <div class="tech-grid"></div>
+
+        <!-- PERSISTENT CHROME (0s -> 10s) -->
+        <div class="clip chrome-layer" id="hero-chrome" data-start="0" data-duration="10">
+          <div class="clip-inner" id="hc-inner">
+            <div class="frame-border"></div>
+            <div class="reg-mark reg-tl">+</div>
+            <div class="reg-mark reg-tr">+</div>
+            <div class="reg-mark reg-bl">+</div>
+            <div class="reg-mark reg-br">+</div>
+
+            <div class="top-bar">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="badge-solid" id="top-idx-badge">CHAMPION 15 // 17</span>
+                <span id="top-faction-label">ТЕТРАРХИЯ И ПАКТ</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="badge-outline" id="top-tier-badge">TIER A • PBS 241.6</span>
+                <span>1920×1080 • 30FPS</span>
+              </div>
+            </div>
+
+            <div class="bottom-hud">
+              <div id="hud-scene-label">01 // CODEX INTRO</div>
+              <div class="hud-track"><div class="hud-fill" id="hud-fill"></div></div>
+              <div id="hud-clock">00.00s / 10.00s</div>
+            </div>
+
+            <svg class="film-grain" id="hero-grain" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
+              <filter id="hero-grain-filter">
+                <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="26" stitchTiles="stitch" />
+                <feColorMatrix type="saturate" values="0" />
+              </filter>
+              <rect width="400" height="400" filter="url(#hero-grain-filter)" />
+            </svg>
+            <svg class="film-scratches" id="hero-scratches" viewBox="0 0 1920 1080" fill="none" aria-hidden="true">
+              <line x1="240" y1="0" x2="180" y2="1080" stroke="rgba(236,229,216,0.18)" stroke-width="1" stroke-dasharray="16 54" />
+              <line x1="1620" y1="0" x2="1680" y2="1080" stroke="rgba(225,29,72,0.26)" stroke-width="1" stroke-dasharray="10 72" />
+            </svg>
+            <div class="cut-bar" id="hero-cut-bar"></div>
+          </div>
+        </div>
+
+        <!-- SCENE 1 (0.0s -> 2.5s): BRUTALIST HOLLOW NAME + STAMP -->
+        <section class="clip" id="hero-s1" data-start="0" data-duration="2.5">
+          <div class="clip-inner" id="hs1-inner">
+            <div class="hs1-hollow" id="hs1-hollow">SIDEROS</div>
+            <div class="hs1-idx" id="hs1-idx">15</div>
+            <div class="hs1-center">
+              <div class="hs1-stamp" id="hs1-stamp">ПРОТОКОЛ I • ОСНОВА ФИЗИКИ</div>
+              <div class="hs1-name-mask">
+                <div class="hs1-name" id="hs1-name">СИДЕРОС</div>
+              </div>
+              <div class="hs1-rule" id="hs1-rule"></div>
+              <div class="hs1-sub" id="hs1-sub">SIDEROS // BRUISER • INTELCORIA CODEX</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 2 (2.5s -> 6.2s): INK PORTRAIT + RINGS + HOOK QUOTE -->
+        <section class="clip" id="hero-s2" data-start="2.5" data-duration="3.7">
+          <div class="clip-inner" id="hs2-inner">
+            <div class="hs2-layout">
+              <div class="hs2-portrait-stage">
+                <svg class="hs2-rings-svg" viewBox="0 0 840 840" fill="none" aria-hidden="true">
+                  <g id="hs2-ring-1" transform-origin="420 420">
+                    <circle cx="420" cy="420" r="392" stroke="rgba(236,229,216,0.2)" stroke-width="1.5" stroke-dasharray="8 14" />
+                    <circle cx="420" cy="420" r="356" stroke="var(--hero-accent)" stroke-width="2" stroke-dasharray="140 200" opacity="0.65" />
+                  </g>
+                  <g id="hs2-ring-2" transform-origin="420 420">
+                    <circle cx="420" cy="420" r="306" stroke="rgba(212,168,83,0.45)" stroke-width="1.5" stroke-dasharray="22 28" />
+                  </g>
+                </svg>
+                <div class="hs2-ink-frame" id="hs2-ink-frame">
+                  <img class="hs2-ink-img" id="hs2-ink-img" src="../assets/editorial/sideros_ink.jpg" alt="" />
+                </div>
+              </div>
+
+              <div class="hs2-quote-col">
+                <div class="hs2-kicker" id="hs2-kicker">02 // DOSSIER VOICE RECORD</div>
+                <blockquote class="hs2-quote" id="hs2-quote">«Эта броня — не защита от ваших клинков.»</blockquote>
+                <div class="hs2-meta-row" id="hs2-meta-row">
+                  <span class="hs2-pill" id="hs2-pill-role">ROLE: BRUISER</span>
+                  <span class="hs2-pill" id="hs2-pill-diff">DIFF: +4.5%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 3 (6.2s -> 8.5s): 35MM FILM FRAME + PEAK + 5-AXIS STATS -->
+        <section class="clip" id="hero-s3" data-start="6.2" data-duration="2.3">
+          <div class="clip-inner" id="hs3-inner">
+            <div class="hs3-layout">
+              <figure class="kodak-plate" id="hs3-kodak">
+                <div class="kodak-top">
+                  <span>INTELCORIA 400 // DOMAIN PLATE</span>
+                  <div class="sprocket-strip">
+                    <span class="sprocket"></span>
+                    <span class="sprocket"></span>
+                    <span class="sprocket"></span>
+                    <span class="sprocket"></span>
+                    <span class="sprocket"></span>
+                  </div>
+                  <span id="hs3-frame-code">15A</span>
+                </div>
+                <div class="kodak-img-box">
+                  <img id="hs3-scene-img" src="../assets/editorial/sideros_scene.jpg" alt="" />
+                </div>
+                <figcaption class="kodak-foot">
+                  <span id="hs3-caption">Пик силы — Сидерос</span>
+                  <span style="font-family: var(--font-mono); font-size: 14px; font-style: normal; color: var(--ivory-dim);">35MM ARCHIVE</span>
+                </figcaption>
+              </figure>
+
+              <div class="hs3-right" id="hs3-right">
+                <div>
+                  <div class="hs3-peak-label">03 // POWER FANTASY PEAK</div>
+                  <p class="hs3-peak-text" id="hs3-peak-text"></p>
+                </div>
+
+                <div class="stats-list">
+                  <div class="stat-row">
+                    <div class="stat-head"><span>RAW УРОН</span><span id="st-v-1">82</span></div>
+                    <div class="stat-track"><div class="stat-fill" id="st-b-1"></div></div>
+                  </div>
+                  <div class="stat-row">
+                    <div class="stat-head"><span>УТИЛИТИ</span><span id="st-v-2">78</span></div>
+                    <div class="stat-track"><div class="stat-fill" id="st-b-2"></div></div>
+                  </div>
+                  <div class="stat-row">
+                    <div class="stat-head"><span>МОБИЛЬНОСТЬ</span><span id="st-v-3">74</span></div>
+                    <div class="stat-track"><div class="stat-fill" id="st-b-3"></div></div>
+                  </div>
+                  <div class="stat-row">
+                    <div class="stat-head"><span>КОНТРОЛЬ / CC</span><span id="st-v-4">86</span></div>
+                    <div class="stat-track"><div class="stat-fill" id="st-b-4"></div></div>
+                  </div>
+                  <div class="stat-row">
+                    <div class="stat-head"><span>ВЫЖИВАЕМОСТЬ</span><span id="st-v-5">88</span></div>
+                    <div class="stat-track"><div class="stat-fill" id="st-b-5"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 4 (8.5s -> 10.0s): FACTION CREST + CHAMPION LOCKUP -->
+        <section class="clip" id="hero-s4" data-start="8.5" data-duration="1.5">
+          <div class="clip-inner" id="hs4-inner">
+            <div class="hs4-wrap">
+              <div class="hs4-crest-card" id="hs4-crest-card">
+                <img id="hs4-crest-img" src="../assets/lore/faction_tetra.jpg" alt="" />
+                <div class="hs4-crest-scrim"></div>
+                <div class="hs4-crest-caption">
+                  <div class="hs4-crest-kicker">FACTION CREST</div>
+                  <div class="hs4-crest-name" id="hs4-faction-name">ТЕТРАРХИЯ И ПАКТ</div>
+                </div>
+              </div>
+
+              <div class="hs4-lockup" id="hs4-lockup">
+                <div class="hs4-kicker" id="hs4-stamp">ПРОТОКОЛ I • ОСНОВА ФИЗИКИ</div>
+                <div class="hs4-name" id="hs4-name">СИДЕРОС</div>
+                <div class="hs4-pbs-row">
+                  <span class="badge-solid" id="hs4-tier">TIER A</span>
+                  <span class="badge-outline" id="hs4-pbs">PBS 241.6 (+4.5%)</span>
+                </div>
+                <div class="hs4-brand">ИНТЕЛКОРИЯ // MC 26.3</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="vignette"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PREVIEW BAR (HIDDEN IN HEADLESS RENDER) -->
+  <div id="hf-preview-bar" role="region" aria-label="Hero Reel Preview Controls">
+    <button id="hf-play-btn" type="button">PLAY</button>
+    <input id="hf-scrubber" type="range" min="0" max="10" step="0.0333" value="0" aria-label="Timeline Scrubber" />
+    <span id="hf-time-readout">00.00s / 10.00s</span>
+    <button class="hf-scene-btn" type="button" data-jump="0">S1</button>
+    <button class="hf-scene-btn" type="button" data-jump="2.5">S2</button>
+    <button class="hf-scene-btn" type="button" data-jump="6.2">S3</button>
+    <button class="hf-scene-btn" type="button" data-jump="8.5">S4</button>
+    <button id="hf-mute-btn" type="button">🔊 Звук ВКЛ</button>
+    <input id="hf-volume" type="range" min="0" max="1" step="0.05" value="0.72" aria-label="Volume" />
+    <select id="hf-hero-select" aria-label="Выбор чемпиона"></select>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="reel-audio.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const DURATION = 10;
+
+      const HEROES = {
+        abilier: {
+          idx: '01', nameRu: 'АБИЛИЕР', nameEn: 'ABILIER', role: 'control', color: '#818cf8',
+          total: 235.6, raw: 225.6, util: 14, diff: '+1.9%', tier: 'A',
+          factionId: 'tetra', factionName: 'Тетрархия и Пакт', audioCue: 'crystal',
+          stamp: 'ПРОТОКОЛ III • АРХИТЕКТОР КОДЕКСА',
+          hook: '«Свобода — это красиво. Жаль, что она не предусмотрена статьями арены.»',
+          peak: 'Его метка запирает чужой арсенал в гробовую тишину на целые секунды — противник жмёт кнопки, но Кодекс уже вынес приговор.'
+        },
+        agasya: {
+          idx: '02', nameRu: 'АГАСЬЯ', nameEn: 'AGASYA', role: 'sustain', color: '#34d399',
+          total: 215.5, raw: 155.5, util: 72, diff: '-6.8%', tier: 'A',
+          factionId: 'tetra', factionName: 'Тетрархия и Пакт', audioCue: 'chime',
+          stamp: 'ПРОТОКОЛ II • ЧЕРТА БАЛАНСА',
+          hook: '«Я не судья и не палач. Я — тонкая черта, по обе стороны которой решается, останешься ли ты.»',
+          peak: 'На краю смерти вспыхивает алая ось Пробуждения: одним движением он выдёргивает врагов в небо, другим — сшивает союзника из пепла.'
+        },
+        avoidance: {
+          idx: '03', nameRu: 'АВОЙДАНС', nameEn: 'AVOIDANCE', role: 'assassin', color: '#0ea5e9',
+          total: 252.2, raw: 212.2, util: 48, diff: '+9.1%', tier: 'A',
+          factionId: 'outlaws', factionName: 'Вне Правил', audioCue: 'crystal',
+          stamp: 'ВЫЧЕРКНУТ • РОЗЫСК КЛАССА S',
+          hook: '«Меня не поймали не потому, что я быстрый. А потому, что в их книгах меня уже нет.»',
+          peak: 'Два клинка ледяного пламени, копии, рвущие фокус, и Macropyre со станом на 3 секунды — он появляется из мёртвой зоны.'
+        },
+        baron: {
+          idx: '04', nameRu: 'БАРОН', nameEn: 'BARON', role: 'sustain', color: '#e11d48',
+          total: 223.9, raw: 173.9, util: 52, diff: '-3.2%', tier: 'A',
+          factionId: 'apex', factionName: 'Хищники • Своя Лига', audioCue: 'plasma',
+          stamp: 'ПРОКЛЯТ • ВЫСШИЙ ДОЛЖНИК',
+          hook: '«Голод — не проклятие, если научиться сдавать чужую кровь под проценты.»',
+          peak: 'Влетает в центр замеса под аурой увядания и анти-хила: чем сильнее его заливают, тем наглее он выкачивает чужое здоровье.'
+        },
+        baryon: {
+          idx: '05', nameRu: 'БАРИОН', nameEn: 'BARYON', role: 'control', color: '#c084fc',
+          total: 233.5, raw: 187.5, util: 56, diff: '+1.0%', tier: 'A',
+          factionId: 'apex', factionName: 'Хищники • Своя Лига', audioCue: 'plasma',
+          stamp: 'ОСОБО ОПАСЕН • КАТАСТРОФА ЯДРА',
+          hook: '«Я не ошибка твоего цикла, Сидерос. Я — то, что наконец вырвалось из твоих рамок.»',
+          peak: 'Инверсия горизонтов меняет правила боя на ходу: Квазар схлопывает экран в чёрную сферу, а Сверхновая вбивает всех в стену.'
+        },
+        bleach: {
+          idx: '06', nameRu: 'БЛИЧ', nameEn: 'BLEACH', role: 'bruiser', color: '#fb7185',
+          total: 237.0, raw: 205.0, util: 38, diff: '+2.5%', tier: 'A',
+          factionId: 'limitbreak', factionName: 'Пробившие Потолок', audioCue: 'chime',
+          stamp: 'ИЗГНАННИК • ДОПУЩЕН ОСЬЮ',
+          hook: '«Я потерял небо, но не потерял стойку. Успеешь ли ты моргнуть, когда зацветёт сакура?»',
+          peak: 'Шкала Банкая бьёт 100%, мир захлёбывается лепестками стали — молниеносная серия разрезов оставляет за собой тишину весны.'
+        },
+        caster: {
+          idx: '07', nameRu: 'КАСТЕР', nameEn: 'CASTER', role: 'control', color: '#a855f7',
+          total: 214.8, raw: 152.8, util: 72, diff: '-7.1%', tier: 'A',
+          factionId: 'tetra', factionName: 'Тетрархия и Пакт', audioCue: 'chime',
+          stamp: 'ПРОТОКОЛ IV • ХРАНИТЕЛЬ ПАМЯТИ',
+          hook: '«Вы дерётесь за один раунд. Я помню двенадцать версий этого ринга — и все они сгорели.»',
+          peak: 'Биполярные якоря и статуи перекрывают всю арену: старец диктует темп схватки, как шахматист на 10 ходов вперёд.'
+        },
+        darker: {
+          idx: '08', nameRu: 'ДАРКЕР', nameEn: 'DARKER', role: 'assassin', color: '#9333ea',
+          total: 248.2, raw: 222.2, util: 26, diff: '+7.4%', tier: 'A',
+          factionId: 'apex', factionName: 'Хищники • Своя Лига', audioCue: 'glitch',
+          stamp: 'НАДЗОРНЫЙ ОСКОЛОК • НЕУСТОЙЧИВ',
+          hook: '«Он думает, что держит меня на цепи. А я просто ношу её как напоминание, кто тут следующий.»',
+          peak: 'Исчезает в «Завесе Тьмы», рвёт дистанцию «Теневым Шагом» и выплёвывает «Даркер-Бластер» прямо в спину.'
+        },
+        freezer: {
+          idx: '09', nameRu: 'ФРИЗЕР', nameEn: 'FREEZER', role: 'control', color: '#38bdf8',
+          total: 219.4, raw: 169.4, util: 56, diff: '-5.1%', tier: 'A',
+          factionId: 'tetra', factionName: 'Тетрархия и Пакт', audioCue: 'crystal',
+          stamp: 'ДОПУЩЕН ПО ПАКТУ • КРИО-КОНТУР',
+          hook: '«Я пожертвовал тёплой кровью своего фьорда, чтобы ваш ринг не сгорел. Не мешайте остужать железо.»',
+          peak: 'Ледяная статуя закрывает врагу выход и отрезает лечение намертво: в радиусе абсолютного нуля даже плазма замолкает.'
+        },
+        gambler: {
+          idx: '10', nameRu: 'ГЭМБЛЕР', nameEn: 'GAMBLER', role: 'bruiser', color: '#fbbf24',
+          total: 227.5, raw: 213.5, util: 14, diff: '-1.6%', tier: 'A',
+          factionId: 'outlaws', factionName: 'Вне Правил', audioCue: 'clockwork',
+          stamp: 'КРОВНЫЙ ДОЛЖНИК • АФЕРИСТ',
+          hook: '«Не называй это удачей. Я просто купил секунду, которую твой Кодекс забыл сохранить.»',
+          peak: 'Пять карт ложатся на стол, скрытая серия тикает в тени — и в решающий момент падает Джекпот, переворачивая весь бой.'
+        },
+        glitch: {
+          idx: '11', nameRu: 'ГЛИТЧ', nameEn: 'GLITCH', role: 'assassin', color: '#22d3ee',
+          total: 245.6, raw: 197.6, util: 54, diff: '+6.2%', tier: 'A',
+          factionId: 'outlaws', factionName: 'Вне Правил', audioCue: 'glitch',
+          stamp: 'ОШИБКА 0x00 • ВНЕ БЫТИЯ',
+          hook: '«Классные у вас Домены. Жаль, что они зависли на синем экране.»',
+          peak: 'Накапливает неотправленные пакеты, пропускает кадры врага и посреди Domain Clash сносит обоих одним синим экраном BSOD.'
+        },
+        gojo: {
+          idx: '12', nameRu: 'ГОДЖО', nameEn: 'GOJO', role: 'control', color: '#60a5fa',
+          total: 248.3, raw: 204.3, util: 50, diff: '+7.4%', tier: 'A',
+          factionId: 'limitbreak', factionName: 'Пробившие Потолок', audioCue: 'crystal',
+          stamp: 'ИСКЛЮЧЕНИЕ • ВНЕ КАТЕГОРИИ',
+          hook: '«Не волнуйся. Между тобой и мной — бесконечность. Зато отсюда отлично видно, как ты стараешься.»',
+          peak: '«Бесконечность» гасит атаки в сантиметре от лица, а «Необъятная Бездна» сцепляется в Domain Clash, от которого трещит Кодекс.'
+        },
+        prion: {
+          idx: '13', nameRu: 'ПРИОН', nameEn: 'PRION', role: 'sustain', color: '#4ade80',
+          total: 219.1, raw: 173.1, util: 50, diff: '-5.2%', tier: 'A',
+          factionId: 'apex', factionName: 'Хищники • Своя Лига', audioCue: 'chime',
+          stamp: 'БИО-УГРОЗА IV • КАРАНТИН',
+          hook: '«Вы пытались сжечь меня радиацией. Спасибо за ужин.»',
+          peak: 'Вспыхивает «Вторая жизнь»: из-под ног врага взмывает ядовитая роща, мицелий приковывает к земле, а лечение уходит в ноль.'
+        },
+        ruben: {
+          idx: '14', nameRu: 'РУБЕН', nameEn: 'RUBEN', role: 'control', color: '#f4c542',
+          total: 231.2, raw: 216.5, util: 26.7, diff: '0.0%', tier: 'A',
+          factionId: 'tetra', factionName: 'Тетрархия и Пакт', audioCue: 'clockwork',
+          stamp: 'НЕ ЧИСЛИТСЯ • ВНЕ ЮРИСДИКЦИИ',
+          hook: '«Меня позвал старый братан. Я просто сказал: “ну хули нет?” — и вот я здесь.»',
+          peak: 'Одной «Остановкой Мгновения» мир падает вчетверо медленнее, пока Рубен крутит чужие ульты из двух зеркальных слотов.'
+        },
+        sideros: {
+          idx: '15', nameRu: 'СИДЕРОС', nameEn: 'SIDEROS', role: 'bruiser', color: '#ef4444',
+          total: 241.6, raw: 183.6, util: 68, diff: '+4.5%', tier: 'A',
+          factionId: 'tetra', factionName: 'Тетрархия и Пакт', audioCue: 'plasma',
+          stamp: 'ПРОТОКОЛ I • ОСНОВА ФИЗИКИ',
+          hook: '«Эта броня — не защита от ваших клинков. Это единственное, что не даёт моему ядру сжать вас в точку.»',
+          peak: 'На 100% Резонанса над плитами встаёт Бипризма Френеля, а пять лучей Токамака плавят саму броню врага.'
+        },
+        yuji: {
+          idx: '16', nameRu: 'ЮДЗИ', nameEn: 'YUJI', role: 'bruiser', color: '#f43f5e',
+          total: 212.6, raw: 174.6, util: 44, diff: '-8.0%', tier: 'A',
+          factionId: 'limitbreak', factionName: 'Пробившие Потолок', audioCue: 'plasma',
+          stamp: 'СОСУД ВОЛИ • ПРИЗНАН ОСЬЮ',
+          hook: '«Кровь, печати, проклятия — плевать. Если нужно встать и ударить ещё раз, я просто встану.»',
+          peak: 'Входит в «Зону» с чистым ритмом кулаков и раскрывает «Храм Злобы» прямо в лоб Бездне Годжо — а на краю смерти пробуждает «МОДУЛО».'
+        },
+        zipper: {
+          idx: '17', nameRu: 'ЗИППЕР', nameEn: 'ZIPPER', role: 'assassin', color: '#facc15',
+          total: 229.0, raw: 205.0, util: 30, diff: '-1.0%', tier: 'A',
+          factionId: 'outlaws', factionName: 'Вне Правил', audioCue: 'glitch',
+          stamp: 'НАРУШИТЕЛЬ ГРАНИЦ • ОПАСЕН',
+          hook: '«Ограничение скорости — это вежливый совет для тех, у кого нет молнии в груди.»',
+          peak: 'На 100% Статического заряда превращается в живую вспышку: сшивает 50 блоков пространства одной молнией.'
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const rawTag = (params.get('tag') || 'sideros').toLowerCase().trim();
+      const activeTag = HEROES[rawTag] ? rawTag : 'sideros';
+      const hero = HEROES[activeTag];
+
+      const isRenderMode = Boolean(
+        window.__HYPERFRAMES__ ||
+        params.get('render') === '1' ||
+        navigator.webdriver
+      );
+      if (isRenderMode) {
+        document.body.classList.add('is-render');
+      }
+
+      // Compute deterministic 5-axis stat bars (0..100)
+      const roleProfile = {
+        assassin: { mob: 92, cc: 64, surv: 58 },
+        bruiser: { mob: 72, cc: 74, surv: 88 },
+        control: { mob: 68, cc: 94, surv: 72 },
+        sustain: { mob: 64, cc: 76, surv: 95 }
+      }[hero.role] || { mob: 75, cc: 75, surv: 75 };
+
+      const stats = [
+        Math.min(99, Math.round((hero.raw / 235) * 96)),
+        Math.min(99, Math.round(28 + (hero.util / 75) * 68)),
+        roleProfile.mob,
+        roleProfile.cc,
+        roleProfile.surv
+      ];
+
+      // Bind Champion Data to DOM
+      document.documentElement.style.setProperty('--hero-accent', hero.color);
+      document.title = 'INTELCORIA // ' + hero.nameRu + ' — Hero Reel (10s)';
+
+      const factionCrestMap = {
+        tetra: '../assets/lore/faction_tetra.jpg',
+        outlaws: '../assets/lore/faction_outlaws.jpg',
+        apex: '../assets/lore/faction_apex.jpg',
+        limitbreak: '../assets/lore/faction_limitbreak.jpg'
+      };
+
+      document.getElementById('top-idx-badge').textContent = 'CHAMPION ' + hero.idx + ' // 17';
+      document.getElementById('top-faction-label').textContent = hero.factionName.toUpperCase();
+      document.getElementById('top-tier-badge').textContent = 'TIER ' + hero.tier + ' • PBS ' + hero.total.toFixed(1);
+
+      document.getElementById('hs1-hollow').textContent = hero.nameEn;
+      document.getElementById('hs1-idx').textContent = hero.idx;
+      document.getElementById('hs1-stamp').textContent = hero.stamp;
+      document.getElementById('hs1-name').textContent = hero.nameRu;
+      document.getElementById('hs1-sub').textContent = hero.nameEn + ' // ' + hero.role.toUpperCase() + ' • ' + hero.factionName.toUpperCase();
+
+      document.getElementById('hs2-ink-img').src = '../assets/editorial/' + activeTag + '_ink.jpg';
+      document.getElementById('hs2-ink-img').alt = hero.nameRu;
+      document.getElementById('hs2-quote').textContent = hero.hook;
+      document.getElementById('hs2-pill-role').textContent = 'ROLE: ' + hero.role.toUpperCase();
+      document.getElementById('hs2-pill-diff').textContent = 'PBS ' + hero.total.toFixed(1) + ' (' + hero.diff + ')';
+
+      document.getElementById('hs3-frame-code').textContent = hero.idx + 'A';
+      document.getElementById('hs3-scene-img').src = '../assets/editorial/' + activeTag + '_scene.jpg';
+      document.getElementById('hs3-scene-img').alt = hero.nameRu + ' Domain';
+      document.getElementById('hs3-caption').textContent = 'Пик силы — ' + hero.nameRu;
+      document.getElementById('hs3-peak-text').textContent = hero.peak;
+
+      for (let i = 0; i < 5; i++) {
+        document.getElementById('st-v-' + (i + 1)).textContent = String(stats[i]);
+      }
+
+      document.getElementById('hs4-crest-img').src = factionCrestMap[hero.factionId] || factionCrestMap.tetra;
+      document.getElementById('hs4-faction-name').textContent = hero.factionName.toUpperCase();
+      document.getElementById('hs4-stamp').textContent = hero.stamp;
+      document.getElementById('hs4-name').textContent = hero.nameRu;
+      document.getElementById('hs4-tier').textContent = 'TIER ' + hero.tier;
+      document.getElementById('hs4-pbs').textContent = 'PBS ' + hero.total.toFixed(1) + ' (' + hero.diff + ')';
+
+      // Deterministic Clock & HUD Readouts
+      const state = { clock: 0 };
+      const elClock = document.getElementById('hud-clock');
+      const elSceneLabel = document.getElementById('hud-scene-label');
+
+      function updateReadouts() {
+        const t = state.clock;
+        if (elClock) elClock.textContent = t.toFixed(2).padStart(5, '0') + 's / 10.00s';
+        if (elSceneLabel) {
+          if (t < 2.5) elSceneLabel.textContent = '01 // ' + hero.nameEn + ' CODEX INTRO';
+          else if (t < 6.2) elSceneLabel.textContent = '02 // INK DOSSIER & VOICE';
+          else if (t < 8.5) elSceneLabel.textContent = '03 // 35MM DOMAIN & TELEMETRY';
+          else elSceneLabel.textContent = '04 // ' + hero.factionName.toUpperCase();
+        }
+      }
+
+      // Build ONE paused deterministic GSAP timeline
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'power3.out' }
+      });
+
+      gsap.set('#hs1-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#hs2-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#hs3-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set('#hs4-inner', { opacity: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+
+      // Global persistent progress & grain
+      tl.to(state, { clock: DURATION, duration: DURATION, ease: 'none', onUpdate: updateReadouts }, 0);
+      tl.fromTo('#hud-fill', { scaleX: 0 }, { scaleX: 1, duration: DURATION, ease: 'none' }, 0);
+      tl.fromTo('#hero-grain', { x: -28, y: -18 }, { x: 28, y: 18, duration: DURATION, ease: 'steps(20)' }, 0);
+      tl.fromTo('#hero-scratches', { x: -16, opacity: 0.16 }, { x: 20, opacity: 0.3, duration: DURATION, ease: 'steps(16)' }, 0);
+
+      // Rhythmic crimson/accent cut bars at scene transitions
+      [2.38, 6.08, 8.38].forEach(function (cutT) {
+        tl.fromTo('#hero-cut-bar',
+          { scaleX: 0, opacity: 0.9, transformOrigin: 'left center' },
+          { scaleX: 1, opacity: 0.95, duration: 0.11, ease: 'power4.in' },
+          cutT
+        );
+        tl.to('#hero-cut-bar',
+          { scaleX: 0, opacity: 0, transformOrigin: 'right center', duration: 0.14, ease: 'power4.out' },
+          cutT + 0.11
+        );
+      });
+
+      // SCENE 1 (0.0s -> 2.5s)
+      tl.fromTo('#hs1-hollow', { x: -90, opacity: 0, scale: 1.08 }, { x: 40, opacity: 1, scale: 1, duration: 2.35, ease: 'power1.out' }, 0);
+      tl.fromTo('#hs1-idx', { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 0.08);
+      tl.fromTo('#hs1-stamp', { y: -24, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.6)' }, 0.15);
+      tl.fromTo('#hs1-name', { y: 130, opacity: 0 }, { y: 0, opacity: 1, duration: 0.72, ease: 'power4.out' }, 0.28);
+      tl.fromTo('#hs1-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.65, ease: 'power3.inOut' }, 0.55);
+      tl.fromTo('#hs1-sub', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55 }, 0.72);
+      tl.to('#hs1-inner', { clipPath: 'inset(0% 0% 100% 0%)', opacity: 0, duration: 0.32, ease: 'expo.inOut' }, 2.18);
+
+      // SCENE 2 (2.5s -> 6.2s)
+      tl.set('#hs2-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 2.48);
+      tl.fromTo('#hs2-ring-1', { scale: 0.68, opacity: 0, rotation: -35 }, { scale: 1, opacity: 1, rotation: 52, duration: 3.6, ease: 'none' }, 2.5);
+      tl.fromTo('#hs2-ring-2', { scale: 0.6, opacity: 0, rotation: 25 }, { scale: 1, opacity: 1, rotation: -68, duration: 3.6, ease: 'none' }, 2.52);
+      tl.fromTo('#hs2-ink-frame', { y: 80, scale: 0.84, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.75, ease: 'power4.out' }, 2.56);
+      tl.fromTo('#hs2-ink-img', { scale: 1.18 }, { scale: 1.03, duration: 3.4, ease: 'power1.out' }, 2.56);
+      tl.fromTo('#hs2-kicker', { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 2.75);
+      tl.fromTo('#hs2-quote', { x: 60, opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' }, { x: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.85, ease: 'power3.out' }, 2.95);
+      tl.fromTo('#hs2-meta-row', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55 }, 3.45);
+      tl.to('#hs2-inner', { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0, duration: 0.32, ease: 'expo.inOut' }, 5.88);
+
+      // SCENE 3 (6.2s -> 8.5s)
+      tl.set('#hs3-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 6.18);
+      tl.fromTo('#hs3-kodak', { x: -120, rotation: -5, opacity: 0 }, { x: 0, rotation: -1.8, opacity: 1, duration: 0.65, ease: 'power4.out' }, 6.22);
+      tl.fromTo('#hs3-scene-img', { scale: 1.18 }, { scale: 1.04, duration: 2.2, ease: 'none' }, 6.22);
+      tl.fromTo('#hs3-right', { x: 48, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6 }, 6.32);
+      for (let i = 0; i < 5; i++) {
+        tl.fromTo('#st-b-' + (i + 1),
+          { scaleX: 0 },
+          { scaleX: stats[i] / 100, duration: 0.65, ease: 'power3.out' },
+          6.52 + i * 0.08
+        );
+      }
+      tl.to('#hs3-inner', { scale: 0.95, opacity: 0, duration: 0.3, ease: 'expo.inOut' }, 8.2);
+
+      // SCENE 4 (8.5s -> 10.0s)
+      tl.set('#hs4-inner', { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }, 8.48);
+      tl.fromTo('#hs4-crest-card', { y: 64, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' }, { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.62, ease: 'power4.out' }, 8.52);
+      tl.fromTo('#hs4-crest-img', { scale: 1.18 }, { scale: 1.03, duration: 1.45, ease: 'power1.out' }, 8.52);
+      tl.fromTo('#hs4-lockup', { x: 52, opacity: 0 }, { x: 0, opacity: 1, duration: 0.65, ease: 'power3.out' }, 8.62);
+      tl.to('#hs4-name', { scale: 1.02, duration: 0.8, ease: 'power1.out' }, 9.2);
+
+      // Register timeline AFTER all tweens
+      window.__timelines = window.__timelines || {};
+      window.__timelines["intelcoria-hero-reel"] = tl;
+
+      tl.time(0);
+      updateReadouts();
+
+      // Interactive Preview Bar + ReelAudio
+      if (!isRenderMode) {
+        const scaler = document.getElementById('stage-scaler');
+        const playBtn = document.getElementById('hf-play-btn');
+        const scrubber = document.getElementById('hf-scrubber');
+        const timeReadout = document.getElementById('hf-time-readout');
+        const jumpBtns = document.querySelectorAll('.hf-scene-btn');
+        const muteBtn = document.getElementById('hf-mute-btn');
+        const volSlider = document.getElementById('hf-volume');
+        const heroSelect = document.getElementById('hf-hero-select');
+
+        Object.keys(HEROES).forEach(function (key) {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = HEROES[key].idx + ' • ' + HEROES[key].nameRu;
+          if (key === activeTag) opt.selected = true;
+          heroSelect.appendChild(opt);
+        });
+
+        heroSelect.addEventListener('change', function () {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set('tag', heroSelect.value);
+          nextUrl.searchParams.set('autoplay', '1');
+          window.location.href = nextUrl.toString();
+        });
+
+        const audio = window.ReelAudio ? window.ReelAudio.create({
+          isRenderMode: false,
+          baseFreq: hero.role === 'assassin' ? 65.4 : hero.role === 'control' ? 58.27 : 55,
+          cues: [
+            { t: 0.05, type: 'impact' },
+            { t: 2.05, type: 'sweep' },
+            { t: 2.48, type: 'impact' },
+            { t: 2.7, type: hero.audioCue },
+            { t: 5.78, type: 'sweep' },
+            { t: 6.18, type: 'impact' },
+            { t: 8.08, type: 'sweep' },
+            { t: 8.48, type: 'impact' },
+            { t: 8.65, type: 'crystal' }
+          ]
+        }) : null;
+
+        function fitStage() {
+          if (!scaler) return;
+          const scaleX = (window.innerWidth - 24) / 1920;
+          const scaleY = (window.innerHeight - 88) / 1080;
+          const scale = Math.min(1, scaleX, scaleY);
+          scaler.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        }
+        fitStage();
+        window.addEventListener('resize', fitStage);
+
+        let isPlaying = false;
+        let rafId = null;
+        let lastTs = 0;
+
+        function syncUI(t) {
+          if (scrubber) scrubber.value = t.toFixed(3);
+          if (timeReadout) timeReadout.textContent = t.toFixed(2).padStart(5, '0') + 's / 10.00s';
+        }
+
+        function setTime(t) {
+          const clamped = Math.max(0, Math.min(DURATION, t));
+          tl.time(clamped);
+          syncUI(clamped);
+          if (audio) audio.onTime(clamped);
+        }
+
+        function tick(ts) {
+          if (!isPlaying) return;
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.1, (ts - lastTs) / 1000);
+          lastTs = ts;
+          const nextT = tl.time() + dt;
+          if (nextT >= DURATION) {
+            setTime(DURATION);
+            stopPlayback();
+            return;
+          }
+          setTime(nextT);
+          rafId = window.requestAnimationFrame(tick);
+        }
+
+        function startPlayback() {
+          if (tl.time() >= DURATION - 0.01) {
+            if (audio) audio.resetClock(0);
+            setTime(0);
+          }
+          isPlaying = true;
+          lastTs = 0;
+          if (playBtn) playBtn.textContent = 'PAUSE';
+          if (audio) audio.setPlaying(true);
+          rafId = window.requestAnimationFrame(tick);
+        }
+
+        function stopPlayback() {
+          isPlaying = false;
+          if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (playBtn) playBtn.textContent = 'PLAY';
+          if (audio) audio.setPlaying(false);
+        }
+
+        playBtn.addEventListener('click', function () {
+          if (isPlaying) stopPlayback();
+          else startPlayback();
+        });
+
+        scrubber.addEventListener('input', function () {
+          stopPlayback();
+          const v = parseFloat(scrubber.value) || 0;
+          if (audio) audio.resetClock(v);
+          setTime(v);
+        });
+
+        jumpBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            stopPlayback();
+            const v = parseFloat(btn.getAttribute('data-jump')) || 0;
+            if (audio) audio.resetClock(v);
+            setTime(v);
+          });
+        });
+
+        if (muteBtn && audio) {
+          muteBtn.addEventListener('click', function () {
+            const nextMuted = !audio.isMuted();
+            audio.setMuted(nextMuted);
+            muteBtn.textContent = nextMuted ? '🔇 Звук ВЫКЛ' : '🔊 Звук ВКЛ';
+            if (!nextMuted) audio.playCue(hero.audioCue);
+          });
+        }
+
+        if (volSlider && audio) {
+          volSlider.addEventListener('input', function () {
+            audio.setVolume(parseFloat(volSlider.value));
+          });
+        }
+
+        window.addEventListener('keydown', function (e) {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (isPlaying) stopPlayback();
+            else startPlayback();
+          } else if (e.code === 'ArrowRight') {
+            stopPlayback();
+            setTime(tl.time() + 1 / 30);
+          } else if (e.code === 'ArrowLeft') {
+            stopPlayback();
+            setTime(tl.time() - 1 / 30);
+          }
+        });
+
+        if (params.get('autoplay') === '1') {
+          startPlayback();
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

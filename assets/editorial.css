@@ -2012,3 +2012,303 @@
     text-align: left;
   }
 }
+
+
+/* ==========================================================================
+   9. WAVE 3: FULLSCREEN CINEMA THEATER (IFRAME) & PERSONAL HERO REEL CARD
+   ========================================================================== */
+.ed-theater-shell {
+  width: min(1240px, 100%);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ed-theater-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(12, 16, 28, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ed-theater-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ed-theater-tab {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-family: var(--font-display, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.ed-theater-tab:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.ed-theater-tab.active {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.28), rgba(56, 189, 248, 0.22));
+  border-color: #fb7185;
+  color: #ffffff;
+  box-shadow: 0 0 18px -6px rgba(251, 113, 133, 0.75);
+}
+
+.ed-theater-heroes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 2px 4px;
+  scrollbar-width: thin;
+}
+.ed-theater-heroes.hidden {
+  display: none !important;
+}
+
+.ed-th-hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 20, 34, 0.88);
+  color: #cbd5e1;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+.ed-th-hero-chip:hover {
+  color: #ffffff;
+  border-color: var(--hc, #38bdf8);
+}
+.ed-th-hero-chip.active {
+  color: #ffffff;
+  border-color: var(--hc, #38bdf8);
+  background: color-mix(in srgb, var(--hc, #38bdf8) 26%, rgba(15, 20, 34, 0.95));
+  box-shadow: 0 0 14px -4px var(--hc, #38bdf8);
+}
+.ed-th-hero-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hc, #38bdf8);
+}
+
+.ed-theater-viewport {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+}
+
+.ed-theater-frame-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #05070c;
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.92);
+  transition: max-width 0.3s var(--ed-ease), aspect-ratio 0.3s var(--ed-ease);
+}
+
+.ed-theater-frame-wrap.is-vertical {
+  width: auto;
+  height: min(76vh, 760px);
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 26px;
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.95), 0 0 40px -12px rgba(225, 29, 72, 0.5);
+}
+
+.ed-theater-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+  background: #05070c;
+}
+
+/* Glowing Toolbar Personal Reel Button */
+.ed-hero-reel-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--kc, #fb7185) 75%, #ffffff 25%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--kc, #fb7185) 34%, rgba(16, 20, 36, 0.92)), rgba(225, 29, 72, 0.24));
+  color: #ffffff;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--kc, #fb7185) 72%, transparent);
+  transition: transform 0.2s var(--ed-ease), box-shadow 0.2s ease, filter 0.2s ease;
+}
+.ed-hero-reel-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+  box-shadow: 0 10px 26px -6px color-mix(in srgb, var(--kc, #fb7185) 90%, transparent);
+}
+
+/* Personal 10s Hero Reel Mini-Card below Poster */
+.ed-hero-reel-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--kc, #818cf8) 38%, rgba(255, 255, 255, 0.14));
+  background: linear-gradient(135deg, rgba(12, 16, 28, 0.94), rgba(8, 10, 18, 0.98));
+  box-shadow: 0 20px 48px -22px rgba(0, 0, 0, 0.8);
+}
+
+.ed-hrc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ed-hrc-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f8fafc;
+}
+
+.ed-hrc-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ed-hrc-btn {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.ed-hrc-btn:hover {
+  border-color: var(--kc, #38bdf8);
+  background: color-mix(in srgb, var(--kc, #38bdf8) 20%, transparent);
+}
+
+.ed-hrc-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 440px;
+  background: #06080e;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.ed-hrc-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: brightness(0.62) contrast(1.08);
+  transition: transform 0.45s var(--ed-ease), filter 0.35s ease;
+}
+.ed-hrc-stage:hover .ed-hrc-thumb {
+  transform: scale(1.03);
+  filter: brightness(0.76) contrast(1.1);
+}
+
+.ed-hrc-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--kc, #818cf8) 22%, transparent), rgba(5, 7, 13, 0.72));
+  padding: 20px;
+  text-align: center;
+}
+
+.ed-hrc-play-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.78);
+  background: color-mix(in srgb, var(--kc, #818cf8) 38%, rgba(8, 10, 18, 0.78));
+  color: #ffffff;
+  font-size: 1.5rem;
+  display: grid;
+  place-items: center;
+  padding-left: 4px;
+  box-shadow: 0 0 36px -4px color-mix(in srgb, var(--kc, #818cf8) 85%, transparent);
+  transition: transform 0.25s var(--ed-ease), background-color 0.25s ease;
+}
+.ed-hrc-stage:hover .ed-hrc-play-circle {
+  transform: scale(1.1);
+  background: color-mix(in srgb, var(--kc, #818cf8) 65%, rgba(8, 10, 18, 0.85));
+}
+
+.ed-hrc-caption {
+  font-family: var(--font-arcane, 'Cinzel', Georgia, serif);
+  font-size: clamp(1.05rem, 2.2vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.9);
+}
+
+.ed-hrc-sub {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: rgba(248, 250, 252, 0.82);
+}
+
+.ed-hrc-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+  background: #05070c;
+}
