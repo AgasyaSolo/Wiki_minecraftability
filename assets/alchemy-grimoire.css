@@ -1,0 +1,1261 @@
+/* ==========================================================================
+   INTELCORIA WIKI — WAVE 3: ТЁМНЫЙ ГРИМУАР ОРДЕНА КОТЛА (ALCHEMY GRIMOIRE)
+   Modular stylesheet: assets/alchemy-grimoire.css
+   Mounts cleanly into #view-alchemy without breaking native tabs or cauldron.
+   1. Animated Live Cauldron Header (#agCauldronStage) + 5 Heat Tiers
+   2. Champion Origin Filter Bar (#agHeroOriginBar)
+   3. Interactive Toxicity Gauge Simulator (#agToxGauge) + Overdose Veins
+   4. Grimoire Editorial Styling Toggle (☾ Тёмный Гримуар / ☀ Пергамент Zine)
+   ========================================================================== */
+
+:root {
+  --ag-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ag-obsidian: #070910;
+  --ag-surface: #0c101c;
+  --ag-surface-2: #111626;
+  --ag-line: rgba(255, 255, 255, 0.11);
+  --ag-line-strong: rgba(255, 255, 255, 0.22);
+  --ag-ink: #f8fafc;
+  --ag-muted: #94a3b8;
+  --ag-gold: #f4c542;
+  --ag-paper: #ece8df;
+  --ag-paper-alt: #e3ded2;
+  --ag-paper-card: #f5f2eb;
+  --ag-paper-ink: #141412;
+  --ag-paper-muted: #4b4943;
+  --ag-paper-line: rgba(20, 20, 18, 0.2);
+  --ag-paper-line-strong: rgba(20, 20, 18, 0.72);
+}
+
+/* ==========================================================================
+   ROOT SHELL & EDITORIAL TOPBAR
+   ========================================================================== */
+.ag-grimoire-root {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 14px 0 22px;
+  position: relative;
+}
+
+.ag-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(14, 18, 32, 0.92), rgba(9, 12, 22, 0.96));
+  border: 1px solid var(--ag-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.ag-topbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ag-folio-tag {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ag-gold);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(244, 197, 66, 0.12);
+  border: 1px solid rgba(244, 197, 66, 0.3);
+}
+
+.ag-topbar-sub {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  color: var(--ag-muted);
+  letter-spacing: 0.05em;
+}
+
+/* Theme Toggle (☾ Тёмный Гримуар / ☀ Пергамент Zine) */
+.ag-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(4, 6, 12, 0.72);
+  border: 1px solid var(--ag-line);
+}
+
+.ag-theme-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ag-muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 6px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s var(--ag-ease);
+}
+
+.ag-theme-btn:hover {
+  color: #fff;
+}
+
+.ag-theme-btn.active {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.24), rgba(244, 197, 66, 0.18));
+  border-color: rgba(244, 197, 66, 0.42);
+  color: #fef3c7;
+  box-shadow: 0 4px 14px -6px rgba(192, 132, 252, 0.55);
+}
+
+/* ==========================================================================
+   1. ANIMATED LIVE CAULDRON HEADER (#agCauldronStage)
+   ========================================================================== */
+.ag-cauldron-stage {
+  --hc: #c084fc;
+  --hc2: #818cf8;
+  --ag-bub-dur: 2.2s;
+  --ag-ring-dur: 26s;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 24px 26px;
+  background:
+    radial-gradient(circle at 78% 52%, color-mix(in srgb, var(--hc) 26%, transparent) 0%, transparent 54%),
+    radial-gradient(circle at 18% 15%, color-mix(in srgb, var(--hc2) 14%, transparent) 0%, transparent 48%),
+    linear-gradient(135deg, #0b0d17 0%, #070910 56%, #0f1120 100%);
+  border: 1px solid color-mix(in srgb, var(--hc) 34%, rgba(255, 255, 255, 0.12));
+  box-shadow:
+    0 24px 60px -26px rgba(0, 0, 0, 0.9),
+    0 0 44px -18px color-mix(in srgb, var(--hc) 40%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(240px, 0.88fr);
+  gap: 24px;
+  align-items: center;
+  transition: border-color 0.45s var(--ag-ease), box-shadow 0.45s var(--ag-ease);
+  isolation: isolate;
+}
+
+.ag-cauldron-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 72% 50%, black 25%, transparent 82%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ag-cauldron-info {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ag-stage-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hc);
+  transition: color 0.35s ease;
+}
+
+.ag-stage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hc);
+  box-shadow: 0 0 12px var(--hc);
+  animation: agPulseDot 1.8s ease-in-out infinite;
+}
+
+.ag-stage-title {
+  margin: 0;
+  font-family: var(--font-arcane, var(--font-display, serif));
+  font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: #f8fafc;
+}
+
+.ag-stage-title span {
+  color: var(--hc);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--hc) 45%, transparent);
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+
+.ag-stage-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+  max-width: 58ch;
+}
+
+/* 5 Heat Tier Buttons */
+.ag-heat-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ag-heat-btn {
+  --btn-c: #f59e0b;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 16, 28, 0.78);
+  color: #cbd5e1;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ag-ease),
+    border-color 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.ag-heat-btn:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--btn-c) 70%, white);
+  color: #fff;
+}
+
+.ag-heat-btn.active {
+  background: color-mix(in srgb, var(--btn-c) 20%, rgba(10, 13, 22, 0.92));
+  border-color: var(--btn-c);
+  color: #fff;
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--btn-c) 75%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.ag-heat-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--btn-c);
+  box-shadow: 0 0 10px var(--btn-c);
+  flex-shrink: 0;
+}
+
+/* Active Heat Spec Readout */
+.ag-heat-readout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(6, 9, 17, 0.74);
+  border: 1px solid color-mix(in srgb, var(--hc) 30%, rgba(255, 255, 255, 0.08));
+  transition: border-color 0.35s ease;
+}
+
+.ag-heat-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ag-heat-stat-lbl {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hc);
+}
+
+.ag-heat-stat-val {
+  font-size: 0.81rem;
+  color: #e2e8f0;
+  line-height: 1.4;
+}
+
+.ag-heat-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ag-cta-ghost {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--hc) 45%, rgba(255, 255, 255, 0.14));
+  background: color-mix(in srgb, var(--hc) 12%, transparent);
+  color: #f8fafc;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s var(--ag-ease), border-color 0.2s ease;
+}
+
+.ag-cta-ghost:hover {
+  background: color-mix(in srgb, var(--hc) 24%, transparent);
+  border-color: var(--hc);
+  transform: translateY(-1px);
+}
+
+/* Cauldron Visual Stage (Right Column) */
+.ag-cauldron-visual {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 270px;
+}
+
+.ag-cauldron-aura {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hc) 44%, transparent) 0%, transparent 70%);
+  filter: blur(18px);
+  animation: agAuraBreath 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.ag-rune-ring {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  pointer-events: none;
+  animation: agSpinRing var(--ag-ring-dur) linear infinite;
+  opacity: 0.78;
+}
+
+.ag-rune-ring-inner {
+  position: absolute;
+  width: 196px;
+  height: 196px;
+  pointer-events: none;
+  animation: agSpinRingRev 19s linear infinite;
+  opacity: 0.48;
+}
+
+.ag-cauldron-svg {
+  position: relative;
+  z-index: 3;
+  width: 210px;
+  height: 210px;
+  overflow: visible;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.75));
+}
+
+.ag-liquid-surface,
+.ag-liquid-glow,
+.ag-flame-core {
+  transition: fill 0.45s ease, stop-color 0.45s ease, stroke 0.45s ease;
+}
+
+.ag-flame-wrap {
+  transform-origin: 100px 186px;
+  animation: agFlameFlicker 1.1s ease-in-out infinite alternate;
+}
+
+/* Rising CSS Bubbles & Steam Particles */
+.ag-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+}
+
+.ag-bub {
+  position: absolute;
+  bottom: 44%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 32%, #ffffff, var(--hc) 62%, transparent 100%);
+  box-shadow: 0 0 10px var(--hc);
+  opacity: 0;
+  animation: agBubbleRise var(--ag-bub-dur) ease-in infinite;
+}
+
+.ag-bub.b1 { left: 42%; width: 9px; height: 9px; animation-delay: 0s; }
+.ag-bub.b2 { left: 50%; width: 12px; height: 12px; animation-delay: 0.45s; }
+.ag-bub.b3 { left: 57%; width: 7px; height: 7px; animation-delay: 0.9s; }
+.ag-bub.b4 { left: 46%; width: 10px; height: 10px; animation-delay: 1.3s; }
+.ag-bub.b5 { left: 53%; width: 8px; height: 8px; animation-delay: 1.75s; }
+.ag-bub.b6 { left: 39%; width: 6px; height: 6px; animation-delay: 1.1s; }
+
+.ag-steam {
+  position: absolute;
+  bottom: 46%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hc) 34%, rgba(255, 255, 255, 0.25)) 0%, transparent 72%);
+  filter: blur(5px);
+  opacity: 0;
+  animation: agSteamRise calc(var(--ag-bub-dur) * 1.45) ease-out infinite;
+}
+
+.ag-steam.s1 { left: 43%; animation-delay: 0.2s; }
+.ag-steam.s2 { left: 50%; animation-delay: 1.1s; width: 34px; height: 34px; }
+.ag-steam.s3 { left: 54%; animation-delay: 2.0s; width: 22px; height: 22px; }
+
+.ag-cauldron-badge {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(6, 9, 18, 0.88);
+  border: 1px solid color-mix(in srgb, var(--hc) 55%, rgba(255, 255, 255, 0.14));
+  font-family: var(--font-mono, monospace);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hc);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   2. CHAMPION ORIGIN FILTER BAR (#agHeroOriginBar)
+   ========================================================================== */
+.ag-panel-card {
+  position: relative;
+  border-radius: 16px;
+  padding: 18px 20px;
+  background: linear-gradient(145deg, rgba(13, 17, 30, 0.94), rgba(8, 11, 20, 0.97));
+  border: 1px solid var(--ag-line);
+  box-shadow: 0 18px 44px -26px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.ag-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.ag-panel-kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ag-gold);
+}
+
+.ag-panel-title {
+  margin: 2px 0 0;
+  font-family: var(--font-arcane, var(--font-display, serif));
+  font-size: 1.12rem;
+  color: #f8fafc;
+}
+
+.ag-panel-hint {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  color: var(--ag-muted);
+}
+
+.ag-hero-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 197, 66, 0.35) transparent;
+}
+
+.ag-hero-chip {
+  --cc: #f59e0b;
+  flex: 0 0 auto;
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 74px;
+  padding: 7px 5px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 20, 36, 0.75);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: transform 0.2s var(--ag-ease), border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ag-hero-chip:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--cc) 65%, white);
+  color: #fff;
+}
+
+.ag-hero-chip.active {
+  background: color-mix(in srgb, var(--cc) 18%, rgba(12, 16, 28, 0.96));
+  border-color: var(--cc);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--cc) 70%, transparent);
+}
+
+.ag-hero-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 2px solid color-mix(in srgb, var(--cc) 55%, rgba(255, 255, 255, 0.2));
+  background: #0b0e18;
+}
+
+.ag-hero-chip.active .ag-hero-avatar {
+  border-color: var(--cc);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--cc) 65%, transparent);
+}
+
+.ag-hero-name {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Selected Champion Lore-to-Alchemy Card */
+.ag-origin-card {
+  --cc: #f59e0b;
+  margin-top: 10px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 55% 110% at 100% 0%, color-mix(in srgb, var(--cc) 16%, transparent), transparent 65%),
+    rgba(7, 10, 18, 0.84);
+  border: 1px solid color-mix(in srgb, var(--cc) 38%, rgba(255, 255, 255, 0.1));
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  animation: agFadeUp 0.24s var(--ag-ease);
+}
+
+.ag-origin-portrait {
+  width: 82px;
+  height: 98px;
+  border-radius: 11px;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 1px solid color-mix(in srgb, var(--cc) 55%, rgba(255, 255, 255, 0.2));
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.85);
+}
+
+.ag-origin-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ag-origin-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ag-origin-hero {
+  margin: 0;
+  font-family: var(--font-arcane, var(--font-display, serif));
+  font-size: 1.06rem;
+  color: #fff;
+}
+
+.ag-origin-reagent {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cc) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cc) 48%, transparent);
+  color: color-mix(in srgb, var(--cc) 65%, #ffffff);
+}
+
+.ag-origin-lore {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.ag-origin-schools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.ag-school-pill {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s var(--ag-ease);
+}
+
+.ag-school-pill:hover {
+  border-color: var(--cc);
+  background: color-mix(in srgb, var(--cc) 18%, transparent);
+  transform: translateY(-1px);
+}
+
+.ag-origin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: stretch;
+}
+
+.ag-jump-btn {
+  appearance: none;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--cc);
+  background: color-mix(in srgb, var(--cc) 22%, rgba(10, 14, 24, 0.92));
+  color: #fff;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s var(--ag-ease), box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ag-jump-btn:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--cc) 34%, rgba(10, 14, 24, 0.92));
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--cc) 75%, transparent);
+}
+
+.ag-dossier-btn {
+  appearance: none;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ag-dossier-btn:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+
+/* ==========================================================================
+   3. INTERACTIVE TOXICITY GAUGE SIMULATOR (#agToxGauge)
+   ========================================================================== */
+.ag-tox-card {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.ag-tox-card.is-warn {
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 18px 44px -24px rgba(245, 158, 11, 0.35);
+}
+
+.ag-tox-card.is-overdose {
+  border-color: rgba(34, 197, 94, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(34, 197, 94, 0.35),
+    0 0 42px -8px rgba(34, 197, 94, 0.55),
+    inset 0 0 36px -12px rgba(34, 197, 94, 0.32);
+  animation: agOverdosePulse 1.35s ease-in-out infinite;
+}
+
+/* Toxic Green-Vein Overdose Overlay */
+.ag-veins-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 1;
+}
+
+.ag-tox-card.is-overdose .ag-veins-overlay {
+  opacity: 0.92;
+  animation: agVeinsThrob 1.35s ease-in-out infinite;
+}
+
+.ag-tox-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ag-tox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ag-tox-readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ag-tox-pct {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.48rem;
+  font-weight: 800;
+  color: #4ade80;
+  min-width: 62px;
+  text-align: right;
+  transition: color 0.3s ease;
+}
+
+.ag-tox-card.is-warn .ag-tox-pct {
+  color: #fbbf24;
+}
+
+.ag-tox-card.is-overdose .ag-tox-pct {
+  color: #4ade80;
+  text-shadow: 0 0 18px rgba(74, 222, 128, 0.85);
+}
+
+.ag-tox-status {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.14);
+  border: 1px solid rgba(74, 222, 128, 0.34);
+  color: #86efac;
+}
+
+.ag-tox-card.is-warn .ag-tox-status {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+
+.ag-tox-card.is-overdose .ag-tox-status {
+  background: rgba(22, 163, 74, 0.28);
+  border-color: #4ade80;
+  color: #dcfce7;
+  box-shadow: 0 0 16px rgba(74, 222, 128, 0.45);
+}
+
+/* Liquid Progress Track */
+.ag-tox-meter-wrap {
+  position: relative;
+  padding-bottom: 24px;
+}
+
+.ag-tox-track {
+  position: relative;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(4, 7, 14, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+}
+
+.ag-tox-fill {
+  position: relative;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981 0%, #84cc16 48%, #f59e0b 74%, #22c55e 100%);
+  background-size: 200% 100%;
+  transition: width 0.42s var(--ag-ease);
+  animation: agLiquidShift 3s linear infinite;
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.55);
+}
+
+.ag-tox-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -55deg,
+    rgba(255, 255, 255, 0.16) 0 8px,
+    transparent 8px 18px
+  );
+  opacity: 0.45;
+  animation: agLiquidWave 1.6s linear infinite;
+}
+
+.ag-tox-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.65);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ag-tox-marker.m50 {
+  left: 50%;
+  background: #fbbf24;
+}
+
+.ag-tox-marker.m75 {
+  left: 75%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+.ag-tox-marker-lbl {
+  position: absolute;
+  top: 26px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.ag-tox-marker-lbl.m50 {
+  left: 50%;
+  color: #fbbf24;
+}
+
+.ag-tox-marker-lbl.m75 {
+  left: 75%;
+  color: #4ade80;
+}
+
+/* Quick-Drink Buttons */
+.ag-tox-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ag-drink-btn {
+  --dc: #38bdf8;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--dc) 38%, rgba(255, 255, 255, 0.14));
+  background: color-mix(in srgb, var(--dc) 12%, rgba(12, 16, 28, 0.85));
+  color: #f1f5f9;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s var(--ag-ease), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ag-drink-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--dc);
+  background: color-mix(in srgb, var(--dc) 24%, rgba(12, 16, 28, 0.92));
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--dc) 70%, transparent);
+}
+
+.ag-drink-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.ag-drink-btn.is-honey {
+  --dc: #fef08a;
+  margin-left: auto;
+  color: #fef9c3;
+}
+
+.ag-tox-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ag-tox-log {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.69rem;
+  color: #cbd5e1;
+}
+
+/* ==========================================================================
+   ENHANCED CATALOG CARDS IN DARK GRIMOIRE MODE
+   ========================================================================== */
+#view-alchemy .rcard {
+  transition: transform 0.22s var(--ag-ease), border-color 0.22s ease, box-shadow 0.24s ease;
+}
+
+#view-alchemy .rcard:hover {
+  box-shadow: 0 16px 34px -18px color-mix(in srgb, var(--cc, #f59e0b) 45%, rgba(0, 0, 0, 0.85));
+}
+
+/* ==========================================================================
+   4. EDITORIAL PARCHMENT (ZINE) THEME FOR #view-alchemy
+   ========================================================================== */
+#view-alchemy.ag-theme-parchment {
+  background: var(--ag-paper);
+  color: var(--ag-paper-ink);
+  border-radius: 18px;
+  padding: 20px 22px 26px;
+  border: 1px solid var(--ag-paper-line-strong);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.55);
+}
+
+#view-alchemy.ag-theme-parchment .view-head h2,
+#view-alchemy.ag-theme-parchment .lore-chronicle h3,
+#view-alchemy.ag-theme-parchment .altar3d-head h3,
+#view-alchemy.ag-theme-parchment .section-head h3,
+#view-alchemy.ag-theme-parchment .ag-panel-title,
+#view-alchemy.ag-theme-parchment .ag-origin-hero {
+  color: var(--ag-paper-ink);
+}
+
+#view-alchemy.ag-theme-parchment .view-head .lead,
+#view-alchemy.ag-theme-parchment .lore-chronicle p,
+#view-alchemy.ag-theme-parchment .alc-school-lore,
+#view-alchemy.ag-theme-parchment .ag-topbar-sub,
+#view-alchemy.ag-theme-parchment .ag-panel-hint,
+#view-alchemy.ag-theme-parchment .ag-origin-lore,
+#view-alchemy.ag-theme-parchment .ag-tox-foot {
+  color: var(--ag-paper-muted);
+}
+
+#view-alchemy.ag-theme-parchment .ag-topbar {
+  background: var(--ag-paper-alt);
+  border-color: var(--ag-paper-line);
+  box-shadow: none;
+}
+
+#view-alchemy.ag-theme-parchment .ag-folio-tag {
+  background: var(--ag-paper-ink);
+  color: var(--ag-paper);
+  border-color: var(--ag-paper-ink);
+}
+
+#view-alchemy.ag-theme-parchment .ag-theme-toggle {
+  background: var(--ag-paper-card);
+  border-color: var(--ag-paper-line);
+}
+
+#view-alchemy.ag-theme-parchment .ag-theme-btn {
+  color: var(--ag-paper-muted);
+}
+
+#view-alchemy.ag-theme-parchment .ag-theme-btn.active {
+  background: var(--ag-paper-ink);
+  border-color: var(--ag-paper-ink);
+  color: var(--ag-paper);
+  box-shadow: none;
+}
+
+#view-alchemy.ag-theme-parchment .ag-panel-card,
+#view-alchemy.ag-theme-parchment .lore-chronicle,
+#view-alchemy.ag-theme-parchment .altar3d-card {
+  background: var(--ag-paper-card);
+  border-color: var(--ag-paper-line);
+  box-shadow: none;
+}
+
+#view-alchemy.ag-theme-parchment .ag-panel-kicker {
+  color: #9f1239;
+}
+
+#view-alchemy.ag-theme-parchment .ag-hero-chip {
+  background: var(--ag-paper-alt);
+  border-color: var(--ag-paper-line);
+  color: var(--ag-paper-ink);
+}
+
+#view-alchemy.ag-theme-parchment .ag-hero-chip.active {
+  background: var(--ag-paper-ink);
+  border-color: var(--ag-paper-ink);
+  color: var(--ag-paper);
+}
+
+#view-alchemy.ag-theme-parchment .ag-origin-card {
+  background: var(--ag-paper-alt);
+  border-color: var(--ag-paper-line-strong);
+}
+
+#view-alchemy.ag-theme-parchment .ag-origin-reagent {
+  background: var(--ag-paper-ink);
+  color: var(--ag-paper);
+  border-color: var(--ag-paper-ink);
+}
+
+#view-alchemy.ag-theme-parchment .ag-school-pill,
+#view-alchemy.ag-theme-parchment .ag-dossier-btn {
+  background: var(--ag-paper-card);
+  border-color: var(--ag-paper-line);
+  color: var(--ag-paper-ink);
+}
+
+#view-alchemy.ag-theme-parchment .ag-jump-btn {
+  background: var(--ag-paper-ink);
+  border-color: var(--ag-paper-ink);
+  color: var(--ag-paper);
+}
+
+#view-alchemy.ag-theme-parchment .ag-drink-btn {
+  background: var(--ag-paper-alt);
+  border-color: var(--ag-paper-line);
+  color: var(--ag-paper-ink);
+}
+
+#view-alchemy.ag-theme-parchment .ag-drink-btn:hover {
+  background: var(--ag-paper-ink);
+  border-color: var(--ag-paper-ink);
+  color: var(--ag-paper);
+}
+
+#view-alchemy.ag-theme-parchment .ag-tox-log {
+  color: var(--ag-paper-ink);
+}
+
+#view-alchemy.ag-theme-parchment .ag-tox-status {
+  background: rgba(20, 20, 18, 0.08);
+  border-color: var(--ag-paper-line);
+  color: var(--ag-paper-ink);
+}
+
+#view-alchemy.ag-theme-parchment .ag-tox-card.is-overdose .ag-tox-status {
+  background: #15803d;
+  border-color: #14532d;
+  color: #f0fdf4;
+}
+
+#view-alchemy.ag-theme-parchment .sub-tab-btn,
+#view-alchemy.ag-theme-parchment .cat-pill,
+#view-alchemy.ag-theme-parchment .altar3d-pbtn {
+  background: var(--ag-paper-card);
+  border-color: var(--ag-paper-line);
+  color: var(--ag-paper-ink);
+}
+
+#view-alchemy.ag-theme-parchment .sub-tab-btn.active,
+#view-alchemy.ag-theme-parchment .cat-pill.active,
+#view-alchemy.ag-theme-parchment .altar3d-pbtn.active {
+  background: var(--ag-paper-ink);
+  border-color: var(--ag-paper-ink);
+  color: var(--ag-paper);
+}
+
+#view-alchemy.ag-theme-parchment .rcard,
+#view-alchemy.ag-theme-parchment .heat-card,
+#view-alchemy.ag-theme-parchment .pouch-card,
+#view-alchemy.ag-theme-parchment .lore-card {
+  background: var(--ag-paper-card);
+  border-color: var(--ag-paper-line);
+  color: var(--ag-paper-ink);
+  box-shadow: none;
+}
+
+#view-alchemy.ag-theme-parchment .rcard-title {
+  color: var(--ag-paper-ink);
+}
+
+#view-alchemy.ag-theme-parchment .rcard-desc,
+#view-alchemy.ag-theme-parchment .heat-body p {
+  color: var(--ag-paper-muted);
+}
+
+#view-alchemy.ag-theme-parchment .rcard-foot {
+  border-top-color: var(--ag-paper-line);
+}
+
+/* ==========================================================================
+   KEYFRAMES & RESPONSIVE
+   ========================================================================== */
+@keyframes agSpinRing {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes agSpinRingRev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes agAuraBreath {
+  0%, 100% { transform: scale(0.94); opacity: 0.72; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes agFlameFlicker {
+  0% { transform: scaleY(0.92) scaleX(0.97); opacity: 0.86; }
+  100% { transform: scaleY(1.08) scaleX(1.03); opacity: 1; }
+}
+
+@keyframes agPulseDot {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+
+@keyframes agBubbleRise {
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  18% { opacity: 0.92; }
+  75% { opacity: 0.7; }
+  100% { transform: translateY(-96px) scale(1.2); opacity: 0; }
+}
+
+@keyframes agSteamRise {
+  0% { transform: translateY(0) scale(0.65); opacity: 0; }
+  25% { opacity: 0.55; }
+  100% { transform: translateY(-112px) scale(1.75); opacity: 0; }
+}
+
+@keyframes agLiquidShift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes agLiquidWave {
+  0% { background-position: 0 0; }
+  100% { background-position: 36px 0; }
+}
+
+@keyframes agOverdosePulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(34, 197, 94, 0.35),
+      0 0 34px -10px rgba(34, 197, 94, 0.45),
+      inset 0 0 28px -12px rgba(34, 197, 94, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(74, 222, 128, 0.65),
+      0 0 54px -6px rgba(34, 197, 94, 0.75),
+      inset 0 0 46px -10px rgba(34, 197, 94, 0.46);
+  }
+}
+
+@keyframes agVeinsThrob {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+
+@keyframes agFadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .ag-cauldron-stage {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+  .ag-cauldron-visual {
+    min-height: 230px;
+  }
+  .ag-origin-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .ag-origin-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .ag-heat-readout {
+    grid-template-columns: 1fr;
+  }
+  .ag-drink-btn.is-honey {
+    margin-left: 0;
+  }
+  .ag-origin-card {
+    grid-template-columns: 1fr;
+  }
+  .ag-origin-portrait {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-rune-ring,
+  .ag-rune-ring-inner,
+  .ag-cauldron-aura,
+  .ag-flame-wrap,
+  .ag-stage-dot,
+  .ag-bub,
+  .ag-steam,
+  .ag-tox-fill,
+  .ag-tox-fill::after,
+  .ag-tox-card.is-overdose,
+  .ag-veins-overlay {
+    animation: none !important;
+  }
+}

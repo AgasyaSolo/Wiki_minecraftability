@@ -19,10 +19,11 @@
   let origRenderCompareView = null;
 
   // =========================================================================
-  // 0. WEB AUDIO API PROCEDURAL SFX (window.IntelcoriaSFX)
+  // 0. WEB AUDIO API PROCEDURAL SFX (window.IntelcoriaSFX) — WAVE 3 LOUD/RICH
   // =========================================================================
   const IntelcoriaSFX = (function createSFXEngine() {
     let ctx = null;
+    let masterComp = null;
     let enabled = safeGetStorage(STORAGE_SFX_KEY, 'on') !== 'off';
     const lastPlayed = Object.create(null);
 
@@ -33,6 +34,11 @@
       if (!ctx) {
         try {
           ctx = new AudioCtx();
+          masterComp = ctx.createDynamicsCompressor();
+          masterComp.threshold.setValueAtTime(-10, ctx.currentTime);
+          masterComp.knee.setValueAtTime(12, ctx.currentTime);
+          masterComp.ratio.setValueAtTime(6, ctx.currentTime);
+          masterComp.connect(ctx.destination);
         } catch (_) {
           return null;
         }
@@ -43,33 +49,51 @@
       return ctx;
     }
 
+    // Reliably unlock AudioContext on first user gesture anywhere on page
+    function unlockOnGesture() {
+      ensureContext();
+    }
+    if (typeof document !== 'undefined') {
+      ['pointerdown', 'click', 'keydown'].forEach((evt) => {
+        document.addEventListener(evt, unlockOnGesture, { once: true, passive: true });
+      });
+    }
+
     function play(kind) {
       if (!enabled) return;
       const nowMs = Date.now();
-      if (lastPlayed[kind] && nowMs - lastPlayed[kind] < 110) return;
+      if (lastPlayed[kind] && nowMs - lastPlayed[kind] < 95) return;
       lastPlayed[kind] = nowMs;
 
       const c = ensureContext();
       if (!c) return;
+      const out = masterComp || c.destination;
       const t = c.currentTime;
 
       try {
         if (kind === 'click') {
-          // Crisp metallic switch tick
-          const osc = c.createOscillator();
+          // Crisp layered metallic switch tick (audible 0.24)
+          const osc1 = c.createOscillator();
+          const osc2 = c.createOscillator();
           const gain = c.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(1480, t);
-          osc.frequency.exponentialRampToValueAtTime(420, t + 0.045);
-          gain.gain.setValueAtTime(0.08, t);
-          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.05);
-          osc.connect(gain);
-          gain.connect(c.destination);
-          osc.start(t);
-          osc.stop(t + 0.055);
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(1680, t);
+          osc1.frequency.exponentialRampToValueAtTime(480, t + 0.055);
+          osc2.frequency.setValueAtTime(840, t);
+          osc2.frequency.exponentialRampToValueAtTime(240, t + 0.06);
+          gain.gain.setValueAtTime(0.24, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(out);
+          osc1.start(t);
+          osc2.start(t);
+          osc1.stop(t + 0.08);
+          osc2.stop(t + 0.08);
         } else if (kind === 'decrypt') {
-          // Mechanical lock click + crystalline rising chime
-          const notes = [659.25, 880, 1318.5];
+          // Mechanical lock + lush rising crystalline triad (0.25)
+          const notes = [587.33, 880, 1174.66, 1760];
           notes.forEach((freq, i) => {
             const osc = c.createOscillator();
             const gain = c.createGain();
@@ -77,64 +101,141 @@
             const st = t + i * 0.055;
             osc.frequency.setValueAtTime(freq, st);
             gain.gain.setValueAtTime(0.001, st);
-            gain.gain.linearRampToValueAtTime(0.065, st + 0.012);
-            gain.gain.exponentialRampToValueAtTime(0.0008, st + 0.24);
+            gain.gain.linearRampToValueAtTime(i === 3 ? 0.18 : 0.24, st + 0.014);
+            gain.gain.exponentialRampToValueAtTime(0.001, st + 0.34);
             osc.connect(gain);
-            gain.connect(c.destination);
+            gain.connect(out);
             osc.start(st);
-            osc.stop(st + 0.26);
+            osc.stop(st + 0.36);
           });
         } else if (kind === 'duel') {
-          // Deep resonant sub-bass impact
-          const osc = c.createOscillator();
-          const gain = c.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(118, t);
-          osc.frequency.exponentialRampToValueAtTime(34, t + 0.28);
-          gain.gain.setValueAtTime(0.18, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-          osc.connect(gain);
-          gain.connect(c.destination);
-          osc.start(t);
-          osc.stop(t + 0.34);
-        } else if (kind === 'ruben') {
-          // Crisp double clockwork escapement tick-tock
-          [0, 0.085].forEach((offset, idx) => {
+          // Deep resonant sub-bass impact + brassy mid punch (0.30)
+          const sub = c.createOscillator();
+          const punch = c.createOscillator();
+          const gSub = c.createGain();
+          const gPunch = c.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(132, t);
+          sub.frequency.exponentialRampToValueAtTime(36, t + 0.34);
+          gSub.gain.setValueAtTime(0.32, t);
+          gSub.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+          sub.connect(gSub);
+          gSub.connect(out);
+
+          punch.type = 'sawtooth';
+          const lp = c.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(720, t);
+          lp.frequency.exponentialRampToValueAtTime(140, t + 0.18);
+          punch.frequency.setValueAtTime(220, t);
+          punch.frequency.exponentialRampToValueAtTime(68, t + 0.18);
+          gPunch.gain.setValueAtTime(0.18, t);
+          gPunch.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          punch.connect(lp);
+          lp.connect(gPunch);
+          gPunch.connect(out);
+
+          sub.start(t);
+          punch.start(t);
+          sub.stop(t + 0.4);
+          punch.stop(t + 0.24);
+        } else if (kind === 'impact') {
+          // Heavy cinematic Domain Clash / Combat HUD slam (0.32)
+          const sub = c.createOscillator();
+          const gSub = c.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(160, t);
+          sub.frequency.exponentialRampToValueAtTime(28, t + 0.42);
+          gSub.gain.setValueAtTime(0.32, t);
+          gSub.gain.exponentialRampToValueAtTime(0.001, t + 0.46);
+          sub.connect(gSub);
+          gSub.connect(out);
+          sub.start(t);
+          sub.stop(t + 0.48);
+
+          const bufLen = Math.floor(c.sampleRate * 0.16);
+          const buf = c.createBuffer(1, bufLen, c.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            ch[i] = (Math.sin(i * 0.19) + Math.cos(i * 0.43)) * 0.5 * (1 - i / bufLen);
+          }
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          const bp = c.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(980, t);
+          bp.Q.setValueAtTime(1.4, t);
+          const gN = c.createGain();
+          gN.gain.setValueAtTime(0.24, t);
+          gN.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          src.connect(bp);
+          bp.connect(gN);
+          gN.connect(out);
+          src.start(t);
+          src.stop(t + 0.18);
+        } else if (kind === 'bubble') {
+          // Alchemy cauldron resonant liquid bubble double-pop (0.26)
+          [0, 0.095].forEach((offset, idx) => {
             const osc = c.createOscillator();
             const gain = c.createGain();
-            osc.type = 'square';
             const st = t + offset;
-            osc.frequency.setValueAtTime(idx === 0 ? 1920 : 1540, st);
-            osc.frequency.exponentialRampToValueAtTime(520, st + 0.022);
-            gain.gain.setValueAtTime(0.055, st);
-            gain.gain.exponentialRampToValueAtTime(0.0008, st + 0.028);
+            osc.type = 'sine';
+            const f0 = idx === 0 ? 310 : 420;
+            const f1 = idx === 0 ? 780 : 1040;
+            osc.frequency.setValueAtTime(f0, st);
+            osc.frequency.exponentialRampToValueAtTime(f1, st + 0.085);
+            gain.gain.setValueAtTime(0.001, st);
+            gain.gain.linearRampToValueAtTime(idx === 0 ? 0.26 : 0.2, st + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, st + 0.11);
             osc.connect(gain);
-            gain.connect(c.destination);
+            gain.connect(out);
             osc.start(st);
-            osc.stop(st + 0.032);
+            osc.stop(st + 0.12);
+          });
+        } else if (kind === 'ruben') {
+          // Crisp double clockwork escapement tick-tock + chime overtone (0.26)
+          [0, 0.095].forEach((offset, idx) => {
+            const osc = c.createOscillator();
+            const bell = c.createOscillator();
+            const gain = c.createGain();
+            const st = t + offset;
+            osc.type = 'square';
+            bell.type = 'sine';
+            osc.frequency.setValueAtTime(idx === 0 ? 2100 : 1620, st);
+            osc.frequency.exponentialRampToValueAtTime(540, st + 0.032);
+            bell.frequency.setValueAtTime(idx === 0 ? 1318.5 : 1046.5, st);
+            gain.gain.setValueAtTime(0.24, st);
+            gain.gain.exponentialRampToValueAtTime(0.001, st + 0.09);
+            osc.connect(gain);
+            bell.connect(gain);
+            gain.connect(out);
+            osc.start(st);
+            bell.start(st);
+            osc.stop(st + 0.1);
+            bell.stop(st + 0.1);
           });
         } else if (kind === 'glitch') {
-          // Short filtered digital noise burst + bit-stepped square chirp
-          const bufLen = Math.floor(c.sampleRate * 0.11);
+          // Crisp filtered digital noise burst + bit-stepped square chirp (0.28)
+          const bufLen = Math.floor(c.sampleRate * 0.14);
           const buffer = c.createBuffer(1, bufLen, c.sampleRate);
           const data = buffer.getChannelData(0);
           for (let i = 0; i < bufLen; i++) {
-            data[i] = (i % 6 < 3 ? 1 : -1) * (Math.sin(i * 0.37) * 0.65);
+            data[i] = (i % 6 < 3 ? 1 : -1) * (Math.sin(i * 0.37) * 0.85);
           }
           const src = c.createBufferSource();
           src.buffer = buffer;
           const filter = c.createBiquadFilter();
           filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(2200, t);
-          filter.Q.setValueAtTime(2.4, t);
+          filter.frequency.setValueAtTime(2100, t);
+          filter.Q.setValueAtTime(2.0, t);
           const gain = c.createGain();
-          gain.gain.setValueAtTime(0.09, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+          gain.gain.setValueAtTime(0.28, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
           src.connect(filter);
           filter.connect(gain);
-          gain.connect(c.destination);
+          gain.connect(out);
           src.start(t);
-          src.stop(t + 0.12);
+          src.stop(t + 0.15);
         }
       } catch (_) {
         // never throw on audio restrictions
@@ -156,7 +257,7 @@
         enabled = Boolean(v);
         safeSetStorage(STORAGE_SFX_KEY, enabled ? 'on' : 'off');
         syncButtonUI();
-        if (enabled) play('click');
+        if (enabled) play('decrypt');
       },
       toggle() {
         this.setEnabled(!enabled);
@@ -431,12 +532,12 @@
               </button>
               <button type="button" class="ed-reel-btn" data-ed-open-reel="1">
                 <span>&#9654;</span>
-                <span>HyperFrames Reel</span>
+                <span>Кинотеатр Reel</span>
               </button>
-              <a href="hyperframes-reel/short-sideros-ruben.html" target="_blank" rel="noopener" class="ed-short-btn" title="Открыть вертикальный 9:16 ролик Сидерос × Рубен">
+              <button type="button" class="ed-short-btn" data-ed-open-short="1" title="Открыть вертикальный 9:16 ролик Сидерос × Рубен">
                 <span>&#128241;</span>
                 <span>9:16 Short</span>
-              </a>
+              </button>
             </div>
           </div>
 
@@ -518,7 +619,18 @@
 
     const reelBtn = stage.querySelector('[data-ed-open-reel]');
     if (reelBtn) {
-      reelBtn.addEventListener('click', () => openHyperFramesReel());
+      reelBtn.addEventListener('click', () => {
+        IntelcoriaSFX.play('duel');
+        openHyperFramesTheater('trailer');
+      });
+    }
+
+    const shortBtn = stage.querySelector('[data-ed-open-short]');
+    if (shortBtn) {
+      shortBtn.addEventListener('click', () => {
+        IntelcoriaSFX.play('ruben');
+        openHyperFramesTheater('short');
+      });
     }
 
     stage.querySelectorAll('[data-ed-stage-step]').forEach((btn) => {
@@ -631,7 +743,8 @@
         <div class="ed-toolbar-group">
           <span class="tier-badge tier-${escHtml(k.tier || 'A')}">Тир ${escHtml(k.tier || 'A')}</span>
           <span class="badge badge-ok">Total PBS ${Number(k.total || 0).toFixed(1)} (${escHtml(k.diff || '0%')})</span>
-          ${dossierMode === 'poster' ? `<button type="button" class="ed-export-btn" data-ed-export-png="${escHtml(k.tag)}">&#128229; Скачать постер (PNG)</button>` : ''}
+          <button type="button" class="ed-hero-reel-cta" data-ed-hero-reel="${escHtml(k.tag)}">&#9654; Смотреть Reel (10с)</button>
+          ${dossierMode === 'poster' ? `<button type="button" class="ed-export-btn" data-ed-export-png="${escHtml(k.tag)}">&#128229; PNG</button>` : ''}
           <button type="button" class="btn" style="padding:5px 10px;font-size:0.75rem;" onclick="openCompareWith('${escHtml(k.tag)}')">&#9876;&#65039; Сравнить</button>
           <button type="button" class="ed-nav-arrow" data-ed-kit-step="-1" title="Предыдущий персонаж" aria-label="Предыдущий персонаж">&larr;</button>
           <span class="ed-toolbar-index">${idxStr} / ${totalStr}</span>
@@ -672,12 +785,54 @@
       });
     });
 
-      container.querySelectorAll('[data-ed-export-png]').forEach((btn) => {
+    container.querySelectorAll('[data-ed-hero-reel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.getAttribute('data-ed-hero-reel');
+        openHeroReel(tag);
+      });
+    });
+
+    container.querySelectorAll('[data-ed-export-png]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tag = btn.getAttribute('data-ed-export-png');
         exportPosterPng(tag, btn);
       });
     });
+
+    // Inline Personal Hero Reel Mini-Card controls
+    const inlineCard = container.querySelector('.ed-hero-reel-card');
+    if (inlineCard) {
+      const hTag = inlineCard.getAttribute('data-ed-hrc-tag');
+      const hStage = inlineCard.querySelector('.ed-hrc-stage');
+      const playInlineBtn = inlineCard.querySelector('[data-ed-hrc-play]');
+      const stopInlineBtn = inlineCard.querySelector('[data-ed-hrc-stop]');
+      const fsBtn = inlineCard.querySelector('[data-ed-hrc-fs]');
+      const origStageHtml = hStage ? hStage.innerHTML : '';
+
+      const startInline = () => {
+        if (!hStage || hStage.dataset.playing === '1') return;
+        IntelcoriaSFX.play('duel');
+        hStage.dataset.playing = '1';
+        hStage.innerHTML = `<iframe class="ed-hrc-iframe" src="hyperframes-reel/hero.html?tag=${encodeURIComponent(hTag)}&autoplay=1" allow="autoplay" allowfullscreen title="HyperFrames Reel ${escHtml(hTag)}"></iframe>`;
+        if (stopInlineBtn) stopInlineBtn.classList.remove('hidden');
+      };
+
+      const stopInline = () => {
+        if (!hStage) return;
+        hStage.dataset.playing = '0';
+        hStage.innerHTML = origStageHtml;
+        const k = KITS.find((x) => x.tag === hTag);
+        if (k) {
+          attachSafeFallback(hStage.querySelector('img[data-ed-fb="hrc-scene"]'), getSceneFallback(getFactionSafe(k.tag).id));
+        }
+        if (stopInlineBtn) stopInlineBtn.classList.add('hidden');
+      };
+
+      if (hStage) hStage.addEventListener('click', startInline);
+      if (playInlineBtn) playInlineBtn.addEventListener('click', startInline);
+      if (stopInlineBtn) stopInlineBtn.addEventListener('click', stopInline);
+      if (fsBtn) fsBtn.addEventListener('click', () => openHeroReel(hTag));
+    }
 
     container.querySelectorAll('[data-ed-kit-step]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -930,6 +1085,27 @@
       </article>
 
       <div class="ed-post-spread" style="--kc:${escHtml(k.color)}">
+        <div class="ed-hero-reel-card" data-ed-hrc-tag="${escHtml(k.tag)}" style="--kc:${escHtml(k.color)}">
+          <div class="ed-hrc-head">
+            <div class="ed-hrc-title">
+              <span>&#127916;</span>
+              <span>Персональный HyperFrames Reel (10с) &bull; ${escHtml(k.name)}</span>
+            </div>
+            <div class="ed-hrc-actions">
+              <button type="button" class="ed-hrc-btn" data-ed-hrc-play="1">&#9654; Играть здесь</button>
+              <button type="button" class="ed-hrc-btn hidden" data-ed-hrc-stop="1">&#9209; Стоп</button>
+              <button type="button" class="ed-hrc-btn" data-ed-hrc-fs="1">&#9974; На весь экран</button>
+            </div>
+          </div>
+          <div class="ed-hrc-stage" title="Нажми для запуска персонального 10с рила">
+            <img class="ed-hrc-thumb" src="${escHtml(sceneSrc)}" alt="${escHtml(k.name)} — превью ролика" data-ed-fb="hrc-scene">
+            <div class="ed-hrc-overlay">
+              <div class="ed-hrc-play-circle">&#9654;</div>
+              <div class="ed-hrc-caption">${escHtml(idxStr)} // ${escHtml(k.name)}</div>
+              <div class="ed-hrc-sub">HYPERFRAMES 10S MOTION SHOWCASE &bull; СО ЗВУКОМ</div>
+            </div>
+          </div>
+        </div>
         ${dialoguesHtml}
         ${loreHtml}
         <div class="hs-note">${escHtml(k.note)}</div>
@@ -1011,6 +1187,7 @@
       const sceneFb = getSceneFallback(fac.id);
       attachSafeFallback(container.querySelector('img[data-ed-fb="portrait"]'), k.img || sceneFb);
       attachSafeFallback(container.querySelector('img[data-ed-fb="scene"]'), sceneFb);
+      attachSafeFallback(container.querySelector('img[data-ed-fb="hrc-scene"]'), sceneFb);
       bindDossierToolbarEvents(container);
       bindPosterTilt(container.querySelector('.ed-poster'));
       animatePosterZine(container);
@@ -1480,23 +1657,26 @@
   }
 
   // =========================================================================
-  // C. INTERACTIVE FULL-SCREEN HYPERFRAMES GSAP REEL MODAL
+  // C. UNIFIED FULLSCREEN «КИНОТЕАТР HYPERFRAMES» (IFRAME THEATER PLAYER)
   // =========================================================================
-  function ensureReelModal() {
+  let theaterTab = 'trailer'; // 'trailer' | 'short' | 'hero'
+  let theaterHeroTag = 'sideros';
+
+  function getTheaterSrc(tab, tag) {
+    if (tab === 'short') return 'hyperframes-reel/short-sideros-ruben.html?autoplay=1';
+    if (tab === 'hero') return `hyperframes-reel/hero.html?tag=${encodeURIComponent(tag || 'sideros')}&autoplay=1`;
+    return 'hyperframes-reel/index.html?autoplay=1';
+  }
+
+  function getTheaterDirectUrl(tab, tag) {
+    if (tab === 'short') return 'hyperframes-reel/short-sideros-ruben.html';
+    if (tab === 'hero') return `hyperframes-reel/hero.html?tag=${encodeURIComponent(tag || 'sideros')}`;
+    return 'hyperframes-reel/index.html';
+  }
+
+  function ensureTheaterModal() {
     let modal = document.getElementById('edReelModal');
     if (modal) return modal;
-
-    const pillars = [
-      { num: '01', name: 'СИДЕРОС', role: 'Четыре Силы • Ядро Токамака', color: '#f97316', img: 'assets/lore/chap_1_rift.jpg' },
-      { num: '02', name: 'АГАСЬЯ', role: 'Ось Баланса • Пробуждение', color: '#fb7185', img: 'assets/lore/chap_3_agasya.jpg' },
-      { num: '03', name: 'АБИЛИЕР', role: 'Архитектор Кодекса • Тишина', color: '#818cf8', img: 'assets/lore/chap_4_abilier.jpg' },
-      { num: '04', name: 'КАСТЕР', role: 'Хранитель Памяти • 12 Эпох', color: '#38bdf8', img: 'assets/lore/chap_5_caster.jpg' }
-    ];
-
-    const factions =
-      typeof LORE_FACTIONS !== 'undefined' && LORE_FACTIONS.length
-        ? LORE_FACTIONS
-        : [];
 
     const kitsList = typeof KITS !== 'undefined' && Array.isArray(KITS) ? KITS : [];
 
@@ -1505,115 +1685,38 @@
     modal.className = 'ed-reel-modal';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', 'Intelcoria HyperFrames Motion Showcase');
+    modal.setAttribute('aria-label', 'Кинотеатр HyperFrames — Intelcoria');
 
     modal.innerHTML = `
-      <div class="ed-reel-shell">
-        <div class="ed-reel-header">
-          <span>HYPERFRAMES MOTION SHOWCASE // INTELCORIA 26.3</span>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <a href="hyperframes-reel/index.html" target="_blank" rel="noopener" class="ed-reel-close" style="text-decoration:none;">&#8599; Standalone Reel</a>
+      <div class="ed-theater-shell">
+        <div class="ed-theater-bar">
+          <div class="ed-theater-tabs" role="tablist" aria-label="Выбор ролика HyperFrames">
+            <button type="button" class="ed-theater-tab" data-ed-th-tab="trailer">&#127916; 16:9 Трейлер</button>
+            <button type="button" class="ed-theater-tab" data-ed-th-tab="short">&#128241; 9:16 Сидерос &amp; Рубен</button>
+            <button type="button" class="ed-theater-tab" data-ed-th-tab="hero">&#9889; Рилы 17 героев</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <a href="hyperframes-reel/index.html" target="_blank" rel="noopener" class="ed-reel-close" id="edTheaterDirectLink" style="text-decoration:none;">&#8599; Открыть отдельно</a>
             <button type="button" class="ed-reel-close" id="edReelCloseBtn">&#10005; Закрыть</button>
           </div>
         </div>
 
-        <div class="ed-reel-stage" id="edReelStage">
-          <!-- SCENE 1: 0.0s - 4.5s -->
-          <div class="ed-reel-scene" id="edReelS1">
-            <div class="ed-rs1-bg"></div>
-            <svg class="ed-rs1-rings" viewBox="0 0 400 400" fill="none" aria-hidden="true">
-              <circle cx="200" cy="200" r="185" stroke="#818cf8" stroke-width="1" stroke-dasharray="6 8"/>
-              <circle cx="200" cy="200" r="142" stroke="#38bdf8" stroke-width="1.2"/>
-              <circle cx="200" cy="200" r="95" stroke="#fb7185" stroke-width="0.9" stroke-dasharray="3 6"/>
-            </svg>
-            <div class="ed-rs1-content">
-              <div class="ed-rs1-kicker ed-r1-el">ARCHIVE EDITION // MC 26.3 // 01 — 17</div>
-              <h2 class="ed-rs1-title ed-r1-el">ИНТЕЛКОРИЯ</h2>
-              <div class="ed-rs1-sub ed-r1-el">Четыре Столпа &bull; Четыре Фракции &bull; Семнадцать Чемпионов</div>
-            </div>
-          </div>
-
-          <!-- SCENE 2: 4.5s - 9.5s -->
-          <div class="ed-reel-scene" id="edReelS2">
-            <div class="ed-rs-sec-head ed-r2-head">
-              <span class="ed-rs-sec-title">ЧЕТЫРЕ СТОЛПА ТЕТРАРХИИ</span>
-              <span class="ed-rs-sec-tag">SCENE 02 // 04.5S — 09.5S</span>
-            </div>
-            <div class="ed-rs-grid-4">
-              ${pillars
-                .map(
-                  (p) => `
-                    <div class="ed-rs-card ed-r2-card" style="--rc:${p.color}">
-                      <img src="${p.img}" alt="${escHtml(p.name)}">
-                      <div class="ed-rs-card-inner">
-                        <div class="ed-rs-card-num">ПРОТОКОЛ ${p.num}</div>
-                        <div class="ed-rs-card-title">${escHtml(p.name)}</div>
-                        <div class="ed-rs-card-desc">${escHtml(p.role)}</div>
-                      </div>
-                    </div>
-                  `
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <!-- SCENE 3: 9.5s - 14.0s -->
-          <div class="ed-reel-scene" id="edReelS3">
-            <div class="ed-rs-sec-head ed-r3-head">
-              <span class="ed-rs-sec-title">ЧЕТЫРЕ ФРАКЦИИ АРЕНЫ</span>
-              <span class="ed-rs-sec-tag">SCENE 03 // 09.5S — 14.0S</span>
-            </div>
-            <div class="ed-rs-grid-4">
-              ${factions
-                .map(
-                  (f, fi) => `
-                    <div class="ed-rs-card ed-r3-card" style="--rc:${escHtml(f.color)}">
-                      <img src="${escHtml(getSceneFallback(f.id))}" alt="${escHtml(f.name)}">
-                      <div class="ed-rs-card-inner">
-                        <div class="ed-rs-card-num">${pad2(fi + 1)} // ${escHtml(f.tag)}</div>
-                        <div class="ed-rs-card-title">${escHtml(f.name)}</div>
-                        <div class="ed-rs-card-desc">${escHtml(f.motto)}</div>
-                      </div>
-                    </div>
-                  `
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <!-- SCENE 4: 14.0s - 18.0s -->
-          <div class="ed-reel-scene" id="edReelS4">
-            <div class="ed-rs-sec-head ed-r4-head">
-              <span class="ed-rs-sec-title">17 ЧЕМПИОНОВ ИНТЕЛКОРИИ</span>
-              <span class="ed-rs-sec-tag">НАЖМИ НА ЛЮБОГО ДЛЯ ДОСЬЕ</span>
-            </div>
-            <div class="ed-rs-roster">
-              ${kitsList
-                .map(
-                  (k, ki) => `
-                    <button type="button" class="ed-rs-champ ed-r4-card" style="--rc:${escHtml(k.color)}" data-ed-reel-kit="${escHtml(k.tag)}">
-                      ${k.img ? `<img src="${escHtml(k.img)}" alt="${escHtml(k.name)}">` : ''}
-                      <div style="min-width:0;">
-                        <div class="ed-rs-champ-idx">${pad2(ki + 1)} &middot; ${escHtml(k.tier || 'A')}</div>
-                        <div class="ed-rs-champ-name">${escHtml(k.name)}</div>
-                      </div>
-                    </button>
-                  `
-                )
-                .join('')}
-            </div>
-          </div>
+        <div class="ed-theater-heroes hidden" id="edTheaterHeroes" aria-label="Быстрый выбор героя">
+          ${kitsList
+            .map(
+              (k, ki) => `
+                <button type="button" class="ed-th-hero-chip" style="--hc:${escHtml(k.color)}" data-ed-th-hero="${escHtml(k.tag)}">
+                  <span class="ed-th-hero-dot"></span>
+                  <span>${pad2(ki + 1)} ${escHtml(k.name)}</span>
+                </button>
+              `
+            )
+            .join('')}
         </div>
 
-        <div class="ed-reel-controls">
-          <button type="button" class="ed-reel-play" id="edReelPlayBtn">&#10074;&#10074; Пауза</button>
-          <input type="range" class="ed-reel-range" id="edReelRange" min="0" max="${REEL_DURATION}" step="0.05" value="0" aria-label="Таймлайн ролика">
-          <span class="ed-reel-time" id="edReelTime">00.0s / 18.0s</span>
-          <div class="ed-reel-jumps">
-            <button type="button" class="ed-reel-jump" data-ed-jump="0">01 Интро</button>
-            <button type="button" class="ed-reel-jump" data-ed-jump="4.6">02 Столпы</button>
-            <button type="button" class="ed-reel-jump" data-ed-jump="9.6">03 Фракции</button>
-            <button type="button" class="ed-reel-jump" data-ed-jump="14.2">04 Чемпионы</button>
+        <div class="ed-theater-viewport">
+          <div class="ed-theater-frame-wrap" id="edTheaterFrameWrap">
+            <iframe class="ed-theater-iframe" id="edTheaterIframe" src="about:blank" allow="autoplay" allowfullscreen title="Кинотеатр HyperFrames"></iframe>
           </div>
         </div>
       </div>
@@ -1621,30 +1724,24 @@
 
     document.body.appendChild(modal);
 
-    // Bind modal controls
     modal.querySelector('#edReelCloseBtn').addEventListener('click', closeHyperFramesReel);
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeHyperFramesReel();
     });
-    modal.querySelector('#edReelPlayBtn').addEventListener('click', toggleReelPlay);
 
-    const range = modal.querySelector('#edReelRange');
-    range.addEventListener('input', () => {
-      setReelTime(parseFloat(range.value) || 0);
-    });
-
-    modal.querySelectorAll('[data-ed-jump]').forEach((btn) => {
+    modal.querySelectorAll('[data-ed-th-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        setReelTime(parseFloat(btn.getAttribute('data-ed-jump')) || 0);
+        const nextTab = btn.getAttribute('data-ed-th-tab');
+        IntelcoriaSFX.play(nextTab === 'short' ? 'ruben' : 'click');
+        setTheaterState(nextTab, theaterHeroTag);
       });
     });
 
-    modal.querySelectorAll('[data-ed-reel-kit]').forEach((btn) => {
+    modal.querySelectorAll('[data-ed-th-hero]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const tag = btn.getAttribute('data-ed-reel-kit');
-        closeHyperFramesReel();
-        if (typeof goView === 'function') goView('kits');
-        if (typeof selectKit === 'function') selectKit(tag);
+        const tag = btn.getAttribute('data-ed-th-hero');
+        playHeroSound(tag);
+        setTheaterState('hero', tag);
       });
     });
 
@@ -1654,125 +1751,78 @@
       }
     });
 
-    buildReelTimeline(modal);
     return modal;
   }
 
-  function buildReelTimeline(modal) {
-    if (typeof window.gsap === 'undefined') return;
-    if (reelTl) {
-      reelTl.kill();
-      reelTl = null;
-    }
-    const gsap = window.gsap;
-    const s1 = modal.querySelector('#edReelS1');
-    const s2 = modal.querySelector('#edReelS2');
-    const s3 = modal.querySelector('#edReelS3');
-    const s4 = modal.querySelector('#edReelS4');
+  function setTheaterState(tab, heroTag) {
+    const modal = ensureTheaterModal();
+    theaterTab = tab || 'trailer';
+    if (heroTag) theaterHeroTag = heroTag;
 
-    reelTl = gsap.timeline({ paused: true });
-
-    // Scene 1: 0.0 -> 4.5
-    reelTl
-      .set([s1, s2, s3, s4], { opacity: 0 }, 0)
-      .to(s1, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0)
-      .fromTo(modal.querySelectorAll('.ed-r1-el'), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, stagger: 0.16, ease: 'power3.out' }, 0.15)
-      .fromTo(modal.querySelector('.ed-rs1-rings'), { scale: 0.72, rotation: -24, opacity: 0 }, { scale: 1.05, rotation: 36, opacity: 0.38, duration: 4.0, ease: 'none' }, 0.1)
-      .to(s1, { opacity: 0, duration: 0.4, ease: 'power2.in' }, 4.1);
-
-    // Scene 2: 4.5 -> 9.5
-    reelTl
-      .to(s2, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 4.45)
-      .fromTo(modal.querySelector('.ed-r2-head'), { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }, 4.55)
-      .fromTo(modal.querySelectorAll('.ed-r2-card'), { y: 30, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.65, stagger: 0.12, ease: 'power3.out' }, 4.75)
-      .to(s2, { opacity: 0, duration: 0.4, ease: 'power2.in' }, 9.1);
-
-    // Scene 3: 9.5 -> 14.0
-    reelTl
-      .to(s3, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 9.45)
-      .fromTo(modal.querySelector('.ed-r3-head'), { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }, 9.55)
-      .fromTo(modal.querySelectorAll('.ed-r3-card'), { y: 28, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.62, stagger: 0.11, ease: 'power3.out' }, 9.75)
-      .to(s3, { opacity: 0, duration: 0.4, ease: 'power2.in' }, 13.6);
-
-    // Scene 4: 14.0 -> 18.0
-    reelTl
-      .to(s4, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 13.95)
-      .fromTo(modal.querySelector('.ed-r4-head'), { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }, 14.05)
-      .fromTo(modal.querySelectorAll('.ed-r4-card'), { y: 18, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, stagger: 0.045, ease: 'power2.out' }, 14.2)
-      .to({}, { duration: 0.01 }, REEL_DURATION);
-  }
-
-  function updateReelUI(t) {
-    const modal = document.getElementById('edReelModal');
-    if (!modal) return;
-    const range = modal.querySelector('#edReelRange');
-    const timeEl = modal.querySelector('#edReelTime');
-    if (range) range.value = t.toFixed(2);
-    if (timeEl) timeEl.textContent = `${t.toFixed(1).padStart(4, '0')}s / ${REEL_DURATION.toFixed(1)}s`;
-
-    const activeSceneIdx = t < 4.5 ? 0 : t < 9.5 ? 1 : t < 14.0 ? 2 : 3;
-    modal.querySelectorAll('.ed-reel-scene').forEach((sc, i) => {
-      sc.classList.toggle('is-active', i === activeSceneIdx);
-      if (!reelTl) {
-        sc.style.opacity = i === activeSceneIdx ? '1' : '0';
-      }
+    modal.querySelectorAll('[data-ed-th-tab]').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-ed-th-tab') === theaterTab);
     });
-    modal.querySelectorAll('.ed-reel-jump').forEach((btn, i) => {
-      btn.classList.toggle('active', i === activeSceneIdx);
-    });
-  }
 
-  function setReelTime(t) {
-    reelTime = Math.max(0, Math.min(REEL_DURATION, t));
-    if (reelTl) {
-      reelTl.time(reelTime);
+    const heroStrip = modal.querySelector('#edTheaterHeroes');
+    if (heroStrip) {
+      heroStrip.classList.toggle('hidden', theaterTab !== 'hero');
+      heroStrip.querySelectorAll('[data-ed-th-hero]').forEach((chip) => {
+        const isAct = chip.getAttribute('data-ed-th-hero') === theaterHeroTag;
+        chip.classList.toggle('active', isAct);
+        if (isAct && theaterTab === 'hero') {
+          try {
+            chip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          } catch (_) {}
+        }
+      });
     }
-    updateReelUI(reelTime);
-  }
 
-  function reelTick(ts) {
-    if (!reelPlaying) return;
-    if (!reelLastTs) reelLastTs = ts;
-    const dt = Math.min(0.1, (ts - reelLastTs) / 1000);
-    reelLastTs = ts;
-    let next = reelTime + dt;
-    if (next >= REEL_DURATION) next = 0;
-    setReelTime(next);
-    reelRafId = window.requestAnimationFrame(reelTick);
-  }
-
-  function setReelPlaying(play) {
-    reelPlaying = play;
-    const btn = document.getElementById('edReelPlayBtn');
-    if (btn) btn.innerHTML = play ? '&#10074;&#10074; Пауза' : '&#9654; Играть';
-    if (reelRafId) {
-      window.cancelAnimationFrame(reelRafId);
-      reelRafId = null;
+    const wrap = modal.querySelector('#edTheaterFrameWrap');
+    if (wrap) {
+      wrap.classList.toggle('is-vertical', theaterTab === 'short');
     }
-    if (play) {
-      reelLastTs = 0;
-      reelRafId = window.requestAnimationFrame(reelTick);
+
+    const directLink = modal.querySelector('#edTheaterDirectLink');
+    if (directLink) {
+      directLink.href = getTheaterDirectUrl(theaterTab, theaterHeroTag);
+    }
+
+    const iframe = modal.querySelector('#edTheaterIframe');
+    if (iframe) {
+      iframe.src = getTheaterSrc(theaterTab, theaterHeroTag);
     }
   }
 
-  function toggleReelPlay() {
-    setReelPlaying(!reelPlaying);
+  function openHyperFramesTheater(tab, heroTag) {
+    const modal = ensureTheaterModal();
+    modal.classList.add('open');
+    document.body.classList.add('modal-open');
+    setTheaterState(tab || 'trailer', heroTag || theaterHeroTag);
   }
 
   function openHyperFramesReel() {
-    const modal = ensureReelModal();
-    modal.classList.add('open');
-    document.body.classList.add('modal-open');
-    setReelTime(0);
-    setReelPlaying(true);
+    openHyperFramesTheater('trailer');
+  }
+
+  function openHeroReel(tag) {
+    const targetTag = tag || (typeof selectedKitTag !== 'undefined' ? selectedKitTag : 'sideros');
+    playHeroSound(targetTag);
+    openHyperFramesTheater('hero', targetTag);
   }
 
   function closeHyperFramesReel() {
     const modal = document.getElementById('edReelModal');
-    if (modal) modal.classList.remove('open');
+    if (modal) {
+      modal.classList.remove('open');
+      const iframe = modal.querySelector('#edTheaterIframe');
+      if (iframe) iframe.src = 'about:blank';
+    }
     document.body.classList.remove('modal-open');
-    setReelPlaying(false);
   }
+
+  // Expose global hero reel & theater openers for combat-hud and inline buttons
+  window.openHeroReel = openHeroReel;
+  window.openHyperFramesTheater = openHyperFramesTheater;
 
   // =========================================================================
   // BOOTSTRAP
@@ -1795,6 +1845,8 @@
     // Expose safe public hooks
     window.IntelcoriaEditorial = {
       openReel: openHyperFramesReel,
+      openTheater: openHyperFramesTheater,
+      openHeroReel,
       closeReel: closeHyperFramesReel,
       exportPosterPng,
       sfx: IntelcoriaSFX,
