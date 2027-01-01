@@ -23,7 +23,26 @@
     '.faction-card',
     '.quiz-opt',
     '.ed-codex-skill',
-    '.ed-hero-stage'
+    '.ed-hero-stage',
+    '.ov-bcard',
+    '.ov-fcard',
+    '.ov-qs'
+  ].join(', ');
+
+  var AMBIENT_INTERACTIVE_SELECTOR = [
+    'a',
+    'button',
+    '[role="tab"]',
+    '[role="button"]',
+    '.portal-card',
+    '.kit-card',
+    '.rcard',
+    '.faction-card',
+    '.ed-codex-skill',
+    '.ov-bcard',
+    '.ov-fcard',
+    '.ov-tile',
+    '.quiz-opt'
   ].join(', ');
 
   var PRESS_SELECTOR = [
@@ -145,10 +164,15 @@
   }
 
   /* --------------------------------------------------------------------------
-     1. MAGNETIC CURSOR HAIRLINE HIGHLIGHT (rAF-throttled, desktop only)
+     1. MAGNETIC CURSOR HAIRLINE HIGHLIGHT (rAF-throttled, scroll-locked)
      -------------------------------------------------------------------------- */
   var activeSpotEl = null;
-  var pendingSpotEvent = null;
+  var pendingSpotTarget = null;
+  var pendingSpotFromScroll = false;
+  var lastClientX = -9999;
+  var lastClientY = -9999;
+  var hasPointer = false;
+  var pointerActive = false;
   var spotRafId = 0;
 
   function clearSpot() {
@@ -160,15 +184,32 @@
 
   function flushSpot() {
     spotRafId = 0;
-    var evt = pendingSpotEvent;
-    pendingSpotEvent = null;
-    if (!evt || prefersReducedMotion() || !hasFinePointer()) {
+    if (!hasPointer || !pointerActive || prefersReducedMotion() || !hasFinePointer()) {
       clearSpot();
       return;
     }
 
-    var target = evt.target && evt.target.closest ? evt.target.closest(SPOT_SELECTOR) : null;
+    var baseEl = pendingSpotFromScroll
+      ? document.elementFromPoint(lastClientX, lastClientY)
+      : pendingSpotTarget;
+    pendingSpotTarget = null;
+    pendingSpotFromScroll = false;
+
+    var target = baseEl && baseEl.closest ? baseEl.closest(SPOT_SELECTOR) : null;
     if (!target || isLightModeSurface(target)) {
+      clearSpot();
+      return;
+    }
+
+    var rect = target.getBoundingClientRect();
+    if (
+      !rect.width ||
+      !rect.height ||
+      lastClientX < rect.left - 2 ||
+      lastClientX > rect.right + 2 ||
+      lastClientY < rect.top - 2 ||
+      lastClientY > rect.bottom + 2
+    ) {
       clearSpot();
       return;
     }
@@ -178,12 +219,21 @@
     }
     activeSpotEl = target;
 
-    var rect = target.getBoundingClientRect();
-    var mx = evt.clientX - rect.left;
-    var my = evt.clientY - rect.top;
+    var mx = lastClientX - rect.left;
+    var my = lastClientY - rect.top;
     target.style.setProperty('--mx', mx.toFixed(1) + 'px');
     target.style.setProperty('--my', my.toFixed(1) + 'px');
     target.classList.add('mt-spot-active');
+  }
+
+  function scheduleSpotFromScroll() {
+    if (!hasPointer || !pointerActive || prefersReducedMotion() || !hasFinePointer()) {
+      return;
+    }
+    pendingSpotFromScroll = true;
+    if (!spotRafId) {
+      spotRafId = window.requestAnimationFrame(flushSpot);
+    }
   }
 
   function bindSpotlight() {
@@ -193,7 +243,12 @@
         if (evt.pointerType === 'touch' || prefersReducedMotion() || !hasFinePointer()) {
           return;
         }
-        pendingSpotEvent = evt;
+        lastClientX = evt.clientX;
+        lastClientY = evt.clientY;
+        hasPointer = true;
+        pointerActive = true;
+        pendingSpotTarget = evt.target;
+        pendingSpotFromScroll = false;
         if (!spotRafId) {
           spotRafId = window.requestAnimationFrame(flushSpot);
         }
@@ -201,9 +256,139 @@
       { passive: true }
     );
 
-    document.documentElement.addEventListener('pointerleave', clearSpot, { passive: true });
-    window.addEventListener('blur', clearSpot, { passive: true });
-    window.addEventListener('scroll', clearSpot, { passive: true, capture: true });
+    document.documentElement.addEventListener(
+      'pointerleave',
+      function () {
+        pointerActive = false;
+        clearSpot();
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'blur',
+      function () {
+        pointerActive = false;
+        clearSpot();
+      },
+      { passive: true }
+    );
+    document.addEventListener(
+      'pointerdown',
+      function (evt) {
+        if (evt.pointerType === 'touch') {
+          pointerActive = false;
+          clearSpot();
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener('scroll', scheduleSpotFromScroll, { passive: true, capture: true });
+    window.addEventListener('wheel', scheduleSpotFromScroll, { passive: true });
+    window.addEventListener('resize', scheduleSpotFromScroll, { passive: true });
+  }
+
+  /* --------------------------------------------------------------------------
+     1B. SOFT SITE-WIDE AMBIENT CURSOR GLOW (#mtAmbientCursor, 0% idle CPU)
+     -------------------------------------------------------------------------- */
+  var ambientEl = null;
+  var ambRafId = 0;
+  var ambTargetX = -999;
+  var ambTargetY = -999;
+  var ambCurX = -999;
+  var ambCurY = -999;
+  var ambInitialized = false;
+
+  function hideAmbient() {
+    if (ambientEl) {
+      ambientEl.classList.remove('is-visible', 'is-interactive');
+    }
+  }
+
+  function stepAmbient() {
+    ambRafId = 0;
+    if (!ambientEl || prefersReducedMotion() || !hasFinePointer()) return;
+    var dx = ambTargetX - ambCurX;
+    var dy = ambTargetY - ambCurY;
+    var dist = Math.hypot(dx, dy);
+    if (dist < 0.35) {
+      ambCurX = ambTargetX;
+      ambCurY = ambTargetY;
+      ambientEl.style.transform =
+        'translate3d(' + ambCurX.toFixed(1) + 'px, ' + ambCurY.toFixed(1) + 'px, 0)';
+      return;
+    }
+    ambCurX += dx * 0.16;
+    ambCurY += dy * 0.16;
+    ambientEl.style.transform =
+      'translate3d(' + ambCurX.toFixed(1) + 'px, ' + ambCurY.toFixed(1) + 'px, 0)';
+    ambRafId = window.requestAnimationFrame(stepAmbient);
+  }
+
+  function bindAmbientCursor() {
+    if (!hasFinePointer() || prefersReducedMotion()) return;
+    if (!document.body || document.getElementById('mtAmbientCursor')) return;
+
+    ambientEl = document.createElement('div');
+    ambientEl.id = 'mtAmbientCursor';
+    ambientEl.className = 'mt-ambient-cursor';
+    ambientEl.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(ambientEl);
+
+    document.addEventListener(
+      'pointermove',
+      function (evt) {
+        if (evt.pointerType === 'touch' || prefersReducedMotion() || !hasFinePointer()) {
+          hideAmbient();
+          return;
+        }
+        ambTargetX = evt.clientX;
+        ambTargetY = evt.clientY;
+        if (!ambInitialized) {
+          ambCurX = ambTargetX;
+          ambCurY = ambTargetY;
+          ambInitialized = true;
+          ambientEl.style.transform =
+            'translate3d(' + ambCurX.toFixed(1) + 'px, ' + ambCurY.toFixed(1) + 'px, 0)';
+        }
+
+        var onLight = isLightModeSurface(evt.target);
+        ambientEl.classList.toggle('is-visible', !onLight);
+        var isInteractive = Boolean(
+          evt.target && evt.target.closest && evt.target.closest(AMBIENT_INTERACTIVE_SELECTOR)
+        );
+        ambientEl.classList.toggle('is-interactive', isInteractive && !onLight);
+
+        if (!ambRafId) {
+          ambRafId = window.requestAnimationFrame(stepAmbient);
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'scroll',
+      function () {
+        if (!pointerActive || !ambientEl) return;
+        var under = document.elementFromPoint(lastClientX, lastClientY);
+        if (!under) return;
+        var onLight = isLightModeSurface(under);
+        ambientEl.classList.toggle('is-visible', !onLight);
+        var isInteractive = Boolean(under.closest && under.closest(AMBIENT_INTERACTIVE_SELECTOR));
+        ambientEl.classList.toggle('is-interactive', isInteractive && !onLight);
+      },
+      { passive: true, capture: true }
+    );
+
+    document.documentElement.addEventListener('pointerleave', hideAmbient, { passive: true });
+    document.addEventListener('mouseleave', hideAmbient, { passive: true });
+    window.addEventListener('blur', hideAmbient, { passive: true });
+    document.addEventListener(
+      'pointerdown',
+      function (evt) {
+        if (evt.pointerType === 'touch') hideAmbient();
+      },
+      { passive: true }
+    );
   }
 
   /* --------------------------------------------------------------------------
@@ -484,6 +669,7 @@
      -------------------------------------------------------------------------- */
   function init() {
     bindSpotlight();
+    bindAmbientCursor();
     bindPressFeedback();
     bindTactileSFX();
     wrapGoView();
@@ -500,7 +686,10 @@
 
     if (reducedMotionMQ && typeof reducedMotionMQ.addEventListener === 'function') {
       reducedMotionMQ.addEventListener('change', function () {
-        if (prefersReducedMotion()) clearSpot();
+        if (prefersReducedMotion()) {
+          clearSpot();
+          hideAmbient();
+        }
       });
     }
   }
