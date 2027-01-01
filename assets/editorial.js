@@ -962,6 +962,504 @@
         }
       });
     });
+
+    bindCodexEvents(container);
+  }
+
+  // =========================================================================
+  // COMBAT CODEX & RELATIONS HELPERS (below .ed-inline-reel on #view-kits)
+  // =========================================================================
+  function classifyCodexSlot(slot, cd, stats) {
+    const sl = String(slot || '');
+    const cdStr = String(cd || '');
+    const stStr = String(stats || '');
+    if (/пробужд/i.test(sl)) {
+      return { kind: 'awake', sub: 'AWAKE', badge: 'Пробуждение', crimson: true };
+    }
+    if (/пассив/i.test(sl)) {
+      return { kind: 'passive', sub: 'PASS', badge: 'Пассивка', crimson: false };
+    }
+    if (/^s5$/i.test(sl.trim()) || /^120\s*с/i.test(cdStr.trim()) || /домен/i.test(stStr)) {
+      return { kind: 'ult', sub: 'ULT', badge: 'Ульта', crimson: true };
+    }
+    return { kind: 'active', sub: '', badge: 'Активный', crimson: false };
+  }
+
+  function parseCodexBranches(desc, stats, cd) {
+    const text = String(desc || '');
+    const altarMatch = text.match(/Ветки Алтаря:\s*([\s\S]+?)$/i);
+    if (altarMatch) {
+      const rawBody = altarMatch[1].replace(/\.\s*$/, '').trim();
+      const items = rawBody.split(/\s*;\s*/).map((x) => x.trim()).filter(Boolean);
+      const branchA = [];
+      const branchB = [];
+      items.forEach((it) => {
+        if (/ур\.\s*\d+\s*[АA](?!\p{L})/iu.test(it)) branchA.push(it);
+        else if (/ур\.\s*\d+\s*[БB](?!\p{L})/iu.test(it)) branchB.push(it);
+        else branchA.push(it);
+      });
+      const cleanDesc = text.replace(altarMatch[0], '').trim();
+      if (branchA.length && branchB.length) {
+        return { kind: 'ab', labelA: 'Ветка A', labelB: 'Ветка B', listA: branchA, listB: branchB, cleanDesc };
+      }
+      if (branchA.length) {
+        return {
+          kind: 'ab',
+          labelA: 'Ветка A',
+          labelB: 'Копирование',
+          listA: branchA,
+          listB: ['Наследует чужие ветки up_1..up_5 в слот очереди FIFO.'],
+          cleanDesc
+        };
+      }
+    }
+
+    const orMatch = text.match(/Ветки улучшения\s+([^.]+?)\s+или\s+([^.]+?)\.?$/i);
+    if (orMatch) {
+      return {
+        kind: 'ab',
+        labelA: 'Ветка A',
+        labelB: 'Ветка B',
+        listA: [orMatch[1].trim()],
+        listB: [orMatch[2].trim()],
+        cleanDesc: text.replace(orMatch[0], '').trim()
+      };
+    }
+
+    const cdRaw = String(cd || '—');
+    const stRaw = String(stats || '');
+    if (/улучш\.|ветка улучшения|пробужд\./i.test(`${stRaw} ${cdRaw} ${text}`)) {
+      const baseCd = cdRaw.replace(/\s*\([^)]*\)/g, '').trim() || cdRaw;
+      const cdParen = (cdRaw.match(/\(([^)]+)\)/) || [])[1] || '';
+      const statParts = stRaw.split('•').map((x) => x.trim()).filter(Boolean);
+      const statUpg = statParts.filter((x) => /улучш\.|пробужд\./i.test(x));
+      const descUpg = text.match(/[^.]*(?:улучш|пробужд|ветка)[^.]*\./gi) || [];
+      const listB = [];
+      if (cdParen) listB.push(`Откат: ${cdParen}`);
+      statUpg.forEach((x) => {
+        if (!listB.includes(x)) listB.push(x);
+      });
+      descUpg.slice(0, 2).forEach((x) => {
+        const t = x.trim();
+        if (t && !listB.some((y) => y.includes(t.slice(0, 18)))) listB.push(t);
+      });
+      if (listB.length) {
+        const isAwake = /пробужд/i.test(cdParen + ' ' + statUpg.join(' '));
+        const listA = [`Откат: ${baseCd}`];
+        if (statParts[0]) listA.push(statParts[0]);
+        return {
+          kind: 'upgrade',
+          labelA: 'База',
+          labelB: isAwake ? 'Улучш. / Пробужд.' : 'Улучшение',
+          listA,
+          listB,
+          cleanDesc: text
+        };
+      }
+    }
+
+    return null;
+  }
+
+  function parseCodexMetrics(stats, cd) {
+    const cdRaw = String(cd || '—').trim() || '—';
+    const isPassiveCd = /пассив/i.test(cdRaw);
+    const cdMain = cdRaw.split(/\s*[\(•]\s*/)[0].trim() || cdRaw;
+    const cdSubMatch = cdRaw.match(/\(([^)]+)\)/);
+    const cdSub = cdSubMatch ? cdSubMatch[1].trim() : '';
+    let cdPct = 0;
+    if (!isPassiveCd) {
+      const minM = cdMain.match(/(\d+(?:[.,]\d+)?)\s*мин/i);
+      const secM = cdMain.match(/(\d+(?:[.,]\d+)?)\s*с\b/i);
+      if (minM) cdPct = 100;
+      else if (secM) cdPct = Math.max(8, Math.min(100, (parseFloat(secM[1].replace(',', '.')) / 120) * 100));
+      else cdPct = 35;
+    }
+
+    const parts = String(stats || '')
+      .split(/\s*•\s*/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+
+    const dmgRe = /(?:урон|физ\.|маг\.|чист\.|молния|волн|финал|взрыв|импульс|\d+\s*×\s*\d+|0\s*урона)/i;
+    const healRe = /(?:лечен|хил|реген)/i;
+    const dmgParts = parts.filter((p) => dmgRe.test(p));
+    const otherParts = parts.filter((p) => !dmgRe.test(p));
+
+    let dmgLabel = 'Урон';
+    let dmgMain = '—';
+    let dmgSub = '';
+    let dmgPct = 0;
+
+    if (dmgParts.length) {
+      const joinedDmg = dmgParts[0];
+      if (/^0\s*урона$/i.test(joinedDmg) || /\b0\s*урона\b/i.test(joinedDmg)) {
+        dmgMain = '0 (Контроль)';
+        dmgPct = 0;
+      } else {
+        dmgMain = joinedDmg.replace(/\s*\([^)]*\)/g, '').trim() || joinedDmg;
+        if (dmgMain.length > 44) dmgMain = dmgMain.slice(0, 42).trim() + '…';
+        const subM = joinedDmg.match(/\(([^)]+)\)/);
+        dmgSub = subM ? subM[1].trim() : (dmgParts[1] ? dmgParts[1].slice(0, 40) : '');
+        const nums = [...dmgParts.join(' ').matchAll(/(\d+(?:[.,]\d+)?)/g)]
+          .map((m) => parseFloat(m[1].replace(',', '.')))
+          .filter((n) => n > 0 && n <= 30);
+        const peak = nums.length ? Math.max(...nums) : 4;
+        dmgPct = Math.max(12, Math.min(100, (peak / 16) * 100));
+      }
+    } else if (parts.some((p) => healRe.test(p))) {
+      dmgLabel = 'Поддержка';
+      const healSeg = parts.find((p) => healRe.test(p)) || parts[0];
+      dmgMain = healSeg.slice(0, 42);
+      dmgPct = 45;
+    } else {
+      dmgLabel = 'Тип';
+      dmgMain = 'Утилити / Контроль';
+      dmgPct = 20;
+    }
+
+    const effSource = otherParts.length ? otherParts : parts;
+    let effMain = effSource[0] || 'Базовый эффект';
+    let effSub = effSource.slice(1, 2).join(' · ');
+    if (effMain.length > 48) {
+      const shortened = effMain.slice(0, 46).trim();
+      effMain = shortened + '…';
+    }
+    if (effSub.length > 48) effSub = effSub.slice(0, 46).trim() + '…';
+
+    const rangeM = String(stats || '').match(/(\d+(?:[.,]\d+)?)\s*(?:бл\.|б\b)/i);
+    const durM = String(stats || '').match(/(\d+(?:[.,]\d+)?)\s*с\b/i);
+    let effPct = 35;
+    let effLabel = 'Эффект / Зона';
+    if (rangeM) {
+      effLabel = 'Дальность / Эффект';
+      effPct = Math.max(16, Math.min(100, (parseFloat(rangeM[1].replace(',', '.')) / 45) * 100));
+    } else if (durM) {
+      effPct = Math.max(18, Math.min(100, (parseFloat(durM[1].replace(',', '.')) / 12) * 100));
+    }
+
+    return {
+      cd: { label: 'Перезарядка', main: cdMain, sub: cdSub, pct: cdPct, passive: isPassiveCd },
+      dmg: { label: dmgLabel, main: dmgMain, sub: dmgSub, pct: dmgPct },
+      eff: { label: effLabel, main: effMain, sub: effSub, pct: effPct }
+    };
+  }
+
+  function renderCodexSkillsSectionHtml(k) {
+    const skills = Array.isArray(k.skills) ? k.skills : [];
+    const cardsHtml = skills
+      .map((raw, si) => {
+        const slot = raw[0] || `s${si + 1}`;
+        const name = raw[1] || 'Способность';
+        const stats = raw[2] || '';
+        const cd = raw[3] || '—';
+        const desc = raw[4] || '';
+        const slore = raw[5] || '';
+        const counter = raw[6] || '';
+
+        const meta = classifyCodexSlot(slot, cd, stats);
+        const metrics = parseCodexMetrics(stats, cd);
+        const branches = parseCodexBranches(desc, stats, cd);
+        const bodyText = branches && branches.cleanDesc ? branches.cleanDesc : desc;
+        const iconKey = `${k.tag}_${si}`;
+        const sico =
+          typeof SKILL_ICONS !== 'undefined' && SKILL_ICONS && SKILL_ICONS[iconKey]
+            ? SKILL_ICONS[iconKey]
+            : '';
+
+        const branchHtml = branches
+          ? `
+            <div class="ed-cx-branches" data-cx-branch-group="${escHtml(iconKey)}">
+              <div class="ed-cx-branch-bar" role="tablist" aria-label="Ветки ${escHtml(name)}">
+                <button type="button" class="ed-cx-branch-btn active" role="tab" aria-selected="true" data-cx-branch-btn="a">
+                  <span class="ed-cx-branch-dot" aria-hidden="true"></span>
+                  <span>${escHtml(branches.labelA)}</span>
+                </button>
+                <button type="button" class="ed-cx-branch-btn" role="tab" aria-selected="false" data-cx-branch-btn="b">
+                  <span class="ed-cx-branch-dot" aria-hidden="true"></span>
+                  <span>${escHtml(branches.labelB)}</span>
+                </button>
+              </div>
+              <div class="ed-cx-branch-panels">
+                <ul class="ed-cx-branch-panel is-active" data-cx-branch-panel="a">
+                  ${branches.listA.map((item) => `<li>${escHtml(item)}</li>`).join('')}
+                </ul>
+                <ul class="ed-cx-branch-panel" data-cx-branch-panel="b">
+                  ${branches.listB.map((item) => `<li>${escHtml(item)}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          `
+          : '';
+
+        const footHtml =
+          slore || counter
+            ? `
+              <div class="ed-cx-sk-foot">
+                ${slore ? `<div class="ed-cx-sk-lore">&laquo;${escHtml(slore)}&raquo;</div>` : ''}
+                ${
+                  counter
+                    ? `
+                      <details class="ed-cx-counter">
+                        <summary>Контр-плей / как избегать</summary>
+                        <div class="ed-cx-counter-body">${escHtml(counter)}</div>
+                      </details>
+                    `
+                    : ''
+                }
+              </div>
+            `
+            : '';
+
+        return `
+          <article class="ed-codex-skill is-${escHtml(meta.kind)}" style="--kc:${escHtml(k.color || '#e11d48')}">
+            <div class="ed-cx-sk-top">
+              <div class="ed-cx-sk-id">
+                <div class="ed-cx-index-col">
+                  <span class="ed-cx-num">${pad2(si + 1)}</span>
+                  ${meta.sub ? `<span class="ed-cx-num-sub">${escHtml(meta.sub)}</span>` : ''}
+                </div>
+                ${sico ? `<div class="ed-cx-ico-wrap"><img src="${escHtml(sico)}" alt="${escHtml(name)}" loading="lazy"></div>` : ''}
+                <div class="ed-cx-title-wrap">
+                  <div class="ed-cx-slot-line">
+                    <span class="ed-cx-slot-code">${escHtml(slot)}</span>
+                    <span class="ed-cx-role-badge${meta.crimson ? ' is-crimson' : ''}${meta.kind === 'passive' ? ' is-passive' : ''}">${escHtml(meta.badge)}</span>
+                  </div>
+                  <h4 class="ed-cx-sk-name">${escHtml(name)}</h4>
+                </div>
+              </div>
+            </div>
+
+            ${bodyText ? `<p class="ed-cx-desc">${escHtml(bodyText)}</p>` : ''}
+
+            <div class="ed-cx-metrics">
+              <div class="ed-cx-metric">
+                <span class="ed-cx-metric-lbl">${escHtml(metrics.cd.label)}</span>
+                <span class="ed-cx-metric-val">${escHtml(metrics.cd.main)}</span>
+                ${metrics.cd.sub ? `<span class="ed-cx-metric-sub">${escHtml(metrics.cd.sub)}</span>` : ''}
+                <div class="ed-cx-bar-track">
+                  <div class="ed-cx-bar${metrics.cd.passive ? ' is-passive' : ''}">
+                    ${metrics.cd.passive ? '' : `<span class="ed-cx-bar-fill is-muted" style="width:${metrics.cd.pct.toFixed(0)}%"></span>`}
+                  </div>
+                </div>
+              </div>
+              <div class="ed-cx-metric">
+                <span class="ed-cx-metric-lbl">${escHtml(metrics.dmg.label)}</span>
+                <span class="ed-cx-metric-val">${escHtml(metrics.dmg.main)}</span>
+                ${metrics.dmg.sub ? `<span class="ed-cx-metric-sub">${escHtml(metrics.dmg.sub)}</span>` : ''}
+                <div class="ed-cx-bar-track">
+                  <div class="ed-cx-bar">
+                    <span class="ed-cx-bar-fill" style="width:${metrics.dmg.pct.toFixed(0)}%"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="ed-cx-metric">
+                <span class="ed-cx-metric-lbl">${escHtml(metrics.eff.label)}</span>
+                <span class="ed-cx-metric-val">${escHtml(metrics.eff.main)}</span>
+                ${metrics.eff.sub ? `<span class="ed-cx-metric-sub">${escHtml(metrics.eff.sub)}</span>` : ''}
+                <div class="ed-cx-bar-track">
+                  <div class="ed-cx-bar">
+                    <span class="ed-cx-bar-fill is-kc" style="width:${metrics.eff.pct.toFixed(0)}%"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            ${branchHtml}
+            ${footHtml}
+          </article>
+        `;
+      })
+      .join('');
+
+    return `
+      <section class="ed-codex-section ed-codex-skills" aria-label="Способности ${escHtml(k.name)}">
+        <div class="ed-codex-head">
+          <div class="ed-codex-head-copy">
+            <span class="ed-codex-kicker">COMBAT CODEX // СПОСОБНОСТИ</span>
+            <h3 class="ed-codex-title">Боевой арсенал &mdash; ${escHtml(k.name)}</h3>
+          </div>
+          <div class="ed-codex-summary">
+            <span class="ed-codex-stat-tag">Слотов <strong>${escHtml(k.slots || skills.length)}</strong> (${skills.length} записей)</span>
+            <span class="ed-codex-stat-tag is-tier is-crimson">Тир <strong>${escHtml(k.tier || 'A')}</strong></span>
+            <span class="ed-codex-stat-tag">PBS <strong>${Number(k.total || k.pbs || 0).toFixed(1)}</strong></span>
+          </div>
+        </div>
+        <div class="ed-codex-grid">${cardsHtml}</div>
+      </section>
+    `;
+  }
+
+  function renderCodexRelationsSectionHtml(k, d, dlgs) {
+    const conns = Array.isArray(k.connections) ? k.connections : [];
+    const safeDlgs = Array.isArray(dlgs) ? dlgs : [];
+
+    let quotesHtml = '';
+    if (safeDlgs.length) {
+      quotesHtml = safeDlgs
+        .map((dl) => {
+          const ok = KITS.find((x) => x.tag === dl.other);
+          if (!ok) return '';
+          const copyText = `${k.name}: «${dl.mine}» — ${ok.name}: «${dl.theirs}»`;
+          const ctxLabel = dl.tag ? dl.tag : `VS ${ok.name}`;
+          return `
+            <article class="ed-codex-quote">
+              <div class="ed-cx-q-context">
+                <span class="ed-cx-q-tag">${escHtml(ctxLabel)}</span>
+              </div>
+              <div class="ed-cx-q-lines">
+                <div class="ed-cx-q-line">
+                  <span class="ed-cx-q-speaker" style="--wc:${escHtml(k.color || '#e11d48')}">
+                    ${k.img ? `<img src="${escHtml(k.img)}" alt="" loading="lazy">` : '<span class="ed-cx-q-speaker-dot"></span>'}
+                    <span>${escHtml(k.name)}</span>
+                  </span>
+                  <p class="ed-cx-q-text">&laquo;${escHtml(dl.mine)}&raquo;</p>
+                </div>
+                <div class="ed-cx-q-line is-reply">
+                  <button type="button" class="ed-cx-q-speaker" style="--wc:${escHtml(ok.color || '#e11d48')}" data-cx-select-kit="${escHtml(ok.tag)}" title="Открыть досье ${escHtml(ok.name)}">
+                    ${ok.img ? `<img src="${escHtml(ok.img)}" alt="" loading="lazy">` : '<span class="ed-cx-q-speaker-dot"></span>'}
+                    <span>${escHtml(ok.name)} &rarr;</span>
+                  </button>
+                  <p class="ed-cx-q-text">&laquo;${escHtml(dl.theirs)}&raquo;</p>
+                </div>
+              </div>
+              <div class="ed-cx-q-foot">
+                <button type="button" class="ed-cx-copy-btn" data-cx-copy="${escHtml(copyText)}">Копировать цитату</button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    } else {
+      const fallbackQuote = (d && d.quote) || k.note || 'Запись в архиве Интелкории.';
+      const copyText = `${k.name}: ${fallbackQuote}`;
+      quotesHtml = `
+        <article class="ed-codex-quote">
+          <div class="ed-cx-q-context">
+            <span class="ed-cx-q-tag">ЦИТАТА ДОСЬЕ</span>
+          </div>
+          <div class="ed-cx-q-lines">
+            <div class="ed-cx-q-line">
+              <span class="ed-cx-q-speaker" style="--wc:${escHtml(k.color || '#e11d48')}">
+                ${k.img ? `<img src="${escHtml(k.img)}" alt="" loading="lazy">` : '<span class="ed-cx-q-speaker-dot"></span>'}
+                <span>${escHtml(k.name)}</span>
+              </span>
+              <p class="ed-cx-q-text">${escHtml(fallbackQuote)}</p>
+            </div>
+          </div>
+          <div class="ed-cx-q-foot">
+            <button type="button" class="ed-cx-copy-btn" data-cx-copy="${escHtml(copyText)}">Копировать цитату</button>
+          </div>
+        </article>
+      `;
+    }
+
+    const linksHtml = conns.length
+      ? conns
+          .map(([otag, rel]) => {
+            const ok = KITS.find((x) => x.tag === otag);
+            const oname = ok ? ok.name : otag;
+            const ocol = ok ? ok.color : '#e11d48';
+            const initials = String(oname || '?').slice(0, 2).toUpperCase();
+            return `
+              <button type="button" class="ed-codex-link" style="--lc:${escHtml(ocol)}" data-cx-select-kit="${escHtml(otag)}">
+                <span class="ed-cx-link-ava">
+                  ${ok && ok.img ? `<img src="${escHtml(ok.img)}" alt="${escHtml(oname)}" loading="lazy">` : escHtml(initials)}
+                </span>
+                <span class="ed-cx-link-body">
+                  <span class="ed-cx-link-name">${escHtml(oname)}</span>
+                  <span class="ed-cx-link-rel">${escHtml(rel || '')}</span>
+                </span>
+                <span class="ed-cx-link-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            `;
+          })
+          .join('')
+      : `<div class="ed-cx-empty">Задокументированные связи этого чемпиона ещё не внесены в Кодекс.</div>`;
+
+    return `
+      <section class="ed-codex-section ed-codex-relations" aria-label="Реплики и связи ${escHtml(k.name)}">
+        <div class="ed-codex-head">
+          <div class="ed-codex-head-copy">
+            <span class="ed-codex-kicker">DOSSIER NETWORK // СВЯЗИ И РЕПЛИКИ</span>
+            <h3 class="ed-codex-title">Реплики перед боем и связи в Интелкории</h3>
+          </div>
+          <div class="ed-codex-summary">
+            <span class="ed-codex-stat-tag">Диалогов <strong>${safeDlgs.length}</strong></span>
+            <span class="ed-codex-stat-tag">Связей <strong>${conns.length}</strong></span>
+          </div>
+        </div>
+        <div class="ed-codex-relations-grid">
+          <div class="ed-cx-col">
+            <div class="ed-cx-col-head">
+              <span class="ed-cx-col-label">Боевые цитаты и реплики</span>
+              <span class="ed-cx-col-count">${pad2(safeDlgs.length || 1)}</span>
+            </div>
+            <div class="ed-cx-quotes-list">${quotesHtml}</div>
+          </div>
+          <div class="ed-cx-col">
+            <div class="ed-cx-col-head">
+              <span class="ed-cx-col-label">Связанные чемпионы</span>
+              <span class="ed-cx-col-count">${pad2(conns.length)}</span>
+            </div>
+            <div class="ed-cx-links-grid">${linksHtml}</div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function bindCodexEvents(container) {
+    container.querySelectorAll('[data-cx-branch-group]').forEach((group) => {
+      const buttons = group.querySelectorAll('[data-cx-branch-btn]');
+      const panels = group.querySelectorAll('[data-cx-branch-panel]');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-cx-branch-btn');
+          if (!target || btn.classList.contains('active')) return;
+          IntelcoriaSFX.play('click');
+          buttons.forEach((b) => {
+            const isAct = b === btn;
+            b.classList.toggle('active', isAct);
+            b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+          });
+          panels.forEach((p) => {
+            p.classList.toggle('is-active', p.getAttribute('data-cx-branch-panel') === target);
+          });
+        });
+      });
+    });
+
+    container.querySelectorAll('[data-cx-copy]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const text = btn.getAttribute('data-cx-copy') || '';
+        if (!text) return;
+        IntelcoriaSFX.play('click');
+        if (typeof copyLoreText === 'function') {
+          copyLoreText(text, 'Цитата скопирована ✓');
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        const origLabel = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = origLabel;
+        btn.textContent = 'Скопировано ✓';
+        btn.classList.add('is-copied');
+        window.clearTimeout(btn._copyTimer);
+        btn._copyTimer = window.setTimeout(() => {
+          btn.textContent = origLabel;
+          btn.classList.remove('is-copied');
+        }, 1600);
+      });
+    });
+
+    container.querySelectorAll('[data-cx-select-kit]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const target = el.getAttribute('data-cx-select-kit');
+        if (target && typeof selectKit === 'function') {
+          selectKit(target);
+        }
+      });
+    });
   }
 
   function renderEditorialPosterZine(k, idx) {
@@ -981,31 +1479,8 @@
     const quoteText = d ? d.quote : k.note;
     const quotePayload = escHtml(JSON.stringify(k.name + ': ' + quoteText));
 
-    const dialoguesHtml = dlgs.length
-      ? `
-        <div class="hd-dialogues" style="--kc:${escHtml(k.color)}">
-          <div class="hd-dlg-title">&#9876;&#65039; Реплики перед боем</div>
-          ${dlgs
-            .map((dl) => {
-              const ok = KITS.find((x) => x.tag === dl.other);
-              if (!ok) return '';
-              return `
-                <div class="hd-dlg-card">
-                  <div class="hd-dlg-line">
-                    <span class="hd-dlg-who" style="--wc:${escHtml(k.color)}">${k.img ? `<img src="${escHtml(k.img)}" alt="">` : ''}${escHtml(k.name)}:</span>
-                    <span class="hd-dlg-text">&laquo;${escHtml(dl.mine)}&raquo;</span>
-                  </div>
-                  <div class="hd-dlg-line">
-                    <span class="hd-dlg-who" style="--wc:${escHtml(ok.color)}" onclick="selectKit('${escHtml(ok.tag)}')" title="Перейти к ${escHtml(ok.name)}">${ok.img ? `<img src="${escHtml(ok.img)}" alt="">` : ''}${escHtml(ok.name)}:</span>
-                    <span class="hd-dlg-text">&laquo;${escHtml(dl.theirs)}&raquo;</span>
-                  </div>
-                </div>
-              `;
-            })
-            .join('')}
-        </div>
-      `
-      : '';
+    const codexSkillsHtml = renderCodexSkillsSectionHtml(k);
+    const codexRelationsHtml = renderCodexRelationsSectionHtml(k, d, dlgs);
 
     const loreHtml = k.lore
       ? `
@@ -1015,30 +1490,9 @@
             .split(/\n\n+/)
             .map((p) => `<p>${escHtml(p)}</p>`)
             .join('')}
-          ${
-            k.connections && k.connections.length
-              ? `
-                <div class="hs-links">
-                  ${k.connections
-                    .map(([otag, rel]) => {
-                      const ok = KITS.find((x) => x.tag === otag);
-                      const oname = ok ? ok.name : otag;
-                      const ocol = ok ? ok.color : 'var(--aura)';
-                      return `<button class="hs-link-pill" style="--lc:${escHtml(ocol)}" onclick="selectKit('${escHtml(otag)}')">${ok && ok.img ? `<img class="pill-ava" src="${escHtml(ok.img)}" alt="">` : '<span class="hs-link-dot"></span>'}<span class="hs-link-name">${escHtml(oname)}</span><span class="hs-link-rel">&mdash; ${escHtml(rel)}</span></button>`;
-                    })
-                    .join('')}
-                </div>
-              `
-              : ''
-          }
         </div>
       `
       : '';
-
-    const skillsHtml =
-      typeof renderSkillCardHtml === 'function'
-        ? k.skills.map((s, si) => renderSkillCardHtml(s, k.color, k.tag + '_' + si)).join('')
-        : '';
 
     return `
       ${buildDossierToolbarHtml(k, idx)}
@@ -1223,7 +1677,8 @@
             </div>
           </div>
         </div>
-        ${dialoguesHtml}
+        ${codexSkillsHtml}
+        ${codexRelationsHtml}
         ${
           k.lore || k.note
             ? `
@@ -1237,7 +1692,6 @@
             `
             : ''
         }
-        <div class="skills-list">${skillsHtml}</div>
       </div>
     `;
   }

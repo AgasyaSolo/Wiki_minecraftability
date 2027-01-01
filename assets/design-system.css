@@ -1,39 +1,65 @@
 /* ==========================================================================
-   INTELCORIA WIKI — DESIGN SYSTEM (Swiss/Japanese Editorial x Linear)
-   Loaded LAST in <head> to unify ALL 7 views, global chrome, and mobile UI.
+   INTELCORIA WIKI — DESIGN SYSTEM
+   Swiss Editorial x Linear Tactility · Obsidian Black + Crimson Minimalist
+   Loaded LAST in <head> to unify all 7 views, chrome, alchemy lower catalog,
+   modals, and mobile shell while preserving parchment/paper light modes.
    ========================================================================== */
 
 :root {
-  --ds-ground: #08090a;
-  --ds-surface-1: #0e1015;
-  --ds-surface-2: #13161d;
-  --ds-surface-3: #1a1e28;
-  --ds-rail: #0b0d11;
-  --ds-hairline: rgba(255, 255, 255, 0.075);
+  /* Core Obsidian + Crimson Tokens */
+  --ds-ground: #070809;
+  --ds-rail: #0c0e12;
+  --ds-surface-1: #101218;
+  --ds-surface-2: #161922;
+  --ds-surface-3: #1d212d;
+
+  /* Hairlines */
+  --ds-hairline: rgba(255, 255, 255, 0.07);
   --ds-hairline-strong: rgba(255, 255, 255, 0.14);
-  --ds-hairline-focus: rgba(229, 184, 91, 0.45);
-  --ds-ink: #f5f2eb;
-  --ds-ink-soft: #a6afbd;
-  --ds-ink-muted: #6e7787;
+  --ds-hairline-focus: rgba(225, 29, 72, 0.45);
+
+  /* Accent & Ink */
   --ds-crimson: #e11d48;
-  --ds-gold: #e5b85b;
+  --ds-crimson-bright: #f43f5e;
+  --ds-crimson-soft: rgba(225, 29, 72, 0.12);
+  --ds-crimson-strong: rgba(225, 29, 72, 0.22);
+  --ds-ink: #f5f2eb;
+  --ds-ink-soft: #9ba4b5;
+  --ds-ink-muted: #636b7a;
+
+  /* Restrained semantic tokens (dots / micro-badges only) */
   --ds-emerald: #10b981;
+  --ds-amber: #d97706;
+  --ds-amber-soft: #f59e0b;
+
+  /* Linear precision radii & shadows */
   --ds-r-sm: 6px;
   --ds-r-md: 10px;
+  --ds-r-lg: 12px;
   --ds-r-editorial: 2px;
-  --ds-shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.42);
-  --ds-shadow-panel: 0 8px 28px -16px rgba(0, 0, 0, 0.72);
-  --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ds-shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --ds-shadow-panel: 0 10px 30px -18px rgba(0, 0, 0, 0.82);
 
-  /* Align legacy custom properties cleanly */
+  /* Timing */
+  --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ds-t-fast: 140ms;
+  --ds-t-press: 90ms;
+  --ds-t-panel: 260ms;
+
+  /* Align legacy CSS variables globally */
+  --bg: var(--ds-ground);
   --ink: var(--ds-ink);
   --ink-soft: var(--ds-ink-soft);
   --ink-muted: var(--ds-ink-muted);
   --border: var(--ds-hairline);
+  --glass: rgba(16, 18, 24, 0.88);
+  --glass-strong: rgba(12, 14, 18, 0.94);
+  --glass-card: var(--ds-surface-1);
+  --ease: var(--ds-ease);
 }
 
 /* ==========================================================================
-   1. BASE, TYPOGRAPHY & QUIET MATTE BACKGROUND
+   1. BASE, TYPOGRAPHY & QUIET MATTE OBSIDIAN GROUND
    ========================================================================== */
 html,
 body {
@@ -42,6 +68,7 @@ body {
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
 }
 
 .app-shell,
@@ -61,27 +88,27 @@ body {
   padding-bottom: 48px;
 }
 
-/* Quiet matte ground — remove loud purple/cyan neon haze */
+/* Matte obsidian ground — eliminate loud neon washes */
 .bg-stage {
   background: var(--ds-ground) !important;
 }
 
 .bg-layer.active {
-  opacity: 0.1 !important;
-  filter: saturate(0.5) brightness(0.7);
+  opacity: 0.065 !important;
+  filter: saturate(0.25) brightness(0.55);
 }
 
 .bg-orb {
-  opacity: 0.06 !important;
-  filter: blur(110px) !important;
+  opacity: 0.045 !important;
+  filter: blur(120px) !important;
 }
 
 .bg-orb-1 {
-  background: radial-gradient(circle, rgba(225, 29, 72, 0.42), transparent 70%) !important;
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.45), transparent 72%) !important;
 }
 
 .bg-orb-2 {
-  background: radial-gradient(circle, rgba(229, 184, 91, 0.28), transparent 70%) !important;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.16), transparent 72%) !important;
 }
 
 /* Editorial typography & tabular alignment */
@@ -95,8 +122,25 @@ h1, h2, h3, h4,
   text-wrap: balance;
 }
 
-p, .lead, .ch-hud-sub, .ag-stage-desc, .lore-body p, .faction-desc {
+p,
+.lead,
+.ch-hud-sub,
+.ag-stage-desc,
+.lore-body p,
+.faction-desc,
+.rcard-desc {
   text-wrap: pretty;
+}
+
+.view-head h2,
+.view-head h1,
+.section-head h3 {
+  color: var(--ds-ink) !important;
+}
+
+.lead,
+.section-head span {
+  color: var(--ds-ink-soft);
 }
 
 .stat-val,
@@ -110,6 +154,9 @@ p, .lead, .ch-hud-sub, .ag-stage-desc, .lore-body p, .faction-desc {
 .ls-dc-metric-val,
 .quiz-match-pct,
 .quiz-step-lbl,
+.altar3d-cnt,
+.basin-meta strong,
+.cd-tag,
 code {
   font-variant-numeric: tabular-nums;
 }
@@ -124,13 +171,52 @@ code {
   color: var(--ds-ink);
 }
 
-/* Crisp focus-visible ring across all interactive controls */
+/* Crisp crimson focus-visible ring across all interactive controls */
 button:focus-visible,
 a:focus-visible,
 select:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--ds-gold);
+input:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid var(--ds-hairline-focus);
   outline-offset: 2px;
+}
+
+/* Unified form controls */
+input[type="text"],
+input[type="search"],
+select {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink) !important;
+  transition: border-color var(--ds-t-fast) ease, background-color var(--ds-t-fast) ease !important;
+}
+
+input[type="text"]::placeholder,
+input[type="search"]::placeholder {
+  color: var(--ds-ink-muted) !important;
+}
+
+input[type="text"]:hover,
+input[type="search"]:hover,
+select:hover {
+  border-color: var(--ds-hairline-strong) !important;
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus,
+select:focus {
+  outline: none !important;
+  background: var(--ds-surface-3) !important;
+  border-color: var(--ds-hairline-focus) !important;
+}
+
+/* Subtle dark scrollbars */
+.sidebar,
+.picker-grid,
+.altar3d-list,
+.tbl-wrap {
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
 }
 
 /* ==========================================================================
@@ -151,7 +237,7 @@ input:focus-visible {
   border-radius: var(--ds-r-sm) !important;
   background: var(--ds-surface-2) !important;
   border: 1px solid var(--ds-hairline-strong) !important;
-  color: var(--ds-gold) !important;
+  color: var(--ds-crimson-bright) !important;
   box-shadow: none !important;
 }
 
@@ -167,7 +253,11 @@ input:focus-visible {
   border: 1px solid transparent !important;
   color: var(--ds-ink-soft) !important;
   box-shadow: none !important;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+  transition:
+    background-color var(--ds-t-fast) ease,
+    color var(--ds-t-fast) ease,
+    border-color var(--ds-t-fast) ease,
+    transform var(--ds-t-press) var(--ds-ease) !important;
 }
 
 .nav-item:hover {
@@ -176,7 +266,7 @@ input:focus-visible {
 }
 
 .nav-item.active {
-  background: rgba(255, 255, 255, 0.055) !important;
+  background: var(--ds-surface-2) !important;
   border-color: var(--ds-hairline) !important;
   color: var(--ds-ink) !important;
   box-shadow: none !important;
@@ -194,7 +284,7 @@ input:focus-visible {
 }
 
 .nav-item.active .nav-ico {
-  color: var(--ds-crimson) !important;
+  color: var(--ds-crimson-bright) !important;
 }
 
 .nav-item .nav-badge,
@@ -208,13 +298,34 @@ input:focus-visible {
 
 .nav-item.active .nav-badge {
   color: var(--ds-ink) !important;
-  border-color: var(--ds-hairline-strong) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  background: var(--ds-crimson-soft) !important;
 }
 
 .sb-sub-btn,
 .sb-kit-btn {
   border-radius: var(--ds-r-sm) !important;
   box-shadow: none !important;
+  border-color: transparent !important;
+  color: var(--ds-ink-soft);
+  transition:
+    background-color var(--ds-t-fast) ease,
+    color var(--ds-t-fast) ease,
+    border-color var(--ds-t-fast) ease,
+    transform var(--ds-t-press) var(--ds-ease) !important;
+}
+
+.sb-sub-btn:hover,
+.sb-kit-btn:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--ds-ink) !important;
+}
+
+.sb-kit-btn.active {
+  background: var(--ds-surface-2) !important;
+  border-color: var(--ds-hairline) !important;
+  color: var(--ds-ink) !important;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--kc, var(--ds-crimson)) 80%, transparent) !important;
 }
 
 .theme-btn {
@@ -232,21 +343,21 @@ input:focus-visible {
 
 .theme-btn.active {
   background: var(--ds-surface-3) !important;
-  border-color: var(--ds-gold) !important;
+  border-color: var(--ds-hairline-focus) !important;
   color: var(--ds-ink) !important;
 }
 
 .ed-sb-launch {
   border-radius: var(--ds-r-sm) !important;
   background: var(--ds-surface-2) !important;
-  border: 1px solid rgba(225, 29, 72, 0.35) !important;
+  border: 1px solid rgba(225, 29, 72, 0.36) !important;
   box-shadow: none !important;
   color: var(--ds-ink) !important;
 }
 
 .ed-sb-launch:hover {
-  background: rgba(225, 29, 72, 0.14) !important;
-  border-color: rgba(225, 29, 72, 0.65) !important;
+  background: var(--ds-crimson-soft) !important;
+  border-color: var(--ds-crimson) !important;
   transform: none !important;
 }
 
@@ -266,6 +377,27 @@ input:focus-visible {
 .badge {
   border-radius: 4px !important;
   box-shadow: none !important;
+  border: 1px solid var(--ds-hairline-strong);
+  background: var(--ds-surface-2);
+  color: var(--ds-ink-soft);
+}
+
+.badge-gold {
+  background: rgba(217, 119, 6, 0.1) !important;
+  border-color: rgba(217, 119, 6, 0.36) !important;
+  color: #fbbf24 !important;
+}
+
+.badge-ok {
+  background: rgba(16, 185, 129, 0.1) !important;
+  border-color: rgba(16, 185, 129, 0.34) !important;
+  color: #6ee7b7 !important;
+}
+
+.badge-pierce {
+  background: var(--ds-crimson-soft) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  color: var(--ds-crimson-bright) !important;
 }
 
 .btn {
@@ -274,7 +406,11 @@ input:focus-visible {
   border: 1px solid var(--ds-hairline-strong) !important;
   color: var(--ds-ink) !important;
   box-shadow: none !important;
-  transition: background-color 0.14s ease, border-color 0.14s ease !important;
+  transition:
+    background-color var(--ds-t-fast) ease,
+    border-color var(--ds-t-fast) ease,
+    color var(--ds-t-fast) ease,
+    transform var(--ds-t-press) var(--ds-ease) !important;
 }
 
 .btn:hover {
@@ -283,19 +419,24 @@ input:focus-visible {
 }
 
 .btn-primary {
-  background: rgba(225, 29, 72, 0.18) !important;
-  border: 1px solid rgba(225, 29, 72, 0.62) !important;
+  background: rgba(225, 29, 72, 0.16) !important;
+  border: 1px solid rgba(225, 29, 72, 0.58) !important;
   color: var(--ds-ink) !important;
   box-shadow: none !important;
 }
 
 .btn-primary:hover {
-  background: rgba(225, 29, 72, 0.3) !important;
-  border-color: rgba(225, 29, 72, 0.85) !important;
+  background: rgba(225, 29, 72, 0.26) !important;
+  border-color: var(--ds-crimson-bright) !important;
 }
 
 .banner-inline::after {
-  background: linear-gradient(90deg, rgba(8, 9, 10, 0.9) 0%, rgba(8, 9, 10, 0.72) 55%, rgba(8, 9, 10, 0.45) 100%) !important;
+  background: linear-gradient(
+    90deg,
+    rgba(7, 8, 9, 0.92) 0%,
+    rgba(7, 8, 9, 0.74) 55%,
+    rgba(7, 8, 9, 0.45) 100%
+  ) !important;
 }
 
 .ed-circle-cta {
@@ -304,6 +445,120 @@ input:focus-visible {
 
 .ed-circle-cta-ring {
   flex-shrink: 0 !important;
+}
+
+.section-head {
+  border-bottom: 1px solid var(--ds-hairline) !important;
+}
+
+.toolbar {
+  background: var(--ds-rail) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+  backdrop-filter: none !important;
+}
+
+.seg-toggle {
+  background: var(--ds-ground) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  padding: 3px !important;
+}
+
+.seg-btn {
+  border-radius: 4px !important;
+  color: var(--ds-ink-soft) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition:
+    background-color var(--ds-t-fast) ease,
+    color var(--ds-t-fast) ease,
+    transform var(--ds-t-press) var(--ds-ease) !important;
+}
+
+.seg-btn:hover {
+  color: var(--ds-ink) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+.seg-btn.active {
+  background: var(--ds-surface-3) !important;
+  color: var(--ds-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--ds-hairline-focus) !important;
+}
+
+/* Roster & Filter chips — thin dot / hairline identity, never neon floods */
+.roster-chip,
+.filter-chip {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft) !important;
+  box-shadow: none !important;
+  transition:
+    background-color var(--ds-t-fast) ease,
+    border-color var(--ds-t-fast) ease,
+    color var(--ds-t-fast) ease,
+    transform var(--ds-t-press) var(--ds-ease) !important;
+}
+
+.roster-chip .dot {
+  box-shadow: none !important;
+}
+
+.roster-chip:hover,
+.filter-chip:hover {
+  background: var(--ds-surface-3) !important;
+  border-color: var(--ds-hairline-strong) !important;
+  color: var(--ds-ink) !important;
+  transform: none !important;
+}
+
+.roster-chip.active {
+  background: var(--ds-surface-3) !important;
+  border-color: color-mix(in srgb, var(--kc, var(--ds-crimson)) 60%, rgba(255, 255, 255, 0.14)) !important;
+  color: var(--ds-ink) !important;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--kc, var(--ds-crimson)) 85%, transparent) !important;
+}
+
+.filter-chip.active {
+  background: var(--ds-crimson-soft) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  color: var(--ds-ink) !important;
+  font-weight: 600 !important;
+}
+
+.filter-chip.tag-active {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(16, 185, 129, 0.42) !important;
+  color: #a7f3d0 !important;
+}
+
+.filter-rows {
+  background: var(--ds-rail) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+}
+
+.filter-lbl {
+  color: var(--ds-ink-muted) !important;
+}
+
+.filter-meta {
+  color: var(--ds-ink-muted) !important;
+}
+
+.filter-reset {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft) !important;
+}
+
+.filter-reset:hover {
+  border-color: var(--ds-hairline-focus) !important;
+  color: var(--ds-crimson-bright) !important;
+  background: var(--ds-crimson-soft) !important;
 }
 
 /* ==========================================================================
@@ -334,14 +589,15 @@ input:focus-visible {
   box-shadow: var(--ds-shadow-subtle) !important;
 }
 
-/* Preserve artwork/gradient backgrounds while removing neon glows */
 .card:not(.card-accent) {
   background: var(--ds-surface-1) !important;
+  backdrop-filter: none !important;
 }
 
 .card-accent {
   background: var(--ds-surface-1) !important;
-  border-color: rgba(229, 184, 91, 0.24) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  backdrop-filter: none !important;
 }
 
 .portal-card,
@@ -350,7 +606,12 @@ input:focus-visible {
 .faction-card,
 .quiz-res-card {
   background: var(--ds-surface-1) !important;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.18s var(--ds-ease) !important;
+  backdrop-filter: none !important;
+  transition:
+    border-color var(--ds-t-fast) ease,
+    background-color var(--ds-t-fast) ease,
+    transform 160ms var(--ds-ease),
+    box-shadow var(--ds-t-fast) ease !important;
 }
 
 .portal-card:hover,
@@ -362,19 +623,26 @@ input:focus-visible {
   box-shadow: var(--ds-shadow-panel) !important;
 }
 
+.faction-card {
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--fc, var(--ds-crimson)) 55%, transparent), var(--ds-shadow-subtle) !important;
+}
+
 /* ==========================================================================
    4. VIEW 1: #view-overview
    ========================================================================== */
 #view-overview .ed-hero-stage {
   border-radius: var(--ds-r-md) !important;
   border: 1px solid var(--ds-hairline-strong) !important;
-  background: var(--ds-surface-1) !important;
+  background:
+    radial-gradient(circle at 72% 48%, rgba(225, 29, 72, 0.07) 0%, transparent 56%),
+    var(--ds-surface-1) !important;
   box-shadow: var(--ds-shadow-panel) !important;
 }
 
 #view-overview .hero {
   border-radius: var(--ds-r-md) !important;
   border: 1px solid var(--ds-hairline) !important;
+  background: var(--ds-surface-1) !important;
   box-shadow: var(--ds-shadow-subtle) !important;
 }
 
@@ -387,38 +655,48 @@ input:focus-visible {
 }
 
 #view-overview .portal-card img {
-  filter: brightness(0.82) contrast(1.04);
+  filter: brightness(0.78) contrast(1.06) saturate(0.86);
+  transition: filter 220ms var(--ds-ease), transform 280ms var(--ds-ease);
+}
+
+#view-overview .portal-card:hover img {
+  filter: brightness(0.9) contrast(1.05) saturate(1);
 }
 
 /* ==========================================================================
-   5. VIEW 2: #view-kits
+   5. VIEW 2: #view-kits (Preserve .ed-poster.theme-paper!)
    ========================================================================== */
 #view-kits .kit-card {
   position: relative;
   overflow: hidden;
-  border-top: 2px solid color-mix(in srgb, var(--kc, var(--ds-gold)) 55%, transparent) !important;
+  border-color: var(--ds-hairline) !important;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--kc, var(--ds-crimson)) 65%, transparent),
+    var(--ds-shadow-subtle) !important;
 }
 
 #view-kits .kit-card:hover {
-  border-color: color-mix(in srgb, var(--kc, var(--ds-gold)) 60%, var(--ds-hairline-strong)) !important;
+  border-color: var(--ds-hairline-strong) !important;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--kc, var(--ds-crimson)) 90%, transparent),
+    var(--ds-shadow-panel) !important;
   transform: translateY(-2px);
 }
 
 #view-kits .skill-card {
   background: var(--ds-surface-1) !important;
   border: 1px solid var(--ds-hairline) !important;
-  border-left: 2px solid color-mix(in srgb, var(--kc, var(--ds-gold)) 72%, transparent) !important;
   border-radius: var(--ds-r-sm) !important;
-  box-shadow: none !important;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--kc, var(--ds-crimson)) 72%, transparent) !important;
 }
 
 #view-kits .skill-card:hover {
   background: var(--ds-surface-2) !important;
   border-color: var(--ds-hairline-strong) !important;
-  border-left-color: var(--kc, var(--ds-gold)) !important;
+  box-shadow: inset 2px 0 0 var(--kc, var(--ds-crimson)) !important;
 }
 
-/* Keep editorial poster crisp and zine-sharp */
+/* Editorial poster: keep crisp zine edges and untouched .theme-paper */
 #view-kits .ed-poster {
   border-radius: var(--ds-r-editorial) !important;
 }
@@ -442,24 +720,61 @@ input:focus-visible {
   box-shadow: none !important;
 }
 
+#view-kits .compare-shell {
+  background: var(--ds-surface-1) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+}
+
+#view-kits .compare-swap-btn {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline-strong) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink) !important;
+}
+
+#view-kits .compare-swap-btn:hover {
+  border-color: var(--ds-hairline-focus) !important;
+  background: var(--ds-crimson-soft) !important;
+}
+
 /* ==========================================================================
-   6. VIEW 3: #view-alchemy (Preserve Light Parchment Mode!)
+   6. VIEW 3: #view-alchemy
+      Complete Obsidian Black + Crimson redesign for dark mode lower catalog,
+      heat gallery, synergies, mechanics, 3D altar, and cauldron simulator.
+      Strictly gated by :not(.ag-theme-parchment) to preserve light parchment.
    ========================================================================== */
+#view-alchemy:not(.ag-theme-parchment) {
+  /* Neutralize JS-injected amber/orange --aura floods inside dark Alchemy */
+  --aura: var(--ds-crimson);
+  --aura2: var(--ds-crimson-bright);
+  --accent-bright: var(--ds-crimson-bright);
+  --border-accent: var(--ds-hairline);
+  --glass: var(--ds-surface-1);
+  --glass-strong: var(--ds-rail);
+  --glass-card: var(--ds-surface-1);
+}
+
+/* Upper grimoire panels harmonized softly (without altering sibling layout) */
+#view-alchemy:not(.ag-theme-parchment) .ag-topbar {
+  background: var(--ds-rail) !important;
+  border-color: var(--ds-hairline) !important;
+  box-shadow: none !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .ag-panel-card,
 #view-alchemy:not(.ag-theme-parchment) .ag-cauldron-stage,
 #view-alchemy:not(.ag-theme-parchment) .ag-origin-card,
-#view-alchemy:not(.ag-theme-parchment) .ag-tox-card,
-#view-alchemy:not(.ag-theme-parchment) .rcard {
+#view-alchemy:not(.ag-theme-parchment) .ag-tox-card {
   background: var(--ds-surface-1) !important;
   border: 1px solid var(--ds-hairline) !important;
   border-radius: var(--ds-r-md) !important;
   box-shadow: var(--ds-shadow-subtle) !important;
 }
 
-#view-alchemy:not(.ag-theme-parchment) .rcard:hover {
-  background: var(--ds-surface-2) !important;
-  border-color: color-mix(in srgb, var(--cc, var(--ds-gold)) 52%, var(--ds-hairline-strong)) !important;
-  box-shadow: var(--ds-shadow-panel) !important;
-  transform: translateY(-1px);
+#view-alchemy:not(.ag-theme-parchment) .ag-panel-kicker,
+#view-alchemy:not(.ag-theme-parchment) .ag-stage-kicker {
+  color: var(--ds-crimson-bright) !important;
 }
 
 #view-alchemy:not(.ag-theme-parchment) .ag-heat-btn,
@@ -470,20 +785,558 @@ input:focus-visible {
   box-shadow: none !important;
 }
 
-#view-alchemy.ag-theme-parchment {
-  border-radius: var(--ds-r-md) !important;
-  box-shadow: var(--ds-shadow-panel) !important;
+#view-alchemy:not(.ag-theme-parchment) .ag-heat-btn.active,
+#view-alchemy:not(.ag-theme-parchment) .ag-hero-chip.active,
+#view-alchemy:not(.ag-theme-parchment) .ag-theme-btn.active {
+  background: var(--ds-surface-3) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  color: var(--ds-ink) !important;
+  box-shadow: none !important;
 }
 
+/* Sub-tabs navigation rail */
 #view-alchemy .sub-tabs {
   gap: 6px;
   flex-wrap: wrap;
 }
 
+#view-alchemy:not(.ag-theme-parchment) .sub-tabs {
+  background: var(--ds-rail) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+  padding: 5px !important;
+  backdrop-filter: none !important;
+}
+
 #view-alchemy .sub-tab,
+#view-alchemy .sub-tab-btn,
 #view-alchemy .sub-tabs button {
   border-radius: var(--ds-r-sm) !important;
   box-shadow: none !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .sub-tab-btn,
+#view-alchemy:not(.ag-theme-parchment) .sub-tabs button {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--ds-ink-soft) !important;
+  font-weight: 600 !important;
+  transition:
+    background-color var(--ds-t-fast) ease,
+    color var(--ds-t-fast) ease,
+    border-color var(--ds-t-fast) ease,
+    transform var(--ds-t-press) var(--ds-ease) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .sub-tab-btn:hover,
+#view-alchemy:not(.ag-theme-parchment) .sub-tabs button:hover {
+  background: rgba(255, 255, 255, 0.045) !important;
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .sub-tab-btn.active,
+#view-alchemy:not(.ag-theme-parchment) .sub-tabs button.active {
+  background: var(--ds-crimson-soft) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  color: var(--ds-ink) !important;
+  box-shadow: inset 0 -2px 0 var(--ds-crimson) !important;
+}
+
+/* Alchemy school lore callout & chronicle */
+#view-alchemy:not(.ag-theme-parchment) .alc-school-lore {
+  background: var(--ds-surface-1) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-left: 2px solid var(--ds-crimson) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .lore-chronicle {
+  background: var(--ds-surface-1) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+  box-shadow: var(--ds-shadow-subtle) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .lore-chronicle h3 {
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .lore-chronicle p {
+  color: var(--ds-ink-soft) !important;
+}
+
+/* 3D Alchemist Altar viewer */
+#view-alchemy:not(.ag-theme-parchment) .altar3d-card {
+  background: var(--ds-surface-1) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+  box-shadow: var(--ds-shadow-panel) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .altar3d-head h3 {
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .altar3d-stage {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(225, 29, 72, 0.06), rgba(7, 8, 9, 0.96) 72%) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .altar3d-hint {
+  background: rgba(7, 8, 9, 0.84) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  color: var(--ds-ink-soft) !important;
+  border-radius: 4px !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .altar3d-pbtn {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft) !important;
+  box-shadow: none !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .altar3d-pbtn:hover {
+  background: var(--ds-surface-3) !important;
+  border-color: var(--ds-hairline-strong) !important;
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .altar3d-pbtn.active {
+  background: var(--ds-crimson-soft) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .altar3d-lbl {
+  color: var(--ds-ink-muted) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .altar3d-list {
+  background: var(--ds-rail) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .altar3d-cnt {
+  color: var(--ds-crimson-bright) !important;
+}
+
+/* Spotlight banner card */
+#view-alchemy:not(.ag-theme-parchment) .spotlight {
+  background: var(--ds-surface-1) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+  backdrop-filter: none !important;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--sc, var(--ds-crimson)) 55%, transparent),
+    var(--ds-shadow-subtle) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .spotlight-art::after {
+  background: linear-gradient(90deg, transparent 48%, var(--ds-surface-1) 100%) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .spotlight-kicker {
+  color: var(--ds-crimson-bright) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .spotlight-title {
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .spotlight-blurb {
+  color: var(--ds-ink-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .spotlight-tip {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft) !important;
+}
+
+/* Lower catalog recipe cards (.rcard) */
+#view-alchemy:not(.ag-theme-parchment) .rcard {
+  background: var(--ds-surface-1) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+  box-shadow: var(--ds-shadow-subtle) !important;
+  transition:
+    background-color var(--ds-t-fast) ease,
+    border-color var(--ds-t-fast) ease,
+    transform 160ms var(--ds-ease),
+    box-shadow var(--ds-t-fast) ease !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .rcard:hover {
+  background: var(--ds-surface-2) !important;
+  border-color: var(--ds-hairline-strong) !important;
+  box-shadow: var(--ds-shadow-panel) !important;
+  transform: translateY(-2px);
+}
+
+#view-alchemy:not(.ag-theme-parchment) .rcard-rim {
+  height: 2px !important;
+  opacity: 0.72;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--cc, var(--ds-crimson)) 62%, var(--ds-crimson)) 50%,
+    transparent 100%
+  ) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .rcard-title {
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .rcard-desc {
+  color: var(--ds-ink-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .rcard-foot {
+  border-top-color: var(--ds-hairline) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .pedestal {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--cc, var(--ds-crimson)) 52%, transparent) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .tag {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: 4px !important;
+  color: var(--ds-ink-soft) !important;
+}
+
+/* Keep semantic element hue strictly on subtle dot/text edge of .cat-tag */
+#view-alchemy:not(.ag-theme-parchment) .cat-tag {
+  border-color: color-mix(in srgb, var(--cc, var(--ds-crimson)) 34%, var(--ds-hairline)) !important;
+  color: color-mix(in srgb, var(--cc, var(--ds-crimson)) 72%, var(--ds-ink)) !important;
+  background: color-mix(in srgb, var(--cc, var(--ds-crimson)) 8%, var(--ds-surface-2)) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .mode-both {
+  background: rgba(217, 119, 6, 0.1) !important;
+  border-color: rgba(217, 119, 6, 0.36) !important;
+  color: #fbbf24 !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .ing-brew-btn {
+  background: var(--ds-surface-3) !important;
+  border: 1px solid var(--ds-hairline-strong) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink) !important;
+  box-shadow: none !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .ing-brew-btn:hover {
+  background: var(--ds-crimson-soft) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  color: var(--ds-ink) !important;
+}
+
+/* Alchemy table view */
+#view-alchemy:not(.ag-theme-parchment) .tbl-wrap {
+  background: var(--ds-surface-1) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+  backdrop-filter: none !important;
+  box-shadow: var(--ds-shadow-subtle) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) th {
+  background: var(--ds-rail) !important;
+  color: var(--ds-ink-muted) !important;
+  border-bottom: 1px solid var(--ds-hairline-strong) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) td {
+  border-bottom: 1px solid var(--ds-hairline) !important;
+  color: var(--ds-ink-soft);
+}
+
+#view-alchemy:not(.ag-theme-parchment) tr:hover td {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+/* Heat gallery cards — obsidian surface + semantic dot/edge only */
+#view-alchemy:not(.ag-theme-parchment) .heat-card {
+  background: var(--ds-surface-1) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--hc, var(--ds-amber)) 65%, transparent),
+    var(--ds-shadow-subtle) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .heat-card:hover {
+  background: var(--ds-surface-2) !important;
+  border-color: var(--ds-hairline-strong) !important;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--hc, var(--ds-amber)) 90%, transparent),
+    var(--ds-shadow-panel) !important;
+  transform: translateY(-2px);
+}
+
+#view-alchemy:not(.ag-theme-parchment) .heat-body h4 {
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .heat-body p {
+  color: var(--ds-ink-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .heat-tier-pill {
+  background: rgba(7, 8, 9, 0.86) !important;
+  border: 1px solid color-mix(in srgb, var(--hc, var(--ds-amber)) 48%, rgba(255, 255, 255, 0.14)) !important;
+  color: color-mix(in srgb, var(--hc, var(--ds-amber)) 78%, var(--ds-ink)) !important;
+  border-radius: 4px !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .heat-blocks-box {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .heat-jump {
+  color: var(--ds-crimson-bright) !important;
+}
+
+/* Alchemy lore cards & 9-school lore grid */
+#view-alchemy:not(.ag-theme-parchment) .lore-card,
+#view-alchemy:not(.ag-theme-parchment) .alc-lore-card,
+#view-alchemy:not(.ag-theme-parchment) .mech-card,
+#view-alchemy:not(.ag-theme-parchment) .pouch-card,
+#view-alchemy:not(.ag-theme-parchment) .pouch-ctrl-card {
+  background: var(--ds-surface-1) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+  box-shadow: var(--ds-shadow-subtle) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .lore-card {
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--lc, var(--ds-crimson)) 58%, transparent),
+    var(--ds-shadow-subtle) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .lore-body h3,
+#view-alchemy:not(.ag-theme-parchment) .alc-lore-name,
+#view-alchemy:not(.ag-theme-parchment) .mech-card h4,
+#view-alchemy:not(.ag-theme-parchment) .pouch-title-wrap h4 {
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .lore-body p,
+#view-alchemy:not(.ag-theme-parchment) .alc-lore-txt,
+#view-alchemy:not(.ag-theme-parchment) .alc-lore-src,
+#view-alchemy:not(.ag-theme-parchment) .mech-card p,
+#view-alchemy:not(.ag-theme-parchment) .pouch-ctrl-desc,
+#view-alchemy:not(.ag-theme-parchment) .pouch-ing-note {
+  color: var(--ds-ink-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .lore-num {
+  background: rgba(7, 8, 9, 0.86) !important;
+  border: 1px solid var(--ds-hairline-strong) !important;
+  border-radius: 4px !important;
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .alc-lore-card {
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--sc, var(--ds-crimson)) 58%, transparent),
+    var(--ds-shadow-subtle) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .alc-lore-cnt {
+  border-radius: 4px !important;
+  background: var(--ds-surface-2) !important;
+  border: 1px solid color-mix(in srgb, var(--sc, var(--ds-crimson)) 34%, var(--ds-hairline)) !important;
+  color: color-mix(in srgb, var(--sc, var(--ds-crimson)) 74%, var(--ds-ink)) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .alc-lore-jump {
+  color: var(--ds-crimson-bright) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .alc-lore-ico {
+  border-radius: var(--ds-r-sm) !important;
+  border-color: var(--ds-hairline-strong) !important;
+  box-shadow: none !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .pouch-ctrl-key {
+  color: var(--ds-crimson-bright) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .craft-mini {
+  background: var(--ds-ground) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .craft-mini .craft-center {
+  background: var(--ds-crimson-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--ds-hairline-focus);
+}
+
+#view-alchemy:not(.ag-theme-parchment) .pot-icon {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+}
+
+/* Cauldron simulator, heat controls, vault & picker */
+#view-alchemy:not(.ag-theme-parchment) .sim-panel {
+  background: var(--ds-surface-1) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+  backdrop-filter: none !important;
+  box-shadow: var(--ds-shadow-subtle) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .heat-btn {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft) !important;
+  box-shadow: none !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .heat-btn:hover {
+  background: var(--ds-surface-3) !important;
+  border-color: var(--ds-hairline-strong) !important;
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .heat-btn.active {
+  background: var(--ds-surface-3) !important;
+  border-color: color-mix(in srgb, var(--hc, var(--ds-crimson)) 55%, rgba(255, 255, 255, 0.14)) !important;
+  color: var(--ds-ink) !important;
+  box-shadow: inset 0 -2px 0 var(--hc, var(--ds-crimson)) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .cauldron-stage {
+  border-radius: var(--ds-r-sm) !important;
+  border: 1px solid var(--ds-hairline-strong) !important;
+  background: var(--ds-ground) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .cauldron-stage-caption {
+  background: linear-gradient(180deg, transparent, rgba(7, 8, 9, 0.94)) !important;
+  color: var(--ds-ink-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .cauldron-basin {
+  background: var(--ds-rail) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .basin-meta {
+  color: var(--ds-ink-muted) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .basin-meta strong {
+  color: var(--ds-crimson-bright) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .basin-chip {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline-strong) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .basin-chip:hover {
+  border-color: var(--ds-crimson) !important;
+  color: var(--ds-crimson-bright) !important;
+  background: var(--ds-crimson-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .sim-status {
+  background: var(--ds-rail) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .sim-status.ok {
+  border-color: rgba(16, 185, 129, 0.42) !important;
+  background: rgba(16, 185, 129, 0.08) !important;
+  color: #a7f3d0 !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .sim-status.warn {
+  border-color: rgba(217, 119, 6, 0.42) !important;
+  background: rgba(217, 119, 6, 0.09) !important;
+  color: #fde68a !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .sim-status.err {
+  border-color: rgba(225, 29, 72, 0.48) !important;
+  background: var(--ds-crimson-soft) !important;
+  color: #fecdd3 !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .sim-status.secret {
+  border-color: rgba(168, 85, 247, 0.44) !important;
+  background: rgba(168, 85, 247, 0.09) !important;
+  color: #e9d5ff !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .vault-plate {
+  background: var(--ds-rail) !important;
+  border: 1px solid var(--ds-hairline-strong) !important;
+  border-radius: var(--ds-r-sm) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .vault-bar {
+  background: var(--ds-surface-3) !important;
+  border-radius: 3px !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .vault-bar-fill {
+  background: linear-gradient(90deg, var(--ds-crimson), var(--ds-crimson-bright)) !important;
+  border-radius: 3px !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .subtab-btn {
+  background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .subtab-btn:hover {
+  background: var(--ds-surface-3) !important;
+  color: var(--ds-ink) !important;
+}
+
+#view-alchemy:not(.ag-theme-parchment) .subtab-btn.active {
+  background: var(--ds-crimson-soft) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  color: var(--ds-ink) !important;
+}
+
+/* Preserve Light Parchment Mode completely */
+#view-alchemy.ag-theme-parchment {
+  border-radius: var(--ds-r-md) !important;
+  box-shadow: var(--ds-shadow-panel) !important;
+  color-scheme: light;
 }
 
 /* ==========================================================================
@@ -500,7 +1353,7 @@ input:focus-visible {
 #view-combat .ch-hud-banner::before,
 #view-combat .ch-panel::before,
 #view-combat .ch-panel::after {
-  opacity: 0.25;
+  opacity: 0.22;
 }
 
 #view-combat .ch-kpi-pill,
@@ -509,6 +1362,7 @@ input:focus-visible {
   background: var(--ds-surface-2) !important;
   border: 1px solid var(--ds-hairline) !important;
   border-radius: var(--ds-r-sm) !important;
+  color: var(--ds-ink-soft);
   box-shadow: none !important;
 }
 
@@ -516,18 +1370,24 @@ input:focus-visible {
 #view-combat .ch-tier-chip:hover {
   background: var(--ds-surface-3) !important;
   border-color: var(--ds-hairline-strong) !important;
+  color: var(--ds-ink);
 }
 
 #view-combat .ch-btn-primary {
-  background: rgba(225, 29, 72, 0.16) !important;
-  border-color: rgba(225, 29, 72, 0.55) !important;
+  background: var(--ds-crimson-soft) !important;
+  border-color: var(--ds-hairline-focus) !important;
   color: var(--ds-ink) !important;
 }
 
+#view-combat .ch-btn-primary:hover {
+  background: var(--ds-crimson-strong) !important;
+  border-color: var(--ds-crimson-bright) !important;
+}
+
 #view-combat .ch-btn-gold {
-  background: rgba(229, 184, 91, 0.14) !important;
-  border-color: rgba(229, 184, 91, 0.48) !important;
-  color: var(--ds-gold) !important;
+  background: var(--ds-surface-3) !important;
+  border-color: rgba(217, 119, 6, 0.36) !important;
+  color: #fbbf24 !important;
 }
 
 #view-combat .ch-ruler-stage {
@@ -550,6 +1410,12 @@ input:focus-visible {
   background: var(--ds-surface-3) !important;
 }
 
+.tier-S {
+  background: rgba(217, 119, 6, 0.12) !important;
+  border: 1px solid rgba(217, 119, 6, 0.42) !important;
+  color: #fbbf24 !important;
+}
+
 /* ==========================================================================
    8. VIEW 5: #view-progression
    ========================================================================== */
@@ -568,6 +1434,7 @@ input:focus-visible {
 #view-progression .card h3 {
   font-size: 1rem;
   font-weight: 700;
+  color: var(--ds-ink);
   margin: 0 0 10px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--ds-hairline);
@@ -576,10 +1443,9 @@ input:focus-visible {
 #view-progression .skill-card {
   background: var(--ds-surface-2) !important;
   border: 1px solid var(--ds-hairline) !important;
-  border-left: 2px solid var(--ds-gold) !important;
   border-radius: var(--ds-r-sm) !important;
   padding: 12px 14px !important;
-  box-shadow: none !important;
+  box-shadow: inset 2px 0 0 var(--ds-crimson) !important;
   align-items: center;
   gap: 12px;
 }
@@ -587,7 +1453,7 @@ input:focus-visible {
 #view-progression .skill-card:hover {
   background: var(--ds-surface-3) !important;
   border-color: var(--ds-hairline-strong) !important;
-  border-left-color: var(--ds-gold) !important;
+  box-shadow: inset 2px 0 0 var(--ds-crimson-bright) !important;
 }
 
 #view-progression ul {
@@ -637,7 +1503,7 @@ input:focus-visible {
 }
 
 #view-lore .duel-fighter {
-  background: rgba(14, 16, 21, 0.88) !important;
+  background: rgba(16, 18, 24, 0.9) !important;
   border: 1px solid var(--ds-hairline) !important;
   border-radius: var(--ds-r-sm) !important;
 }
@@ -666,6 +1532,18 @@ input:focus-visible {
   border-radius: var(--ds-r-md) !important;
 }
 
+#view-lore .lore-mode-switch {
+  background: var(--ds-rail) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  border-radius: var(--ds-r-md) !important;
+}
+
+#view-lore .lore-mode-btn.active {
+  background: var(--ds-crimson-soft) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  color: var(--ds-ink) !important;
+}
+
 /* ==========================================================================
    10. VIEW 7: #view-quiz
    ========================================================================== */
@@ -677,15 +1555,27 @@ input:focus-visible {
   box-shadow: var(--ds-shadow-panel) !important;
 }
 
+#view-quiz .quiz-q-tag {
+  color: var(--ds-crimson-bright) !important;
+}
+
+#view-quiz .quiz-q-title {
+  color: var(--ds-ink) !important;
+}
+
+#view-quiz .quiz-step-lbl {
+  color: var(--ds-ink-soft) !important;
+}
+
 #view-quiz .quiz-progress-bar {
   background: var(--ds-surface-3) !important;
   border: 1px solid var(--ds-hairline) !important;
-  border-radius: 4px !important;
+  border-radius: 3px !important;
   overflow: hidden;
 }
 
 #view-quiz .quiz-progress-fill {
-  background: linear-gradient(90deg, var(--ds-crimson), var(--ds-gold)) !important;
+  background: linear-gradient(90deg, var(--ds-crimson), var(--ds-crimson-bright)) !important;
   border-radius: 3px !important;
 }
 
@@ -695,34 +1585,54 @@ input:focus-visible {
   border-radius: var(--ds-r-sm) !important;
   min-height: 52px;
   padding: 13px 16px !important;
+  color: var(--ds-ink-soft) !important;
   box-shadow: none !important;
-  transition: background-color 0.14s ease, border-color 0.14s ease !important;
+  transition:
+    background-color var(--ds-t-fast) ease,
+    border-color var(--ds-t-fast) ease,
+    transform var(--ds-t-press) var(--ds-ease) !important;
 }
 
 #view-quiz .quiz-opt:hover {
   background: var(--ds-surface-3) !important;
   border-color: var(--ds-hairline-strong) !important;
+  transform: none !important;
 }
 
 #view-quiz .quiz-opt.selected {
-  background: rgba(225, 29, 72, 0.12) !important;
-  border-color: rgba(225, 29, 72, 0.65) !important;
+  background: var(--ds-crimson-soft) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  color: var(--ds-ink) !important;
+}
+
+#view-quiz .quiz-opt-title {
+  color: var(--ds-ink) !important;
 }
 
 #view-quiz .quiz-res-card {
   background: var(--ds-surface-1) !important;
   border: 1px solid var(--ds-hairline) !important;
   border-radius: var(--ds-r-md) !important;
-  box-shadow: none !important;
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--kc, var(--ds-crimson)) 65%, transparent) !important;
 }
 
 #view-quiz .quiz-res-card.rank-1 {
-  border-color: rgba(229, 184, 91, 0.52) !important;
-  background: linear-gradient(180deg, rgba(229, 184, 91, 0.06), var(--ds-surface-1) 42%) !important;
+  border-color: var(--ds-hairline-focus) !important;
+  box-shadow:
+    inset 0 2px 0 var(--ds-crimson),
+    var(--ds-shadow-panel) !important;
 }
 
 #view-quiz .quiz-rank-pill {
   border-radius: 4px !important;
+  background: var(--ds-surface-3) !important;
+  border: 1px solid var(--ds-hairline) !important;
+  color: var(--ds-ink) !important;
+}
+
+#view-quiz .quiz-match-pct,
+#view-quiz .quiz-res-role {
+  color: color-mix(in srgb, var(--kc, var(--ds-crimson)) 78%, var(--ds-ink)) !important;
 }
 
 /* ==========================================================================
@@ -733,7 +1643,7 @@ input:focus-visible {
   background: var(--ds-surface-1) !important;
   border: 1px solid var(--ds-hairline-strong) !important;
   border-radius: var(--ds-r-md) !important;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85) !important;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88) !important;
 }
 
 .modal-close,
@@ -745,8 +1655,128 @@ input:focus-visible {
   color: var(--ds-ink) !important;
 }
 
+.modal-close:hover,
+.modal-back:hover,
+.ls-modal-close:hover {
+  background: var(--ds-surface-3) !important;
+  border-color: var(--ds-hairline-focus) !important;
+}
+
 /* ==========================================================================
-   12. MOBILE TOP BAR & FIXED BOTTOM THUMB DOCK
+   12. TACTILE SPRING PRESS & MAGNETIC CURSOR HAIRLINE HIGHLIGHT
+       Powered by assets/motion-tactile.js (desktop fine pointer only).
+       Uses border-box/padding-box layering — zero pseudo-element collisions!
+   ========================================================================== */
+@keyframes mtCrimsonFlash {
+  0% {
+    box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.58), 0 0 0 3px rgba(225, 29, 72, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(244, 63, 94, 0), 0 0 0 3px rgba(225, 29, 72, 0);
+  }
+}
+
+/* Crisp spring press on interactive controls & cards */
+:is(
+  .btn,
+  .nav-item,
+  .mobile-dock-btn,
+  .theme-btn,
+  .ms-top-btn,
+  .ed-sb-launch,
+  .sub-tab-btn,
+  .subtab-btn,
+  .filter-chip,
+  .roster-chip,
+  .seg-btn,
+  .heat-btn,
+  .ag-heat-btn,
+  .ag-hero-chip,
+  .ag-theme-btn,
+  .altar3d-pbtn,
+  .ch-btn,
+  .ch-tier-chip,
+  .ls-dc-tab,
+  .ls-dossier000-btn,
+  .quiz-opt,
+  .basin-chip,
+  .ing-brew-btn,
+  .portal-card,
+  .kit-card,
+  .rcard,
+  .heat-card,
+  .faction-card,
+  .ed-codex-skill
+):active,
+.mt-pressed {
+  transform: scale(0.985) !important;
+  transition-duration: 75ms !important;
+}
+
+:not(#view-alchemy.ag-theme-parchment *):not(.ed-poster.theme-paper *).mt-pressed {
+  animation: mtCrimsonFlash 260ms var(--ds-ease);
+}
+
+/* Magnetic cursor hairline highlight (<= 7% sheen, razor-sharp border) */
+@media (hover: hover) and (pointer: fine) {
+  .mt-spot-active:is(
+    .card,
+    .portal-card,
+    .kit-card,
+    .rcard,
+    .ch-panel,
+    .faction-card,
+    .quiz-opt,
+    .ed-codex-skill,
+    .ed-hero-stage
+  ) {
+    --mt-surface: var(--ds-surface-1);
+    background-image:
+      radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(225, 29, 72, 0.068),
+        rgba(245, 242, 235, 0.022) 44%,
+        transparent 72%
+      ),
+      linear-gradient(var(--mt-surface), var(--mt-surface)),
+      radial-gradient(
+        200px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(244, 63, 94, 0.5),
+        rgba(245, 242, 235, 0.16) 44%,
+        rgba(255, 255, 255, 0.07) 100%
+      ) !important;
+    background-origin: padding-box, padding-box, border-box !important;
+    background-clip: padding-box, padding-box, border-box !important;
+    border-color: transparent !important;
+  }
+
+  .mt-spot-active:is(.portal-card, .kit-card, .rcard, .faction-card, .quiz-opt, .ed-codex-skill) {
+    --mt-surface: var(--ds-surface-2);
+  }
+
+  .mt-spot-active.quiz-opt.selected {
+    --mt-surface: #1d141a;
+  }
+}
+
+/* View transition crisp fallback (never leaves elements hidden) */
+.view.active {
+  animation: dsViewFade 240ms var(--ds-ease);
+}
+
+@keyframes dsViewFade {
+  from {
+    opacity: 0.92;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   13. MOBILE TOP BAR & FIXED BOTTOM THUMB DOCK
    ========================================================================== */
 .ms-top-actions {
   display: inline-flex;
@@ -772,12 +1802,15 @@ input:focus-visible {
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
+  transition:
+    background-color var(--ds-t-fast) ease,
+    border-color var(--ds-t-fast) ease,
+    transform var(--ds-t-press) var(--ds-ease);
 }
 
 .ms-top-btn.is-cinema {
-  border-color: rgba(225, 29, 72, 0.55);
-  background: rgba(225, 29, 72, 0.14);
+  border-color: var(--ds-hairline-focus);
+  background: var(--ds-crimson-soft);
 }
 
 .ms-top-btn.is-muted {
@@ -801,7 +1834,7 @@ input:focus-visible {
     z-index: 96;
     display: flex !important;
     align-items: center;
-    background: rgba(8, 9, 10, 0.94) !important;
+    background: rgba(7, 8, 9, 0.94) !important;
     backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--ds-hairline) !important;
     box-shadow: none !important;
@@ -861,7 +1894,7 @@ input:focus-visible {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
     padding: 4px 4px calc(5px + env(safe-area-inset-bottom));
-    background: rgba(10, 11, 15, 0.96);
+    background: rgba(12, 14, 18, 0.96);
     backdrop-filter: blur(14px);
     border-top: 1px solid var(--ds-hairline-strong);
   }
@@ -885,7 +1918,10 @@ input:focus-visible {
     letter-spacing: 0.01em;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: color 0.14s ease, background-color 0.14s ease;
+    transition:
+      color var(--ds-t-fast) ease,
+      background-color var(--ds-t-fast) ease,
+      transform var(--ds-t-press) var(--ds-ease);
   }
 
   .mobile-dock-btn svg {
@@ -903,12 +1939,12 @@ input:focus-visible {
 
   .mobile-dock-btn.active {
     color: var(--ds-ink);
-    background: rgba(255, 255, 255, 0.06);
-    border-color: var(--ds-hairline);
+    background: var(--ds-crimson-soft);
+    border-color: var(--ds-hairline-focus);
   }
 
   .mobile-dock-btn.active svg {
-    color: var(--ds-crimson);
+    color: var(--ds-crimson-bright);
   }
 
   /* Responsive Editorial Hero Stage & Poster */
@@ -994,9 +2030,11 @@ input:focus-visible {
     min-height: 40px;
   }
 
-  /* Alchemy Cauldron stack */
+  /* Alchemy Cauldron & 3D Altar stack */
   .ag-cauldron-stage,
-  .ag-origin-card {
+  .ag-origin-card,
+  .altar3d-body,
+  .sim-layout {
     grid-template-columns: 1fr !important;
   }
 
@@ -1050,8 +2088,17 @@ input:focus-visible {
   .duel-stage,
   .ls-dc-stage,
   .ls-modal-grid,
-  .quiz-results-grid {
+  .quiz-results-grid,
+  .quiz-options {
     grid-template-columns: 1fr !important;
+  }
+
+  #view-alchemy .spotlight {
+    grid-template-columns: 1fr !important;
+  }
+
+  #view-alchemy:not(.ag-theme-parchment) .spotlight-art::after {
+    background: linear-gradient(180deg, transparent 48%, var(--ds-surface-1) 100%) !important;
   }
 
   #view-progression .skill-card {
@@ -1170,5 +2217,29 @@ input:focus-visible {
   .main-inner {
     padding-left: 10px !important;
     padding-right: 10px !important;
+  }
+}
+
+/* ==========================================================================
+   14. REDUCED MOTION ACCESSIBILITY
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .mt-pressed,
+  :active {
+    transform: none !important;
+  }
+
+  .mt-spot-active {
+    background-image: none !important;
+    border-color: var(--ds-hairline-strong) !important;
   }
 }
