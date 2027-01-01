@@ -1833,50 +1833,77 @@
     let targetRy = 0;
     let mx = 50;
     let my = 50;
-
-    let cachedRect = null;
-    const cacheRect = () => {
-      cachedRect = poster.getBoundingClientRect();
-    };
-    const onResize = () => {
-      if (!poster.isConnected) {
-        window.removeEventListener('resize', onResize);
-        return;
-      }
-      cachedRect = null;
-    };
-    window.addEventListener('resize', onResize, { passive: true });
-    poster.addEventListener('pointerenter', cacheRect, { passive: true });
+    let lastClientX = -9999;
+    let lastClientY = -9999;
+    let isHovering = false;
 
     function applyTilt() {
       rafId = null;
+      if (!isHovering) return;
       poster.style.transform = `perspective(1100px) rotateX(${targetRx.toFixed(2)}deg) rotateY(${targetRy.toFixed(2)}deg)`;
       poster.style.setProperty('--mx', `${mx.toFixed(1)}%`);
       poster.style.setProperty('--my', `${my.toFixed(1)}%`);
     }
 
-    poster.addEventListener('pointermove', (e) => {
-      if (!cachedRect) cacheRect();
-      const rect = cachedRect;
-      if (!rect || !rect.width || !rect.height) return;
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-      mx = Math.max(0, Math.min(100, px * 100));
-      my = Math.max(0, Math.min(100, py * 100));
-      targetRy = (px - 0.5) * 6.0;
-      targetRx = (0.5 - py) * 5.0;
-      poster.classList.add('is-tilting');
-      if (!rafId) rafId = window.requestAnimationFrame(applyTilt);
-    });
-
-    poster.addEventListener('pointerleave', () => {
+    function resetTilt() {
+      isHovering = false;
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
       poster.classList.remove('is-tilting');
       poster.style.transform = '';
+    }
+
+    function updateFromClient(clientX, clientY) {
+      const rect = poster.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      const inside =
+        clientX >= rect.left - 1 &&
+        clientX <= rect.right + 1 &&
+        clientY >= rect.top - 1 &&
+        clientY <= rect.bottom + 1;
+      if (!inside) {
+        resetTilt();
+        return;
+      }
+      const px = (clientX - rect.left) / rect.width;
+      const py = (clientY - rect.top) / rect.height;
+      mx = Math.max(0, Math.min(100, px * 100));
+      my = Math.max(0, Math.min(100, py * 100));
+      targetRy = (px - 0.5) * 6.0;
+      targetRx = (0.5 - py) * 5.0;
+      isHovering = true;
+      poster.classList.add('is-tilting');
+      if (!rafId) rafId = window.requestAnimationFrame(applyTilt);
+    }
+
+    const onScrollOrResize = () => {
+      if (!poster.isConnected) {
+        window.removeEventListener('scroll', onScrollOrResize, true);
+        window.removeEventListener('resize', onScrollOrResize);
+        return;
+      }
+      if (!isHovering) return;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          updateFromClient(lastClientX, lastClientY);
+        });
+      }
+    };
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true, capture: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    poster.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      updateFromClient(lastClientX, lastClientY);
     });
+
+    poster.addEventListener('pointerleave', resetTilt);
   }
 
   // =========================================================================
