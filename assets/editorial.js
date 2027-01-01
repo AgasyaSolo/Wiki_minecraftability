@@ -1977,7 +1977,45 @@
       }
     });
 
+    const vp = modal.querySelector('.ed-theater-viewport');
+    if (vp && window.ResizeObserver) {
+      new ResizeObserver(fitTheaterFrame).observe(vp);
+    }
+    window.addEventListener('resize', fitTheaterFrame);
+
     return modal;
+  }
+
+  function fitTheaterFrame() {
+    const modal = document.getElementById('edReelModal');
+    if (!modal || !modal.classList.contains('open')) return;
+    const vp = modal.querySelector('.ed-theater-viewport');
+    const wrap = modal.querySelector('#edTheaterFrameWrap');
+    if (!vp || !wrap) return;
+    const vw = Math.max(180, vp.clientWidth - 4);
+    const vh = Math.max(160, vp.clientHeight - 4);
+    const isVert = wrap.classList.contains('is-vertical');
+    const barH = 64;
+    let w, h;
+    if (isVert) {
+      const availStageH = Math.max(120, vh - barH);
+      w = Math.min(vw, availStageH * (9 / 16));
+      h = Math.min(vh, w * (16 / 9) + barH);
+      if (h > vh) {
+        h = vh;
+        w = Math.max(120, (h - barH) * (9 / 16));
+      }
+    } else {
+      const availStageH = Math.max(120, vh - barH);
+      w = Math.min(vw, availStageH * (16 / 9));
+      h = Math.min(vh, w * (9 / 16) + barH);
+      if (h > vh) {
+        h = vh;
+        w = Math.max(180, (h - barH) * (16 / 9));
+      }
+    }
+    wrap.style.width = Math.floor(w) + 'px';
+    wrap.style.height = Math.floor(h) + 'px';
   }
 
   function setTheaterState(tab, arg) {
@@ -2045,6 +2083,8 @@
     if (iframe) {
       iframe.src = getTheaterSrc(theaterTab, activeArg);
     }
+
+    requestAnimationFrame(fitTheaterFrame);
   }
 
   function openHyperFramesTheater(tab, arg) {
@@ -2052,6 +2092,7 @@
     modal.classList.add('open');
     document.body.classList.add('modal-open');
     setTheaterState(tab || 'trailer', arg);
+    requestAnimationFrame(fitTheaterFrame);
   }
 
   function openHyperFramesReel() {
